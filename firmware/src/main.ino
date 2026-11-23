@@ -15,6 +15,8 @@
 #include "sntch/classroom.hpp"
 #include "sntch_config.h"
 #include "uptime.h"
+#include "dual_panel.h"
+#include "solo_panel.h"
 
 // Keep Arduino's sketch preprocessor from generating setup()/loop() prototypes
 // inside the private namespace below.
@@ -32,7 +34,14 @@ sntch_fw::AccessPoint g_ap;
 DeviceInfo g_device;
 sntch::Api g_api(&g_classroom, g_device);
 sntch_fw::ApiServer g_server(&g_api, &g_classroom);
-
+#if SNTCH_SOLO_PANEL
+sntch_fw::SoloPanel g_panel;
+#elif SNTCH_DUAL_PANEL
+sntch_fw::DualPanel g_panel;
+#endif
+#if SNTCH_DUAL_PANEL || SNTCH_SOLO_PANEL
+bool g_fsMounted = false;
+#endif
 uint32_t g_lastSaveMs = 0;
 uint32_t g_lastDiagMs = 0;
 #if SNTCH_UNO_STATUS
@@ -43,6 +52,25 @@ sntch_fw::NetworkRecovery g_network;
 bool g_hasReportedReady = false;
 bool g_classroomReady = false;
 constexpr uint32_t kApRetryIntervalMs = 5000;
+
+#if SNTCH_DUAL_PANEL || SNTCH_SOLO_PANEL
+void servicePanel() {
+  static uint32_t last = 0;
+  static bool lastAp = false;
+  static String ip;
+  static uint8_t clients = 0, used = 0;
+  const bool ap=g_network.accessPointReady();
+  if (ap!=lastAp || millis()-last>=1000) {
+    last=millis(); lastAp=ap;
+    ip=ap?g_ap.ip():String();
+    clients=ap?g_ap.clientCount():0;
+    const size_t total=g_fsMounted?g_storage.totalBytes():0;
+    used=total?g_storage.usedBytes()*100/total:0;
+  }
+  g_panel.poll(g_classroom,ap,g_classroomReady&&g_network.ready(),g_fsMounted&&g_classroomReady,
+               clients,used,ip.c_str(),SNTCH_AP_SSID);
+}
+#endif
 
 String deviceName() {
   uint8_t mac[6] = {0};
@@ -89,20 +117,18 @@ void refreshDeviceInfo() {
 }
 
 #if SNTCH_UNO_STATUS
-uint8_t statusChecksum(const std::string& line) {
-  uint8_t sum = 0;
-  for (size_t k = 0; k < line.size(); ++k) sum ^= static_cast<uint8_t>(line[k]);
-  return sum;
-}
-
-void sendUnoStatus(uint32_t nowMs) {
+// Lambda avoids the .ino preprocessor emitting unconditional prototypes for
+// a function that's excluded from the dual target.
+const auto sendUnoStatus = [](uint32_t nowMs) {
   const std::string line = g_classroom.statusLine(sntch_fw::uptimeMs());
+  uint8_t sum = 0;
+  for (const unsigned char b : line) sum ^= b;
   char frame[96];
   std::snprintf(frame, sizeof(frame), "%s*%02X\n", line.c_str(),
-                static_cast<unsigned>(statusChecksum(line)));
+                static_cast<unsigned>(sum));
   Serial2.print(frame);
   g_lastUnoStatusMs = nowMs;
-}
+};
 #endif
 
 void logReady(bool recovered) {
@@ -160,12 +186,18 @@ void setup() {
   delay(150);
   Serial.println();
   Serial.printf("[sntch] SNTCH controller %s booting\n", SNTCH_FIRMWARE_VERSION);
+#if SNTCH_DUAL_PANEL || SNTCH_SOLO_PANEL
+  g_panel.begin();
+#endif
 
   if (!g_storage.begin()) {
     Serial.println("[sntch] FATAL: storage unavailable; classroom service will not start");
     Serial.println("[sntch] initialize a blank filesystem explicitly with the matching PlatformIO uploadfs target");
     return;
   }
+#if SNTCH_DUAL_PANEL || SNTCH_SOLO_PANEL
+  g_fsMounted=true;
+#endif
 
   g_classroom.setSeed(esp_random());
   bool loaded = g_classroom.load();
@@ -192,7 +224,12 @@ void setup() {
 
 void loop() {
   if (!g_classroomReady) {
+#if SNTCH_DUAL_PANEL || SNTCH_SOLO_PANEL
+    servicePanel();
+    delay(2);
+#else
     delay(1000);
+#endif
     return;
   }
 
@@ -200,6 +237,9 @@ void loop() {
 
   if (g_network.apiReady()) g_server.handle();
   g_classroom.tick(sntch_fw::uptimeMs());
+#if SNTCH_DUAL_PANEL || SNTCH_SOLO_PANEL
+  servicePanel();
+#endif
 
   // Checkpoint in-progress exam clocks; mutations already persist themselves.
   if (g_classroom.attemptCount() > 0 &&

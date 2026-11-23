@@ -1,8 +1,13 @@
 # SNTCH Hardware Compatibility — ESP32-WROOM-32D
 
-## Supported controller
+For the current **ESP32-only** build or the **dual-controller** alternative, use
+the [interactive wiring blueprint](../hardware/wiring.html) and [hardware build
+guide](DUAL_HARDWARE.md). The headless and one-way legacy targets below
+remain available, but are not compatible with the bidirectional panel protocol.
 
-The sole SNTCH hardware target is the classic ESP32 using the ESP32-WROOM-32D module. PlatformIO
+## Standalone controller
+
+The legacy headless target is the classic ESP32 using the ESP32-WROOM-32D module. PlatformIO
 uses environment `esp32wroom32d` and board ID `esp32dev`. The configured flash size is 4 MB.
 
 The WROOM-32D runs SNTCH V1 as a standalone controller. It creates the local `SNTCH-EXAM` Wi-Fi

@@ -1113,6 +1113,37 @@ Result Classroom::createSession(const Json& body, Ms now, unsigned& id) {
   return Result::good();
 }
 
+bool Classroom::hasTeacherLogin(Ms now) const {
+  for (const auto& t : teacherTokens_) if (t.expiresMs > now) return true;
+  return false;
+}
+
+Result Classroom::liveActivityQr(Ms now, bool rotate, unsigned& id, std::string& code,
+                                 unsigned& joined) {
+  Session* selected = nullptr;
+  for (auto& s : sessions_) {
+    if (s.refType != "activity" || effectiveState(s, now) != "live") continue;
+    if (selected) return Result::fail(409, "MULTIPLE_LIVE", "Choose one live activity in the teacher app.");
+    selected = &s;
+  }
+  if (!selected) return Result::fail(404, "NO_LIVE", "Start an activity in the teacher app.");
+  if (rotate) {
+    const std::string replacement = newSessionCode();
+    if (replacement.empty() || findSessionByCode(replacement))
+      return Result::fail(503, "CODE_UNAVAILABLE", "No join code available.");
+    const std::string previous = selected->code;
+    selected->code = replacement;
+    if (!save()) {
+      selected->code = previous;
+      return Result::fail(500, "STORAGE_FULL", "Could not persist the new join code.");
+    }
+  }
+  id = selected->id;
+  code = selected->code;
+  joined = selected->joined.size();
+  return Result::good();
+}
+
 Result Classroom::sessionAction(unsigned id, const std::string& action, Ms now) {
   Session* s = findSession(id);
   if (!s) return Result::fail(404, "NOT_FOUND", "No such session.");

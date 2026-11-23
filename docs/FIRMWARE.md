@@ -1,15 +1,19 @@
 # ESP32 controller firmware
 
+For the current [ESP32-only hardware build](DUAL_HARDWARE.md#version-b-integrated-esp32-only-build-default),
+use `esp32_solo` (default). It uses internal LittleFS, not microSD. This page
+also retains the `esp32wroom32d` headless/legacy instructions for existing installations.
+
 ## 1. Target and toolchain
 
 | Item | Value |
 |---|---|
 | Board | ESP32-WROOM-32D on a compatible Dev Module carrier; PlatformIO ID `esp32dev`, 4 MB flash |
 | Framework | Arduino (`framework = arduino`), PlatformIO platform `espressif32@8.0.0` |
-| Build env | `esp32wroom32d` (sole hardware environment and default) |
+| Build env | `esp32_solo` (default), `esp32wroom32d` (headless/legacy) |
 | Filesystem | LittleFS on `spiffs` in `huge_app.csv`: 3 MB app, 896 KiB filesystem, NVS/OTA and coredump; table ends at 4 MB |
 | Serial | 115200 baud |
-| External libraries | none — JSON, storage and domain logic are in `lib/sntch_core` |
+| External libraries | Integrated display uses Adafruit ST7735/GFX; domain logic remains in `lib/sntch_core` |
 
 The firmware targets the available ESP32-WROOM-32D using PlatformIO's `esp32dev` board definition.
 The `huge_app.csv` partition table ends at `0x400000`; firmware uses about 1.34 MB of its 3 MB

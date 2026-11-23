@@ -1,13 +1,21 @@
 # SNTCH — offline-first classroom controller
 
 SNTCH is a classroom activity, attendance, examination and session system that runs on a
-standalone **ESP32-WROOM-32D (classic ESP32)** controller with **Android** teacher and student apps. The controller
+standalone **classic ESP32** controller with **Android** teacher and student apps. The controller
 creates its own Wi-Fi network; nothing depends on the internet, a Raspberry Pi, a router or a
 cloud service.
 
 This repository contains a working V1 implementation, not a prototype. The supplied
 `sntch-visual-design.html` remains the visual reference; the Android apps recreate its Forest Tech
 language in Jetpack Compose.
+
+## ESP32-only hardware
+
+Open the [interactive wiring blueprint](hardware/wiring.html) and the
+[exact breadboard placements](hardware/wiring.html#breadboard-placement). The default
+`esp32_solo` build runs the classroom server, TFT and buttons on one ESP32.
+Classroom data stays in LittleFS; no microSD is used. The original dual-controller version
+is still available as Version A. See the [build and bench-test guide](docs/DUAL_HARDWARE.md).
 
 ## Layout
 
@@ -33,14 +41,14 @@ docs/                         architecture, protocol, firmware, Android, testing
 
 ## Quick start
 
-**Firmware** (PlatformIO 6.2, configured for the available ESP32-WROOM-32D):
+**Firmware** (PlatformIO, classic ESP32 with 4 MB flash):
 
 ```bash
 cd firmware
-pio run -e esp32wroom32d            # build the classic ESP32-WROOM-32D firmware
-pio run -e esp32wroom32d -t buildfs # build the explicit first-use LittleFS image
-pio run -e esp32wroom32d -t uploadfs # first use only; replaces LittleFS contents
-pio run -e esp32wroom32d -t upload
+pio run -e esp32_solo              # build the integrated ESP32-only firmware
+pio run -e esp32_solo -t buildfs   # build the explicit first-use LittleFS image
+pio run -e esp32_solo -t uploadfs  # confirmed blank device only; replaces LittleFS contents
+pio run -e esp32_solo -t upload
 pio device monitor -b 115200
 ```
 
@@ -77,7 +85,7 @@ as the simulator, but the simulator is a test harness, not an access point.
 |---|---|
 | Portable core + API | implemented, compiled, 284 native checks passing |
 | HTTP end-to-end teacher/student workflows | verified over real sockets, 79 checks, restart included |
-| ESP32-WROOM-32D firmware | compiles for `esp32dev` (4 MB); **not flashed or run on hardware** |
+| Integrated ESP32 firmware | `esp32_solo` compiles for `esp32dev` (4 MB); **not flashed or run on hardware** |
 | Android app | compiles to a debug APK, 33 JVM tests passing; **not installed on a device** |
 | GitScribe MCP | unavailable in this environment; see `docs/STATUS.md` |
 
