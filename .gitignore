@@ -14,6 +14,8 @@ android/.kotlin/
 android/build/
 android/app/build/
 android/local.properties
+android/keystore.properties
+android/keystore.jks
 *.apk
 
 # The earlier workspace the user asked not to touch
@@ -24,3 +26,11 @@ Freebuff Creation/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# My Skills: begin
+CLAUDE.md
+# My Skills: end
+
+# Per-controller TLS material generated locally
+firmware/include/sntch_tls_material.local.h
+android/app/src/main/assets/controller-trust.local.json

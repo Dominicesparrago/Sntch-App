@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sntch.diagnostics.network.NetworkStageProbeTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-04T05:10:20.330Z" hostname="bazzite.local" time="0.011">
+  <properties/>
+  <testcase name="fixtureModeNeverClaimsLiveWifiOrHttpsSuccess" classname="com.sntch.diagnostics.network.NetworkStageProbeTest" time="0.003"/>
+  <testcase name="failuresKeepStageAndActionWithoutExposingPeerText" classname="com.sntch.diagnostics.network.NetworkStageProbeTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

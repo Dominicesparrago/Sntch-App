@@ -17,9 +17,11 @@ import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EXE = os.path.join(ROOT, ".build", "host_sim.exe")
-DATA = os.path.join(ROOT, ".build", "e2e-data")
-PORT = 8099
+# Overridable so the suite can run on a non-Windows host and so the visual
+# screenshot run can reuse its seeded controller data.
+EXE = os.environ.get("SNTCH_SIM_EXE", os.path.join(ROOT, ".build", "host_sim.exe"))
+DATA = os.environ.get("SNTCH_E2E_DATA", os.path.join(ROOT, ".build", "e2e-data"))
+PORT = int(os.environ.get("SNTCH_E2E_PORT", "8099"))
 BASE = f"http://127.0.0.1:{PORT}"
 
 checks = 0
@@ -166,7 +168,8 @@ def phase_a():
 
     status, teacher_state = req("GET", "/api/teacher/state", None, teacher)
     code = teacher_state["sessions"][0]["code"]
-    check(code.startswith("SNT-") and len(code) == 8, "session code format SNT-XXXX")
+    check(len(code) == 8 and code.isascii() and code.isalnum() and code.isupper(),
+          "new session code is eight letters or digits without symbols")
     check(teacher_state["sessions"][0]["state"] == "ready", "session waits in ready")
 
     status, preview = req("GET", f"/api/session/{code}")
@@ -523,6 +526,37 @@ def phase_b():
     check(status in (200, 409) and (status == 409 or after_end.get("duplicate") is True),
           "post-end retry is idempotent, never new work")
     check(len(req("GET", "/api/teacher/state", None, teacher)[1]["submissions"]) == 4, "no duplicate was added")
+
+    # Required enrollment email lives in the teacher's roster and is never returned by registration.
+    existing = {"number": "007", "name": "Roster Student", "section": "9-A"}
+    check(req("POST", "/api/teacher/students", {"students": [existing]}, teacher)[0] == 200,
+          "legacy roster row can still exist before email backfill")
+    details = {"studentNumber": "007", "email": "student@school.example"}
+    status, no_email = req("POST", "/api/student/register", details)
+    check(status == 404, "registration fails when the roster has no matching email")
+    check(req("POST", "/api/teacher/students",
+              {"students": [dict(existing, email="Student@School.Example")]}, teacher)[0] == 200,
+          "teacher backfills email on the original number")
+    status, result = req("POST", "/api/student/register", details)
+    check(status == 200 and result == {"ok": True}, "roster match succeeds without disclosing data or issuing a token")
+    check(req("POST", "/api/student/register", {"studentNumber": "007"})[0] == 400, "email is required")
+    check(req("POST", "/api/student/register", dict(details, studentNumber="S-007"))[0] == 400,
+          "student registration rejects letters and separators in student numbers")
+    check(req("POST", "/api/student/register", dict(details, studentNumber="7")) == (404, no_email),
+          "leading zeros are preserved and mismatches do not reveal which field failed")
+    check(req("POST", "/api/student/register", dict(details, email="wrong@school.example")) == (404, no_email),
+          "incorrect email has the same response as an unknown student number")
+    teacher_roster = req("GET", "/api/teacher/state", None, teacher)[1]["students"]
+    check(any(s["number"] == "007" and s["email"] == details["email"] for s in teacher_roster),
+          "the teacher can see the normalized school email")
+    original = next(s for s in teacher_roster if s["number"] == "S-001")
+    backfill = {key: original[key] for key in ("number", "name", "section")}
+    backfill["email"] = "existing@school.example"
+    check(req("POST", "/api/teacher/students", {"students": [backfill]}, teacher)[0] == 200,
+          "a teacher can backfill an existing alphanumeric student number")
+    status, student_view = req("GET", "/api/student/state", None, student)
+    check(status == 200 and "email" not in student_view["me"],
+          "the authenticated student snapshot does not return roster email")
 
 
 if __name__ == "__main__":

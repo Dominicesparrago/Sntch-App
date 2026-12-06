@@ -55,8 +55,13 @@ struct DeviceInfo {
   std::string ip;
   std::string firmware;
   size_t freeHeap;
-  size_t storageUsed;
-  size_t storageTotal;
+  uint64_t storageUsed;
+  uint64_t storageTotal;
+  size_t apClients;
+  size_t apMaxClients;
+
+  DeviceInfo()
+      : freeHeap(0), storageUsed(0), storageTotal(0), apClients(0), apMaxClients(10) {}
 };
 
 struct Student {
@@ -64,6 +69,7 @@ struct Student {
   std::string number;
   std::string name;
   std::string section;
+  std::string email;
 };
 
 struct Question {
@@ -182,6 +188,7 @@ class Classroom {
   Result authorizeTeacher(const std::string& token, Ms now) const;
   bool hasTeacherLogin(Ms now) const;
   Result addStudents(const Json& body, int& added, int& updated);
+  Result checkStudentRegistration(const std::string& number, const std::string& email);
   Result createActivity(const Json& body, unsigned& id);
   Result createExam(const Json& body, unsigned& id);
   Result publishItem(const std::string& kind, unsigned id);
@@ -213,6 +220,8 @@ class Classroom {
   Result saveAnswers(unsigned studentId, unsigned examId, const Json& answers, Ms now);
   Result submit(unsigned studentId, const Json& body, Ms now, Json& out);
   Result leave(unsigned studentId, Ms now);
+  Result reportIntegrity(const std::string& token, unsigned examId,
+                         const std::string& eventType, const std::string& reportId, Ms now);
   Result ownSubmission(unsigned studentId, unsigned id, Json& out) const;
 
   // ---- diagnostics / tests -------------------------------------------------

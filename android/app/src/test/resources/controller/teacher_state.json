@@ -10,38 +10,38 @@
     "ssid": "SNTCH-EXAM",
     "storageError": false,
     "storageTotal": 1048576,
-    "storageUsed": 1612,
+    "storageUsed": 1623,
     "students": 2,
-    "uptimeMs": 322
+    "uptimeMs": 27
   },
   "events": [
     {
-      "atMs": 290,
+      "atMs": 26,
       "text": "Ana Cruz submitted Photosynthesis check",
       "tone": "ok"
     },
     {
-      "atMs": 258,
+      "atMs": 26,
       "text": "Ana Cruz started Photosynthesis check",
       "tone": "info"
     },
     {
-      "atMs": 235,
-      "text": "Ana Cruz joined SNT-VDU8",
+      "atMs": 25,
+      "text": "Ana Cruz joined SNT-254H",
       "tone": "ok"
     },
     {
-      "atMs": 225,
-      "text": "Session SNT-VDU8 started",
+      "atMs": 25,
+      "text": "Session SNT-254H started",
       "tone": "ok"
     },
     {
-      "atMs": 219,
-      "text": "Session SNT-VDU8 created",
+      "atMs": 25,
+      "text": "Session SNT-254H created",
       "tone": "info"
     },
     {
-      "atMs": 181,
+      "atMs": 23,
       "text": "Teacher signed in",
       "tone": "info"
     }
@@ -85,10 +85,11 @@
     }
   ],
   "ok": true,
+  "pendingDeletions": [],
   "sessions": [
     {
-      "code": "SNT-VDU8",
-      "createdMs": 219,
+      "code": "SNT-254H",
+      "createdMs": 25,
       "endedMs": 0,
       "expiresInSec": 1799,
       "id": 1,
@@ -98,7 +99,7 @@
       ],
       "refId": 1,
       "refType": "exam",
-      "startedMs": 225,
+      "startedMs": 25,
       "state": "live",
       "target": "9-A",
       "title": "Photosynthesis check"
@@ -133,7 +134,7 @@
       "status": "graded",
       "studentId": 1,
       "studentName": "Ana Cruz",
-      "submittedMs": 290,
+      "submittedMs": 26,
       "timeout": false,
       "title": "Photosynthesis check",
       "total": 2

@@ -32,7 +32,9 @@ const SNTCH_CONFIG = {
     "UP": 25,
     "DOWN": 26,
     "MENU": 33,
-    "SELECT": 32
+    "SELECT": 32,
+    "SD_MISO": 19,
+    "SD_CS": 27
   },
   "display": {
     "width": 160,

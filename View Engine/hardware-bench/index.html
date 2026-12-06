@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SNTCH hardware bench</title>
+  <link rel="stylesheet" href="/bench.css">
+  <script src="/bench.js" type="module"></script>
+</head>
+<body>
+  <main>
+    <h1>SNTCH hardware bench</h1>
+    <p>Host firmware logic and TFT pixels. USB, Wi-Fi, and storage faults are simulated.</p>
+    <p class="simulation-banner"><strong>SOFTWARE SIMULATION</strong> — the display is rendered by
+      the firmware's C++ TFT renderer on a host fake display. This does not connect to, flash, or
+      verify an ESP32 or physical TFT.</p>
+    <details>
+      <summary>Configuration and measurement limits</summary>
+      <dl>
+        <dt>Firmware configuration</dt>
+        <dd>4 MiB flash layout, one 3 MiB app slot, six Wi-Fi associations, five student
+          transfer leases, three cached HTTPS sockets.</dd>
+        <dt>Simulation</dt>
+        <dd>Power, Wi-Fi reachability, card faults, and the recovery clock are simulated.
+          The bench runs real gateway state and firmware rendering code.</dd>
+        <dt>Host measurements</dt>
+        <dd>The animation inspector times completed frames rendered to the fake display.</dd>
+        <dt>Physical measurements</dt>
+        <dd>Board flash identity, rail voltages, card current, SPI timing, and TFT performance
+          require bench evidence.</dd>
+      </dl>
+    </details>
+    <details>
+      <summary>Reported Option C power wiring</summary>
+      <ul>
+        <li>5 V Micro-USB powers the ESP-32U development board.</li>
+        <li>The board 5 V pin feeds TFT VCC. The board 3.3 V pin feeds microSD VCC.</li>
+        <li>Ground is common. SPI uses reported 3.3 V logic.</li>
+      </ul>
+      <p>Module ratings, backlight wiring, current and voltage under load require physical verification.</p>
+    </details>
+    <section class="power-architectures" aria-labelledby="power-architectures-title">
+      <h2 id="power-architectures-title">Power architecture concepts</h2>
+      <p class="concept-warning"><strong>Supervisor review only:</strong> diagrams are conceptual,
+        not wiring instructions. No alternative has been approved. Do not change wiring or power
+        the assembly until the exact component ratings and source paths are verified.</p>
+      <p>These cards compare the reported Option C topology with three alternatives. The existing
+        Option C wiring diagram is preserved. Red/orange lines indicate power branches, dashed
+        gray indicates shared SPI signals, and dashed black indicates common ground.</p>
+      <div class="power-grid">
+        <article class="power-card">
+          <h3>1. Current Option C split</h3>
+          <p class="status-label">Reported wiring · electrical fit unverified</p>
+          <figure>
+            <svg viewBox="0 0 640 220" role="img" aria-labelledby="power-c-title power-c-desc">
+              <title id="power-c-title">Reported Option C power topology</title>
+              <desc id="power-c-desc">USB powers the ESP32 carrier. The carrier 5 volt header feeds the TFT, and its 3.3 volt regulator feeds the microSD breakout. SPI is shared and ground is common. Ratings are not verified.</desc>
+              <g class="power-wire"><path d="M132 105H185"/><path d="M355 65H440"/></g>
+              <g class="power-wire-alt"><path d="M355 135H440"/></g>
+              <g class="signal-wire"><path d="M355 91H405V105H440"/><path d="M405 105V155H440"/></g>
+              <path class="ground-wire" d="M185 196H610"/>
+              <rect class="node source-node" x="12" y="73" width="120" height="64" rx="8"/>
+              <text class="node-title" x="72" y="98" text-anchor="middle">USB source</text><text x="72" y="119" text-anchor="middle">5 V (reported)</text>
+              <rect class="node controller-node" x="185" y="48" width="170" height="106" rx="8"/>
+              <text class="node-title" x="270" y="72" text-anchor="middle">ESP32 carrier</text><text x="270" y="96" text-anchor="middle">5 V header</text><text x="270" y="120" text-anchor="middle">3V3 regulator</text><text x="270" y="141" text-anchor="middle">capacity unknown</text>
+              <rect class="node peripheral-node" x="440" y="30" width="178" height="63" rx="8"/>
+              <text class="node-title" x="529" y="56" text-anchor="middle">TFT VCC</text><text x="529" y="77" text-anchor="middle">5 V reported</text>
+              <rect class="node peripheral-node" x="440" y="123" width="178" height="63" rx="8"/>
+              <text class="node-title" x="529" y="149" text-anchor="middle">microSD VCC</text><text x="529" y="170" text-anchor="middle">3.3 V reported</text>
+              <text class="wire-label" x="389" y="53">5 V</text><text class="wire-label" x="382" y="131">3V3</text><text class="wire-label" x="375" y="87">SPI</text><text class="wire-label" x="371" y="215">common GND</text>
+            </svg>
+            <figcaption>Baseline for comparison. The reported 2 V SD reading and board regulator headroom remain unresolved.</figcaption>
+          </figure>
+        </article>
+
+        <article class="power-card">
+          <h3>2. Independent SD regulator</h3>
+          <p class="status-label">Candidate · conditional on breakout input rating</p>
+          <figure>
+            <svg viewBox="0 0 640 220" role="img" aria-labelledby="power-sd-title power-sd-desc">
+              <title id="power-sd-title">Independent regulated microSD branch</title>
+              <desc id="power-sd-desc">One adequately rated upstream 5 volt source branches to the ESP32 carrier and a separate regulator dedicated to the SD breakout. The carrier powers the TFT. SPI and ground remain shared. This reduces carrier 3.3 volt regulator load but not total source demand.</desc>
+              <g class="power-wire"><path d="M132 105H155V72H185"/><path d="M155 105V155H185"/><path d="M355 67H440"/></g>
+              <g class="power-wire-alt"><path d="M355 155H440"/></g>
+              <g class="signal-wire"><path d="M355 90H405V108H440"/><path d="M405 108V154H440"/></g>
+              <path class="ground-wire" d="M185 199H610"/>
+              <rect class="node source-node" x="12" y="73" width="120" height="64" rx="8"/>
+              <text class="node-title" x="72" y="98" text-anchor="middle">Rated source</text><text x="72" y="119" text-anchor="middle">5 V branch</text>
+              <rect class="node controller-node" x="185" y="36" width="170" height="76" rx="8"/>
+              <text class="node-title" x="270" y="61" text-anchor="middle">ESP32 carrier</text><text x="270" y="83" text-anchor="middle">ESP32 on 3V3</text><text x="270" y="103" text-anchor="middle">TFT from 5 V</text>
+              <rect class="node regulator-node" x="185" y="130" width="170" height="52" rx="8"/>
+              <text class="node-title" x="270" y="153" text-anchor="middle">Dedicated regulator</text><text x="270" y="173" text-anchor="middle">output TBD by breakout</text>
+              <rect class="node peripheral-node" x="440" y="34" width="178" height="62" rx="8"/>
+              <text class="node-title" x="529" y="60" text-anchor="middle">TFT VCC</text><text x="529" y="81" text-anchor="middle">per exact rating</text>
+              <rect class="node peripheral-node" x="440" y="124" width="178" height="62" rx="8"/>
+              <text class="node-title" x="529" y="150" text-anchor="middle">microSD breakout</text><text x="529" y="171" text-anchor="middle">dedicated branch</text>
+              <text class="wire-label" x="385" y="53">5 V</text><text class="wire-label" x="375" y="146">regulated</text><text class="wire-label" x="375" y="90">SPI</text><text class="wire-label" x="371" y="218">common GND</text>
+            </svg>
+            <figcaption>Moves SD current off the carrier 3V3 regulator. If fed from the same upstream source, total source current does not fall.</figcaption>
+          </figure>
+        </article>
+
+        <article class="power-card">
+          <h3>3. Dedicated peripheral supply</h3>
+          <p class="status-label">Unapproved · more power domains and review</p>
+          <figure>
+            <svg viewBox="0 0 640 220" role="img" aria-labelledby="power-peripheral-title power-peripheral-desc">
+              <title id="power-peripheral-title">Separate regulated peripheral supply</title>
+              <desc id="power-peripheral-desc">The ESP32 carrier uses its USB source. A separate supervisor-approved regulated supply powers the TFT and an SD-specific regulated output. SPI signals still connect to the ESP32. Common ground, power sequencing and backfeed behavior need engineering review.</desc>
+              <g class="power-wire"><path d="M132 65H185"/></g>
+              <g class="power-wire-alt"><path d="M132 155H185"/><path d="M155 155V24H430V65H440"/><path d="M355 155H440"/></g>
+              <g class="signal-wire"><path d="M355 96H405V105H440"/><path d="M405 105V155H440"/></g>
+              <path class="ground-wire" d="M185 199H610"/>
+              <rect class="node source-node" x="12" y="34" width="120" height="62" rx="8"/>
+              <text class="node-title" x="72" y="59" text-anchor="middle">USB source</text><text x="72" y="80" text-anchor="middle">controller only</text>
+              <rect class="node source-node" x="12" y="126" width="120" height="62" rx="8"/>
+              <text class="node-title" x="72" y="150" text-anchor="middle">Peripheral source</text><text x="72" y="171" text-anchor="middle">regulated outputs</text>
+              <rect class="node controller-node" x="185" y="39" width="170" height="76" rx="8"/>
+              <text class="node-title" x="270" y="65" text-anchor="middle">ESP32 carrier</text><text x="270" y="88" text-anchor="middle">ESP32 load only</text><text x="270" y="106" text-anchor="middle">GPIO / SPI signals</text>
+              <rect class="node regulator-node" x="185" y="132" width="170" height="48" rx="8"/>
+              <text class="node-title" x="270" y="153" text-anchor="middle">Supervisor-reviewed</text><text x="270" y="172" text-anchor="middle">peripheral regulator(s)</text>
+              <rect class="node peripheral-node" x="440" y="34" width="178" height="62" rx="8"/>
+              <text class="node-title" x="529" y="60" text-anchor="middle">TFT supply</text><text x="529" y="81" text-anchor="middle">exact range required</text>
+              <rect class="node peripheral-node" x="440" y="124" width="178" height="62" rx="8"/>
+              <text class="node-title" x="529" y="150" text-anchor="middle">SD supply</text><text x="529" y="171" text-anchor="middle">exact range required</text>
+              <text class="wire-label" x="375" y="53">power</text><text class="wire-label" x="373" y="148">power</text><text class="wire-label" x="375" y="96">SPI</text><text class="wire-label" x="371" y="218">common GND</text>
+            </svg>
+            <figcaption>Greatest load relief for the carrier, with the highest wiring, sequencing, common-ground and backfeed complexity.</figcaption>
+          </figure>
+        </article>
+
+        <article class="power-card">
+          <h3>4. Documented ESP32 carrier</h3>
+          <p class="status-label">Candidate board · regulator headroom not guaranteed</p>
+          <figure>
+            <svg viewBox="0 0 640 220" role="img" aria-labelledby="power-carrier-title power-carrier-desc">
+              <title id="power-carrier-title">ESP32-DevKitC-32UE carrier candidate</title>
+              <desc id="power-carrier-desc">An ESP32-DevKitC-32UE candidate uses a documented AMS1117 3.3 volt linear regulator for the ESP32 and SD branch and USB 5 volt for the TFT. It has the matching WROOM-32UE external antenna family and 4 megabyte flash, but the regulator is thermally limited and is not proven to solve the load issue.</desc>
+              <g class="power-wire"><path d="M132 105H185"/><path d="M355 65H440"/></g>
+              <g class="power-wire-alt"><path d="M355 135H440"/></g>
+              <g class="signal-wire"><path d="M355 91H405V105H440"/><path d="M405 105V155H440"/></g>
+              <path class="ground-wire" d="M185 196H610"/>
+              <rect class="node source-node" x="12" y="73" width="120" height="64" rx="8"/>
+              <text class="node-title" x="72" y="98" text-anchor="middle">USB source</text><text x="72" y="119" text-anchor="middle">5 V</text>
+              <rect class="node controller-node" x="185" y="40" width="170" height="114" rx="8"/>
+              <text class="node-title" x="270" y="63" text-anchor="middle">DevKitC-32UE</text><text x="270" y="86" text-anchor="middle">AMS1117-3.3 LDO</text><text x="270" y="109" text-anchor="middle">ESP32 + SD rail</text><text x="270" y="133" text-anchor="middle">thermal margin TBD</text>
+              <rect class="node peripheral-node" x="440" y="30" width="178" height="63" rx="8"/>
+              <text class="node-title" x="529" y="56" text-anchor="middle">TFT VCC</text><text x="529" y="77" text-anchor="middle">per exact rating</text>
+              <rect class="node peripheral-node" x="440" y="123" width="178" height="63" rx="8"/>
+              <text class="node-title" x="529" y="149" text-anchor="middle">microSD VCC</text><text x="529" y="170" text-anchor="middle">per exact rating</text>
+              <text class="wire-label" x="389" y="53">5 V</text><text class="wire-label" x="382" y="131">3V3</text><text class="wire-label" x="375" y="87">SPI</text><text class="wire-label" x="371" y="215">common GND</text>
+            </svg>
+            <figcaption>Improves carrier traceability, but the official DevKitC example still uses a linear regulator; no added headroom is assumed.</figcaption>
+          </figure>
+        </article>
+      </div>
+      <p class="power-summary"><strong>Review candidate:</strong> architecture 2 may keep GPIOs and firmware unchanged while unloading the existing 3V3 regulator, if the exact SD breakout accepts the selected rail. It does not lower total source demand when both branches use the same USB supply. See <code>docs/HARDWARE_POWER_OPTIONS.md</code> for ratings, cost references, limitations and the supervisor information checklist.</p>
+    </section>
+    <section class="overview" aria-labelledby="controller">
+      <div>
+        <h2 id="controller">Option C controller</h2>
+        <img id="tft" width="320" height="256" src="/sim/frame.bmp" alt="Simulated 160 by 128 TFT">
+      </div>
+      <div>
+        <dl id="state"></dl>
+        <label for="transfer">Last transfer</label>
+        <progress id="transfer" max="100" value="0">0%</progress>
+        <p id="message" role="status">Starting the simulated controller.</p>
+      </div>
+    </section>
+    <section aria-labelledby="clean-display-preview">
+      <h2 id="clean-display-preview">Cleaned SD-less TFT preview</h2>
+      <p>This renderer-only preview uses the firmware's <code>StorageDisabled</code> display phase.
+        The mascot, expressions, and idle animation are rendered in software; simulated storage
+        and wireless services are not changed.</p>
+      <div class="buttons">
+        <button type="button" data-action="cleanDisplayPreview">Show cleaned TFT display</button>
+        <button type="button" data-action="automaticDisplay">Return to simulated hardware display</button>
+      </div>
+    </section>
+    <details id="animation-inspector">
+      <summary>Developer animation inspector</summary>
+      <p>The preview runs the firmware scanline renderer. Manual selection affects this view only.
+        Timing below measures completed host frames and excludes physical SPI, radio traffic and the SD driver.</p>
+      <form id="animation-form" class="buttons">
+        <label>From <select id="animation-source" required></select></label>
+        <label>To <select id="animation-target" required></select></label>
+        <button type="submit" id="animation-play">Play transition</button>
+        <button type="button" id="animation-auto">Return to automatic states</button>
+      </form>
+      <label for="animation-progress">Face transition</label>
+      <progress id="animation-progress" max="340" value="0"></progress>
+      <p id="animation-message" role="status"></p>
+      <dl id="animation-state"></dl>
+      <details>
+        <summary>Automatic expression triggers</summary>
+        <ul id="animation-triggers"></ul>
+      </details>
+    </details>
+    <section aria-labelledby="controls">
+      <h2 id="controls">Controller simulation</h2>
+      <div class="buttons">
+        <button type="button" data-action="power">Connect USB power</button>
+        <button type="button" data-action="powerLoss">Power loss</button>
+        <button type="button" data-action="insertStorage">Initialize storage</button>
+        <button type="button" data-action="storageFailure">Storage failure</button>
+        <button type="button" data-action="advance" data-seconds="120">Advance two minutes</button>
+        <button type="button" data-action="advance" data-seconds="360">Advance six minutes</button>
+      </div>
+    </section>
+    <section aria-labelledby="teacher">
+      <h2 id="teacher">Mock teacher</h2>
+      <div class="buttons">
+        <button type="button" data-action="pair">Pair teacher</button>
+        <button type="button" data-action="open">Open classroom and enrollment</button>
+        <button type="button" data-action="policy">Toggle Auto-Approve</button>
+        <button type="button" data-action="review">Approve pending requests</button>
+        <button type="button" data-action="activity">Publish sample activity</button>
+        <button type="button" data-action="complete">Complete activity</button>
+        <button type="button" data-action="receipts">Acknowledge persisted submissions</button>
+        <button type="button" data-action="heartbeat">Send heartbeat</button>
+        <button type="button" data-action="logout">Disconnect teacher</button>
+        <button type="button" data-action="recover">Restore session</button>
+        <button type="button" data-action="restart">Restart services</button>
+        <button type="button" data-action="shutdown">Stop services</button>
+      </div>
+    </section>
+    <section aria-labelledby="student">
+      <h2 id="student">Mock students</h2>
+      <label for="participant">Student</label>
+      <select id="participant"></select>
+      <div class="buttons">
+        <button type="button" data-action="enroll">Request enrollment and slot</button>
+        <button type="button" data-action="enrollAll">Enroll and queue all 15</button>
+        <button type="button" data-action="duplicate">Repeat selected request</button>
+        <button type="button" data-action="changed">Request with changed device</button>
+        <button type="button" data-action="download">Download and confirm readiness</button>
+        <button type="button" data-action="cancel">Release slot</button>
+        <button type="button" data-action="failTransfer">Interrupt next transfer</button>
+        <button type="button" data-action="upload">Queue and upload answers</button>
+      </div>
+      <p>Waiting students in verified arrival order</p>
+      <ol id="waiting"></ol>
+    </section>
+    <div class="overview">
+      <section aria-labelledby="events">
+        <h2 id="events">Hardware events</h2>
+        <ol id="events-log" reversed></ol>
+      </section>
+      <section aria-labelledby="requests">
+        <h2 id="requests">Communication monitor</h2>
+        <ol id="requests-log" reversed></ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

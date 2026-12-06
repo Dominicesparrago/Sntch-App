@@ -29,6 +29,9 @@ svg .wire.quiet{opacity:.13}svg .wire.hidden,svg .component.hidden{display:none}
 #solo-diagram .wire.blocked{opacity:.38}#solo-diagram .wire.active,#solo-diagram .wire:hover,#solo-diagram .wire:focus-visible{opacity:1}
 #solo-diagram{min-width:670px}.solo-table{min-width:500px}#solo-steps{padding-left:22px}#solo-steps button{padding:3px 8px;margin:2px 0;text-align:left;font-size:13px}
 .placement{margin-top:14px;scroll-margin-top:12px}.placement p{margin-top:9px}.placement th{position:static}.placement-jump{margin:-5px 0 12px;font-size:13px}
+.phone-admin-guide{margin-top:14px}.phone-admin-guide ol{padding-left:22px}.phone-admin-guide li{margin:5px 0}.phone-admin-guide h2:not(:first-of-type){margin-top:18px}
+.option-c-note{margin:10px 0}.option-c-note span{line-height:1.5}
+.option-c-figure{margin:10px 0 16px}.option-c-diagram{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px;background:#fff}.option-c-figure figcaption{margin-top:5px;color:var(--muted);font-size:12px}.option-c-table{min-width:760px}.option-c-checks{padding-left:22px}
 .footprint-choice{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:650;margin:10px 0}.footprint-choice select{max-width:100%;padding:5px}
 svg:not(.split-rails) [data-rail=split],svg.split-rails [data-rail=continuous]{display:none}
 svg .wire:hover,svg .wire.active,svg .wire:focus-visible{opacity:1;outline:none}
@@ -49,6 +52,8 @@ th{position:sticky;top:0;background:#dfeee4;z-index:1}td button{font-size:12px;p
 .badge{display:inline-block;border-radius:20px;padding:2px 7px;font:700 10px/1.5 ui-monospace,monospace;white-space:nowrap;text-transform:uppercase;background:#e1ece6}
 .badge.confirmed{background:#ccefe0;color:#075039}.badge.unverified{background:#fff0c7;color:#644812}.badge.invalid{background:#ffe0dc;color:#861c24}
 .badge.owned{background:#ccefe0;color:#075039}.badge.extra{background:#e0edf7;color:#204964}
+.badge.eliminated{background:#e7e9e7;color:#49534e}
+.rf{background:#e3c875}
 .validator label{display:block;font-size:13px;font-weight:650;margin:8px 0}.validator select{display:block;width:100%;padding:5px;margin-top:3px}
 .validator details{border-top:1px solid var(--line);padding-top:8px}.validator summary{cursor:pointer;font-weight:650}.validator ul{padding-left:16px;margin:8px 0;font-size:12px}.validator li{margin:5px 0}
 .secondary{padding:20px}.secondary iframe{border:1px solid var(--line);width:100%;min-height:850px;border-radius:14px;background:#e3ece7}

@@ -1,0 +1,18 @@
+{
+  "id": 2,
+  "ok": true,
+  "passed": false,
+  "percent": 0,
+  "refId": 2,
+  "refType": "activity",
+  "score": 0,
+  "sessionId": 2,
+  "status": "reviewed",
+  "studentId": 2,
+  "studentName": "Ben Lim",
+  "submittedMs": 29,
+  "text": "The nucleus holds the cell's genetic material.",
+  "timeout": false,
+  "title": "Cell diagram",
+  "total": 0
+}

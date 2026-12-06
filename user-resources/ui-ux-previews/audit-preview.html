@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101d19">
+  <title>SNTCH · Application audit preview</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1411;
+      --surface: #111f1a;
+      --surface-raised: #172820;
+      --line: #2a4035;
+      --text: #ecf3ed;
+      --muted: #a0b1a5;
+      --green: #9ed9ad;
+      --green-strong: #54bc78;
+      --amber: #f0c56d;
+      --red: #ff8c82;
+      --blue: #86c8e8;
+      --radius: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 92% 0%, rgba(64, 130, 83, .18), transparent 34rem),
+        radial-gradient(ellipse at 0% 25%, rgba(37, 87, 69, .12), transparent 38rem), var(--bg);
+      line-height: 1.55;
+    }
+    a { color: var(--green); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: #c4efd0; }
+    button { font: inherit; }
+    .page { width: min(1120px, calc(100% - 40px)); margin: auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; border-bottom: 1px solid rgba(160,177,165,.16); }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 750; letter-spacing: .04em; }
+    .brand-mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 10px; background: #244632; color: #b4e8c0; font-size: 17px; }
+    .top-meta { color: var(--muted); font-size: 13px; }
+    .hero { padding: 54px 0 34px; display: grid; grid-template-columns: 1.4fr .6fr; gap: 32px; align-items: end; }
+    .eyebrow { color: var(--green); text-transform: uppercase; letter-spacing: .16em; font-size: 11px; font-weight: 800; }
+    h1 { margin: 10px 0 12px; max-width: 720px; font-size: clamp(36px, 5vw, 62px); line-height: 1.04; letter-spacing: -.045em; }
+    .hero p { margin: 0; max-width: 700px; color: var(--muted); font-size: 16px; }
+    .summary-box { background: linear-gradient(145deg, rgba(30,54,41,.9), rgba(18,32,26,.92)); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+    .summary-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
+    .summary-number { display: flex; gap: 8px; align-items: baseline; margin: 4px 0 12px; font-weight: 800; font-size: 42px; letter-spacing: -.05em; }
+    .summary-number span { color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: 0; }
+    .summary-box p { color: #c7d4ca; font-size: 13px; }
+    .stat-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .stat { padding: 5px 9px; border: 1px solid rgba(160,177,165,.2); border-radius: 999px; color: #cfdbd1; font-size: 12px; }
+    .stat b { color: var(--amber); margin-right: 4px; }
+    .stat.p1 b { color: var(--red); }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 14px; }
+    .toolbar h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+    .filters { display: flex; gap: 7px; flex-wrap: wrap; }
+    .filter { cursor: pointer; border: 1px solid var(--line); color: var(--muted); background: #101c17; border-radius: 999px; padding: 7px 12px; font-size: 12px; }
+    .filter:hover, .filter[aria-pressed="true"] { border-color: #5c9570; color: var(--text); background: #1b3225; }
+    .finding-list { display: grid; gap: 14px; }
+    .finding { border: 1px solid var(--line); background: linear-gradient(150deg, rgba(20,36,29,.98), rgba(16,29,24,.98)); border-radius: var(--radius); overflow: hidden; }
+    .finding[hidden] { display: none; }
+    .finding-head { padding: 20px 22px 15px; display: flex; gap: 15px; align-items: flex-start; }
+    .number { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; background: #243b2c; color: var(--green); font-size: 13px; font-weight: 800; }
+    .finding h3 { margin: 0 0 6px; font-size: 19px; line-height: 1.3; letter-spacing: -.02em; }
+    .finding-head p { margin: 0; color: var(--muted); font-size: 14px; }
+    .severity { margin-left: auto; flex-shrink: 0; border: 1px solid rgba(240,197,109,.35); color: var(--amber); background: rgba(240,197,109,.08); border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 800; letter-spacing: .06em; }
+    .severity.p1 { color: var(--red); background: rgba(255,140,130,.08); border-color: rgba(255,140,130,.38); }
+    .finding-body { padding: 0 22px 20px 73px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, .9fr); gap: 18px; }
+    .detail-copy { color: #c4d0c6; font-size: 13px; }
+    .detail-copy p { margin: 0 0 12px; }
+    .detail-copy strong { color: var(--text); }
+    .source { display: inline-flex; margin-top: 4px; color: var(--green); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+    .diagram { min-height: 132px; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 14px; border: 1px solid rgba(160,177,165,.16); border-radius: 14px; background: rgba(6,14,10,.46); }
+    .diagram-title { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }
+    .flow { display: flex; align-items: stretch; gap: 6px; }
+    .step { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; padding: 9px 8px; border: 1px solid #34483b; border-radius: 10px; background: #15231b; font-size: 11px; line-height: 1.3; }
+    .step small { color: var(--muted); font-size: 10px; }
+    .step.good { border-color: rgba(84,188,120,.42); }
+    .step.bad { border-color: rgba(255,140,130,.5); background: rgba(76,34,31,.26); }
+    .step.warn { border-color: rgba(240,197,109,.5); background: rgba(76,59,27,.23); }
+    .arrow { align-self: center; color: #6e8374; font-size: 15px; }
+    .diagram-note { color: var(--red); font-size: 11px; font-weight: 650; }
+    .suggestion { margin-top: 12px; padding: 10px 12px; border-left: 2px solid var(--green-strong); background: rgba(84,188,120,.07); border-radius: 0 9px 9px 0; color: #d1e3d4; font-size: 12px; }
+    .security-note { display: grid; grid-template-columns: auto 1fr; gap: 15px; align-items: start; margin: 26px 0 44px; padding: 18px 20px; border: 1px solid rgba(134,200,232,.28); border-radius: var(--radius); background: rgba(35,69,82,.14); }
+    .security-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; color: var(--blue); background: rgba(134,200,232,.12); font-weight: 800; }
+    .security-note h2 { margin: 0 0 4px; font-size: 15px; }
+    .security-note p { margin: 0; color: #b9c8ce; font-size: 13px; }
+    footer { display: flex; justify-content: space-between; gap: 16px; padding: 18px 0 28px; border-top: 1px solid rgba(160,177,165,.16); color: var(--muted); font-size: 12px; }
+    .scope-pill { color: #c1d2c5; }
+    @media (max-width: 760px) {
+      .hero { grid-template-columns: 1fr; padding-top: 38px; gap: 22px; }
+      .summary-box { max-width: none; }
+      .finding-body { padding-left: 22px; grid-template-columns: 1fr; }
+      .toolbar { align-items: flex-start; flex-direction: column; }
+      footer { flex-direction: column; }
+    }
+    @media (max-width: 470px) {
+      .page { width: min(100% - 24px, 1120px); }
+      .top-meta { max-width: 130px; text-align: right; }
+      .finding-head { padding: 17px 15px 13px; gap: 10px; }
+      .finding-body { padding: 0 15px 16px; }
+      .finding h3 { font-size: 16px; }
+      .severity { font-size: 10px; padding: 4px 7px; }
+      .flow { gap: 4px; }
+      .step { padding: 8px 5px; font-size: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">S</span> SNTCH <span style="color:var(--muted);font-weight:500">/ audit</span></div>
+      <div class="top-meta">Static review · Controller + Android flows</div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div>
+          <div class="eyebrow">Application review · 25 Nov 2026</div>
+          <h1 id="page-title">Four findings, now addressed</h1>
+          <p>A visual summary of the controller fixes: private build credentials with login throttling, atomic membership and roster changes, and method checks for state-changing routes.</p>
+          <div class="stat-row" aria-label="Audit summary">
+            <span class="stat p1"><b>1</b> security fix</span>
+            <span class="stat"><b>3</b> correctness fixes</span>
+            <span class="stat"><b>0</b> tests run</span>
+          </div>
+        </div>
+        <aside class="summary-box" aria-label="Audit overview">
+          <div class="summary-label">Remediation snapshot</div>
+          <div class="summary-number">04 <span>fixes applied</span></div>
+          <p>The diagrams show the original failure paths. Source changes are applied; the project test suites have not been run.</p>
+        </aside>
+      </section>
+
+      <section aria-labelledby="findings-title">
+        <div class="toolbar">
+          <h2 id="findings-title">Findings</h2>
+          <div class="filters" role="group" aria-label="Filter findings by severity">
+            <button class="filter" type="button" data-filter="all" aria-pressed="true">All findings</button>
+            <button class="filter" type="button" data-filter="P1" aria-pressed="false">P1 · High</button>
+            <button class="filter" type="button" data-filter="P2" aria-pressed="false">P2 · Medium</button>
+          </div>
+        </div>
+
+        <div class="finding-list">
+          <article class="finding" data-severity="P1">
+            <div class="finding-head">
+              <span class="number">01</span>
+              <div><h3>Published default credentials can expose teacher controls</h3><p>With the shipped defaults, joining the controller Wi-Fi is enough to attempt teacher sign-in using a PIN that is present in the source.</p></div>
+              <span class="severity p1">FIXED · P1</span>
+            </div>
+            <div class="finding-body">
+              <div class="detail-copy">
+                <p><strong>Fix applied:</strong> firmware builds now require private environment credentials. The AP password must have at least eight characters; the teacher PIN must have at least eight digits.</p>
+                <p>Five incorrect teacher PIN attempts per IP are allowed per minute; further attempts are rate-limited.</p>
+                <a class="source" href="../../firmware/include/sntch_config.h">firmware/include/sntch_config.h · lines 9–29</a><br>
+                <a class="source" href="../../firmware/lib/sntch_core/src/api.cpp">firmware/lib/sntch_core/src/api.cpp · lines 9–11, 81–100</a>
+                <div class="suggestion"><strong>Deployment step:</strong> export unique private credentials before building, then keep them out of tracked files and shared firmware artifacts.</div>
+              </div>
+              <div class="diagram" aria-label="Default credential exposure path">
+                <div class="diagram-title">Original exposure path</div>
+                <div class="flow">
+                  <div class="step warn">Known AP password<small>default is published</small></div><span class="arrow">→</span>
+                  <div class="step">Join controller Wi-Fi<small>local network access</small></div><span class="arrow">→</span>
+                  <div class="step bad">Try teacher PIN<small>no login-specific lockout</small></div>
+                </div>
+                <div class="diagram-note">Default credentials make the first barrier predictable.</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="finding" data-severity="P2">
+            <div class="finding-head">
+              <span class="number">02</span>
+              <div><h3>Joining a full session can remove the student from their current one</h3><p>The old membership is deleted before the destination capacity check runs.</p></div>
+              <span class="severity">FIXED · P2</span>
+            </div>
+            <div class="finding-body">
+              <div class="detail-copy">
+                <p><strong>Fix applied:</strong> destination capacity is checked before moving the student. If persistence fails during a move, the prior memberships and event log are restored.</p>
+                <a class="source" href="../../firmware/lib/sntch_core/src/classroom.cpp">firmware/lib/sntch_core/src/classroom.cpp · lines 1529–1563</a>
+                <div class="suggestion"><strong>Result:</strong> a full destination leaves the student in their original session.</div>
+              </div>
+              <div class="diagram" aria-label="Session switch failure flow">
+                <div class="diagram-title">Original failure sequence</div>
+                <div class="flow">
+                  <div class="step good">Member of A<small>working session</small></div><span class="arrow">→</span>
+                  <div class="step bad">Removed from A<small>happens first</small></div><span class="arrow">→</span>
+                  <div class="step warn">B is full<small>join rejected</small></div>
+                </div>
+                <div class="diagram-note">Result: rejected join, but previous membership is already gone.</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="finding" data-severity="P2">
+            <div class="finding-head">
+              <span class="number">03</span>
+              <div><h3>A rejected roster import can still leave earlier rows changed</h3><p>Entries are applied as the import is read, before the whole batch is known to be valid.</p></div>
+              <span class="severity">FIXED · P2</span>
+            </div>
+            <div class="finding-body">
+              <div class="detail-copy">
+                <p><strong>Fix applied:</strong> roster changes are staged on a copy and committed only after every row passes validation. A storage failure rolls the in-memory roster and ID counter back.</p>
+                <a class="source" href="../../firmware/lib/sntch_core/src/classroom.cpp">firmware/lib/sntch_core/src/classroom.cpp · lines 945–983</a>
+                <div class="suggestion"><strong>Result:</strong> rejected batches leave the existing roster unchanged.</div>
+              </div>
+              <div class="diagram" aria-label="Partial roster import flow">
+                <div class="diagram-title">Original partial-apply sequence</div>
+                <div class="flow">
+                  <div class="step good">Row 1 applied<small>memory changed</small></div><span class="arrow">→</span>
+                  <div class="step good">Row 2 applied<small>memory changed</small></div><span class="arrow">→</span>
+                  <div class="step bad">Row 3 rejected<small>batch returns error</small></div>
+                </div>
+                <div class="diagram-note">The error response does not roll back the earlier rows.</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="finding" data-severity="P2">
+            <div class="finding-head">
+              <span class="number">04</span>
+              <div><h3>Some state-changing teacher actions accept GET requests</h3><p>Publish, complete, pause, resume, and end dispatch to mutation logic without consistently requiring POST.</p></div>
+              <span class="severity">FIXED · P2</span>
+            </div>
+            <div class="finding-body">
+              <div class="detail-copy">
+                <p><strong>Fix applied:</strong> item publish/complete routes and session actions now reject every non-POST method with HTTP 405 before performing the action. A valid teacher token remains required.</p>
+                <a class="source" href="../../firmware/lib/sntch_core/src/api.cpp">firmware/lib/sntch_core/src/api.cpp · lines 264–279, 296–310</a>
+                <div class="suggestion"><strong>Result:</strong> state changes follow the documented POST-only API contract.</div>
+              </div>
+              <div class="diagram" aria-label="Mutation route method mismatch">
+                <div class="diagram-title">Expected versus accepted</div>
+                <div class="flow">
+                  <div class="step good">POST<small>intended mutation</small></div><span class="arrow">→</span>
+                  <div class="step good">Action runs<small>correct API shape</small></div>
+                </div>
+                <div class="flow">
+                  <div class="step bad">GET<small>should return 405</small></div><span class="arrow">→</span>
+                  <div class="step warn">Action can run<small>method not checked</small></div>
+                </div>
+                <div class="diagram-note">The teacher bearer token is still required for these routes.</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <aside class="security-note">
+        <div class="security-icon" aria-hidden="true">i</div>
+        <div><h2>Security context</h2><p>The controller uses plain HTTP and the Android app stores bearer tokens in app-private preferences. HTTP and token storage are documented limitations; they matter most if a device or the classroom network is compromised. This preview records them as context, not as an additional ranked finding.</p></div>
+      </aside>
+    </main>
+
+    <footer>
+      <span>Static audit preview · Controller fixes and docs updated · Tests not run</span>
+      <span class="scope-pill">Scope: ESP32 controller API/domain · Android transport and persistence · local bridge spot-check</span>
+    </footer>
+  </div>
+  <script>
+    const filters = [...document.querySelectorAll('[data-filter]')];
+    const cards = [...document.querySelectorAll('.finding')];
+    filters.forEach(button => button.addEventListener('click', () => {
+      const selected = button.dataset.filter;
+      filters.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      cards.forEach(card => { card.hidden = selected !== 'all' && card.dataset.severity !== selected; });
+    }));
+  </script>
+</body>
+</html>

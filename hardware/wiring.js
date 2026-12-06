@@ -3,17 +3,17 @@
   const $=id=>document.getElementById(id);
   const svg=$('diagram');
   const {parts,pins,wires,colors,boards}=SNTCH_WIRING;
-  const modes={full:'Full wiring diagram',tft:'Arduino ↔ TFT',buttons:'Arduino ↔ Buttons',uart:'Arduino ↔ ESP32',
+  const modes={full:'Full wiring diagram',tft:'Arduino ↔ TFT',buttons:'Arduino ↔ Buttons',uart:'Arduino ↔ ESP32',rf:'Antenna',
     power:'Power distribution',flow:'System communication flow',preview:'Hardware preview'};
   const steps=[
-    ['Common ground','With power off, link the half-size GND rail to the mini board’s shaded ground strip. Verify continuity to the carrier, UNO, both translators and TFT, and check whether the half-size rails are split.'],
-    ['Regulated power','With the boards disconnected, measure the dedicated 3.3 V rail. Be sure the verified TFT accepts 3.3 V. USB powers the UNO independently; never join the positive rails. Fit bypass capacitors and boot pulls at the boards.'],
-    ['Display signal interface','Wire SCK, MOSI, CS, D/C and RESET through U1. SPI is write-only. D6 is optional, only for a verified backlight logic EN; if unused, tie U1 pad 15 low and leave its corresponding output open.'],
+    ['Common ground','With power off, link the half-size GND rail to the mini board’s shaded ground strip. Verify continuity to the ESP-32U development board, UNO, both translators and TFT; check whether the breadboard rails are split.'],
+    ['Antenna, USB and 3.3 V power','Attach a compatible 2.4 GHz antenna before enabling Wi-Fi. Power/program the ESP-32U board through its micro-USB port; its onboard regulator powers the module. Do not connect UNO 5 V to ESP32 GPIO or 3V3. Use the board 3V3 output for translator/peripheral loads only after its current headroom is verified.'],
+    ['Display signal interface','Route SCK, MOSI, CS, D/C and RESET through U1 74LVC245 from A to B (DIR high, /OE low). SPI is write-only. D6 is optional for a verified backlight logic EN; if unused, tie A7 pin 8 low and leave B7 pin 12 open.'],
     ['Four buttons','UP and DOWN go on the half-size board; MENU and SELECT go on the mini. Use opposite switch contacts and check that each switch is open at rest. Connect the mini returns to the same strip as the ground link.'],
-    ['Bidirectional UART','Cross TX to RX through the indicated converters. UART2 is separate from ESP programming UART0 and UNO USB pins D0/D1.'],
+    ['Bidirectional UART','Route UNO A1/TX through U1 to ESP32 GPIO16/RX2. Route GPIO17/TX2 through one enabled gate of U2 74HCT125D (VCC=UNO 5 V, /OE low) to UNO A0/RX. UART2 is separate from USB UART0 and UNO D0/D1.'],
     ['Check unpowered wiring','Use the validator, verify the actual pinout and measure continuity, insulation between rails and the button contacts. The browser cannot check your bench.'],
-    ['Upload each target','Upload uno_display over UNO USB; upload esp32_dual using 3.3 V UART0 on a bare module. Initialize LittleFS only on blank hardware.'],
-    ['Bring-up and tests','Check the regulated rails under load, then both UART directions, menu buttons, hold cancellation, both QR screens and reset/recovery. See the build notes.']
+    ['Archived firmware','Option A source and its UNO/ESP32 targets are preserved in the Desktop Sntch-NonOptionC archive. This page is a wiring reference; those targets are not built by this checkout.'],
+    ['Bench checks','Check the regulated rails under load, both UART directions, menu buttons, hold cancellation, both QR screens and reset/recovery. The browser cannot verify the bench.']
   ];
   const flowData={
     'Status update':['ESP32 checks AP, server and classroom state','UNO polls with sequence + CRC','Status response carries actual counters and storage state','UNO selects the face or refreshes a menu'],
@@ -67,23 +67,46 @@
       txt(g,x+71,y+219,'POWER',10);txt(g,x+230,y+219,'ANALOG IN',10);
       tag(g,x+242,y+67,'ON HAND');
     } else if(id==='esp') {
-      box(g,x-9,y+35,w+18,h-23,'#25483f',8,'#527d68','outline');
-      box(g,x,y,w,h,'#174d44',5,'#8aaa9b','outline');
-      box(g,x+7,y+6,w-14,39,'#233b30');
-      box(g,x+56,y+15,24,24,'#cfbaa1',3,'#e6dcc8');
-      dot(g,x+68,y+27,8,'#2a3435','#e3bc69');
-      dot(g,x+68,y+27,2.8,'#e3bc69');
-      txt(g,x+86,y+30,'RF / ANT',8,'#e4f4ec');
-      box(g,x+50,y+64,79,138,'#a0adaf',4,'#dde8e8');
-      txt(g,x+89,y+91,'ESP-32U',13,'#263c40','middle');
-      txt(g,x+89,y+111,'WROOM-32U',9,'#263c40','middle');
-      txt(g,x+89,y+125,'REFERENCE',8,'#263c40','middle');
-      txt(g,x+89,y+156,'BARE',9,'#263c40','middle');
-      txt(g,x+89,y+169,'MODULE',9,'#263c40','middle');
-      txt(g,x+89,y-8,'EXTERNAL ANTENNA PORT',9,'#a7bfb9','middle');
-      box(g,x+59,y+178,64,44,'#233b30',4,'#d5b765');
-      txt(g,x+89,y+237,'PASSIVE INTERPOSER',8,'#e4f4ec','middle');
-      tag(g,x+64,y+131,'ON HAND');
+      box(g,x,y,w,h,'#174d44',7,'#8aaa9b','outline');
+      box(g,x+4,y+25,14,h-48,'#122f28',3,'#59776a');
+      box(g,x+w-18,y+25,14,h-48,'#122f28',3,'#59776a');
+      box(g,x+24,y+16,w-48,145,'#a9b4b4',5,'#e0e9e7');
+      txt(g,x+w/2,y+49,'ESP-32U',15,'#263c40','middle',{'font-weight':700});
+      txt(g,x+w/2,y+69,'Wi-Fi / Bluetooth module',8,'#263c40','middle');
+      box(g,x+w-53,y+30,19,18,'#d5c9a9',3,'#f1dfaf');
+      dot(g,x+w-43.5,y+39,4.2,'#243238','#cfae64');
+      txt(g,x+w-43,y+58,'U.FL',7,'#213a34','middle');
+      txt(g,x+w/2,y+177,'38-PIN DEV BOARD',9,'#e4f4ec','middle');
+      box(g,x+28,y+192,43,37,'#18282b',4,'#8eaaa0');
+      txt(g,x+49.5,y+208,'USB-UART',7,'#e6efe8','middle');
+      txt(g,x+49.5,y+219,'bridge',7,'#e6efe8','middle');
+      box(g,x+83,y+192,37,37,'#394a42',4,'#9ab4a7');
+      txt(g,x+101.5,y+207,'3V3',8,'#d8f1df','middle');
+      txt(g,x+101.5,y+218,'reg.',7,'#d8f1df','middle');
+      txt(g,x+w/2,y+243,'IC MARKINGS UNREADABLE',6.5,'#d3e4dc','middle');
+      box(g,x+37,y+h-61,26,19,'#354f46',4,'#c8d7cf');
+      box(g,x+w-63,y+h-61,26,19,'#354f46',4,'#c8d7cf');
+      txt(g,x+50,y+h-48,'EN',7,'#effcf3','middle');
+      txt(g,x+w-50,y+h-48,'BOOT',7,'#effcf3','middle');
+      box(g,x+w/2-27,y+h-32,54,29,'#9da9ab',4,'#e3e8e8');
+      box(g,x+w/2-15,y+h-26,30,18,'#26323a',2,'#657a7e');
+      txt(g,x+w/2,y+h-5,'MICRO-USB',7,'#e4f4ec','middle');
+      txt(g,x+w/2,y+h+12,'5 V USB IN · PROGRAMMING',7.5,'#a7bfb9','middle');
+      tag(g,x+25,y+120,'PHOTO MATCH');
+    } else if(id==='antenna') {
+      box(g,x+4,y+26,52,51,'#243d36',7,'#a5c5b2');
+      s('path',{d:`M${x+14},${y+30} v-12 q0,-8 16,-8 q16,0 16,8 v12 M${x+22},${y+30} v-12 q0,-4 8,-4 q8,0 8,4 v12`,
+        fill:'none',stroke:'#c9d4c8','stroke-width':3},g);
+      box(g,x+56,y+42,35,17,'#d3bd79',4,'#f4e2a0');
+      txt(g,x+49,y+94,'2.4 GHz',9,'#f4f1dc','middle');
+      txt(g,x+49,y+105,'U.FL / IPEX',7,'#d5e5dc','middle');
+    } else if(id==='usbhost') {
+      box(g,x,y,w,h,'#263d36',8,'#9cbaaa');
+      box(g,x+13,y+19,38,37,'#415a50',5,'#bfcec4');
+      txt(g,x+32,y+42,'USB',9,'#f5fff8','middle');
+      txt(g,x+63,y+29,'5 V POWER',9,'#e8f6ed');
+      txt(g,x+63,y+46,'DATA / FLASH',8,'#c4ddd0');
+      txt(g,x+63,y+61,'NO UART ADAPTER',7,'#c4ddd0');
     } else if(id==='tft') {
       box(g,x,y,w,h,'#2d745b',9,'#87a898','outline');
       for(const [a,b] of [[x+10,y+12],[x+w-12,y+13],[x+w-12,y+h-13]])dot(g,a,b,5,'#10261d','#9bbcaf');
@@ -109,12 +132,14 @@
       txt(g,x+10,y+22,p.title,id==='lvc'?13:12);
       if(id==='lvc') {
         box(g,x+60,y+39,67,118,'#18282b',6,'#637d77');
-        txt(g,x+93,y+93,'LVC244',11,'#d6e0dc','middle');txt(g,x+93,y+114,'5 → 3.3 V',9,'#b9ded0','middle');
-        for(let i=0;i<7;i++)trace(g,`M${x+51},${y+44+i*17} h9 m67,0 h9`,'#bfcab7',3);
+        txt(g,x+93,y+88,'LVC245',11,'#d6e0dc','middle');
+        txt(g,x+93,y+106,'DIR: A → B',8,'#b9ded0','middle');
+        txt(g,x+93,y+122,'5 → 3.3 V',8,'#b9ded0','middle');
+        for(let i=0;i<8;i++)trace(g,`M${x+51},${y+44+i*15} h9 m67,0 h9`,'#bfcab7',3);
         tag(g,x+60,y+165,'ADDITIONAL','extra');
       } else if(id==='upshift') {
         box(g,x+82,y+37,43,34,'#18282b',4,'#748b88');
-        txt(g,x+104,y+58,'1T45',9,'#d9e7e2','middle');txt(g,x+105,y+86,'3.3 → 5 V',10,'#c7ebec','middle');
+        txt(g,x+104,y+58,'HCT125D',7,'#d9e7e2','middle');txt(g,x+105,y+86,'3.3 → 5 V',10,'#c7ebec','middle');
         tag(g,x+74,y+26,'ADDITIONAL','extra');
       } else if(id==='support') {
         tag(g,x+171,y+8,'ADDITIONAL','extra');
@@ -138,7 +163,7 @@
   const pattern=s('pattern',{id:'grid',width:24,height:24,patternUnits:'userSpaceOnUse'},defs);
   trace(pattern,'M24 0H0V24','#243946',.8);
   box(svg,0,0,1390,846,'url(#grid)',0);
-  txt(svg,27,26,'TOP VIEW / SIGNAL ROUTING / NOT TO SCALE',13,'#8db5a4');
+  txt(svg,27,26,'LOGICAL SIGNAL MAP / NOT TO SCALE / ESP32 HEADER ORDER UNVERIFIED',12,'#8db5a4');
   const boardLayer=s('g'), wireLayer=s('g'), pinLayer=s('g');
   Object.values(parts).forEach(drawPart);
   for (const p of Object.values(pins)) {
@@ -189,7 +214,7 @@
       const d=wirePath(w);
       s('path',{d,class:'lead',stroke:colors[w.color][0],'stroke-dasharray':w.local||w.option?'6 5':'none'},g);
       s('path',{d,class:'hit'},g);
-      s('title',{},g,`${w.signal} · ${endpoint(w.from)} → ${endpoint(w.to)} · ${w.volts} V`);
+        s('title',{},g,`${w.signal} · ${endpoint(w.from)} → ${endpoint(w.to)} · ${w.color==='rf'?'RF coax only':`${w.volts} V`}`);
       buttonize(g,w.signal,()=>selectWire(w.id));
       g.addEventListener('mouseenter',()=>{hovered=w.id;sync();inspect();});
       g.addEventListener('mouseleave',()=>{hovered='';sync();inspect();});
@@ -199,14 +224,14 @@
   function validate() {
     const issues=[];
     const issue=(state,message,id)=>issues.push({state,message,id});
-    const match=$('carrier').value, driver=$('driver').value, power=$('tft-power').value;
+    const driver=$('driver').value, power=$('tft-power').value;
     for(const [value,same,matched,missing,wrong] of [
-      [match,'bare','WROOM-32U reference pad map matches the form you confirmed.','ESP-32U marking supplied; confirm the exact module and carrier.','Development board requires its own header pinout and supply plan; do not use the bare-module power or programming connections.'],
       [driver,SNTCH_CONFIG.display.driver,'TFT driver matches the selected firmware profile.','Confirm TFT controller, SPI mode and init tab.','Display driver / init geometry differs from firmware.'],
       [power,'3.3','TFT 3.3 V supply marked verified.','TFT VCC and backlight requirements are unknown.','Proposed 3.3 V feed is incompatible with the selected TFT supply.']]) {
       issue(!value?'unverified':value===same?'confirmed':'invalid',!value?missing:value===same?matched:wrong);
     }
-    issue($('regulator').checked?'confirmed':'unverified',$('regulator').checked?'Dedicated supply marked verified; confirm voltage under load.':'Verify 3.3 V supply headroom, wiring and bypass capacitors.');
+    issue('unverified','Photos show an onboard 3V3 regulator and USB-UART bridge, but their IC markings/current rating and board flash size are unreadable. Verify these before final wiring or upload.');
+    issue($('regulator').checked?'confirmed':'unverified',$('regulator').checked?'3V3 output and available current measured with the intended peripheral load.':'Measure the board 3V3 output under load before powering translators or the TFT from it.');
     if($('peripheral').checked) issue('invalid','Existing peripheral conflicts with assigned SPI / UART pins; review CS, signal direction and bus sharing.');
     const occupied=new Map();
     const edited=Object.keys(changes).length;
@@ -228,6 +253,10 @@
           occupied.set(p.key,w.id);
         }
       }
+      if(w.color==='rf') {
+        if(w.to!==original.to) issue('invalid',`${w.signal} no longer matches the configured antenna endpoint.`,w.id);
+        continue;
+      }
       if(w.volts>b.v && b.v===3.3) issue('invalid',`Unsafe ${w.volts} V to 3.3 V: ${w.signal}.`,w.id);
       if(w.volts && b.kind==='ground') issue('invalid',`Driven ${w.signal} shorted to ground.`,w.id);
       if(!w.volts && b.kind!=='ground') issue('invalid',`Incorrect ground reference: ${w.signal}.`,w.id);
@@ -240,13 +269,11 @@
     if(!$('bl-confirmed').checked) issue('unverified','D6 backlight path is optional and off in the default firmware.');
     const invalid=new Set(issues.filter(i=>i.state==='invalid').map(i=>i.id));
     const status=w=>{
-      const bareOnly=[pins[w.from].c,pins[w.to].c].some(c=>['esp','support','program'].includes(c));
-      if(invalid.has(w.id) || (bareOnly&&match==='dev') || (w.option==='tft'&&power==='5') ||
+      if(invalid.has(w.id) || (w.option==='tft'&&power==='5') ||
         (w.groups.includes('tft')&&driver==='other')) return 'invalid';
-      if((bareOnly&&!match) || (w.option==='bl'&&!$('bl-confirmed').checked) ||
-        (w.option==='tft'&&!power) || (w.id==='p3source'&&!$('regulator').checked)) return 'unverified';
-      if((['uartb','uartrxa'].includes(w.id)&&match==='bare') ||
-        (w.option==='tft'&&power==='3.3') || (w.id==='p3source'&&$('regulator').checked)) return 'confirmed';
+      if((w.option==='bl'&&!$('bl-confirmed').checked) ||
+        (w.option==='tft'&&!power) || (w.id==='p3dev'&&!$('regulator').checked)) return 'unverified';
+      if((w.option==='tft'&&power==='3.3') || (w.id==='p3dev'&&$('regulator').checked)) return 'confirmed';
       return 'proposed';
     };
     return {issues,status};
@@ -263,7 +290,7 @@
       const row=el('tr');row.dataset.wire=w.id;
       const col=(child)=>{const t=el('td');t.append(child);row.append(t);};
       const b=el('button',endpoint(w.from));b.onclick=()=>selectWire(w.id);col(b);
-      col(endpoint(w.to));col(w.signal);col(w.volts?`${w.volts} V`:'0 V');
+      col(endpoint(w.to));col(w.signal);col(w.color==='rf'?'RF coax':w.volts?`${w.volts} V`:'0 V');
       const swatch=el('span',colors[w.color][1]),chip=el('i',undefined,'chip');
       chip.style.background=colors[w.color][0];swatch.prepend(chip);col(swatch);
       col(badge(status(w)));col(w.notes);
@@ -277,7 +304,7 @@
     if(w) {
       const a=actual(w);$('inspect-title').textContent=a.signal;
       const d=el('dl');
-      for(const [k,v] of [['From',endpoint(a.from)],['To',endpoint(a.to)],['Level',`${a.volts} V · ${colors[a.color][1]}`],['Status',validate().status(a)]])d.append(el('dt',k),el('dd',v));
+      for(const [k,v] of [['From',endpoint(a.from)],['To',endpoint(a.to)],['Level',a.color==='rf'?'RF coax only':`${a.volts} V · ${colors[a.color][1]}`],['Status',validate().status(a)]])d.append(el('dt',k),el('dd',v));
       info.replaceChildren(d,el('p',a.notes));
     } else if(p) {
       $('inspect-title').textContent=p.title;
@@ -345,7 +372,7 @@
   }
   $('reset-view').onclick=()=>chooseView('full');
   $('baud').textContent=`UART2 · ${SNTCH_CONFIG.baud} 8N1`;
-  for(const k of ['carrier','driver','tft-power','regulator','peripheral','bl-confirmed'])$(k).addEventListener('change',refreshValidation);
+  for(const k of ['driver','tft-power','regulator','peripheral','bl-confirmed'])$(k).addEventListener('change',refreshValidation);
   const op=(name,v)=>{const n=el('option',name);n.value=v;return n;};
   for(const w of wires)$('edit-wire').append(op(w.signal,w.id));
   for(const p of Object.values(pins))$('edit-pin').append(op(endpoint(p.key),p.key));

@@ -1,0 +1,210 @@
+{
+  "activities": [
+    {
+      "description": "",
+      "durationMin": 0,
+      "id": 2,
+      "instructions": "Label the parts of the cell.",
+      "kind": "activity",
+      "passingPct": 60,
+      "questionCount": 0,
+      "questions": [],
+      "status": "active",
+      "target": "9-A",
+      "title": "Cell diagram"
+    }
+  ],
+  "attendance": [],
+  "device": {
+    "firmware": "0.1.0-host-sim",
+    "freeHeap": 200000,
+    "ip": "127.0.0.1",
+    "name": "SNTCH-SIM",
+    "openSessions": 2,
+    "ssid": "SNTCH-EXAM",
+    "storageError": false,
+    "storageTotal": 1048576,
+    "storageUsed": 2550,
+    "students": 2,
+    "uptimeMs": 30
+  },
+  "events": [
+    {
+      "atMs": 29,
+      "text": "Ben Lim submitted Cell diagram",
+      "tone": "ok"
+    },
+    {
+      "atMs": 29,
+      "text": "Ben Lim joined SNT-499X",
+      "tone": "ok"
+    },
+    {
+      "atMs": 28,
+      "text": "Session SNT-499X started",
+      "tone": "ok"
+    },
+    {
+      "atMs": 28,
+      "text": "Session SNT-499X created",
+      "tone": "info"
+    },
+    {
+      "atMs": 26,
+      "text": "Ana Cruz submitted Photosynthesis check",
+      "tone": "ok"
+    },
+    {
+      "atMs": 26,
+      "text": "Ana Cruz started Photosynthesis check",
+      "tone": "info"
+    },
+    {
+      "atMs": 25,
+      "text": "Ana Cruz joined SNT-254H",
+      "tone": "ok"
+    },
+    {
+      "atMs": 25,
+      "text": "Session SNT-254H started",
+      "tone": "ok"
+    },
+    {
+      "atMs": 25,
+      "text": "Session SNT-254H created",
+      "tone": "info"
+    },
+    {
+      "atMs": 23,
+      "text": "Teacher signed in",
+      "tone": "info"
+    }
+  ],
+  "exams": [
+    {
+      "description": "",
+      "durationMin": 10,
+      "id": 1,
+      "instructions": "Answer every question.",
+      "kind": "exam",
+      "passingPct": 60,
+      "questionCount": 2,
+      "questions": [
+        {
+          "correct": 0,
+          "id": 1,
+          "keys": [],
+          "options": [
+            "Light",
+            "Sound"
+          ],
+          "prompt": "What do chloroplasts capture?",
+          "type": "mc"
+        },
+        {
+          "correct": 0,
+          "id": 2,
+          "keys": [
+            "Oxygen",
+            "O2"
+          ],
+          "options": [],
+          "prompt": "Which gas is released?",
+          "type": "text"
+        }
+      ],
+      "status": "active",
+      "target": "9-A",
+      "title": "Photosynthesis check"
+    }
+  ],
+  "ok": true,
+  "pendingDeletions": [],
+  "sessions": [
+    {
+      "code": "SNT-254H",
+      "createdMs": 25,
+      "endedMs": 0,
+      "expiresInSec": 1799,
+      "id": 1,
+      "itemStatus": "active",
+      "joined": [
+        1
+      ],
+      "refId": 1,
+      "refType": "exam",
+      "startedMs": 25,
+      "state": "live",
+      "target": "9-A",
+      "title": "Photosynthesis check"
+    },
+    {
+      "code": "SNT-499X",
+      "createdMs": 28,
+      "endedMs": 0,
+      "expiresInSec": 1799,
+      "id": 2,
+      "itemStatus": "active",
+      "joined": [
+        2
+      ],
+      "refId": 2,
+      "refType": "activity",
+      "startedMs": 28,
+      "state": "live",
+      "target": "9-A",
+      "title": "Cell diagram"
+    }
+  ],
+  "settings": {
+    "showCorrect": true
+  },
+  "students": [
+    {
+      "id": 1,
+      "name": "Ana Cruz",
+      "number": "001",
+      "section": "9-A"
+    },
+    {
+      "id": 2,
+      "name": "Ben Lim",
+      "number": "002",
+      "section": "9-A"
+    }
+  ],
+  "submissions": [
+    {
+      "id": 1,
+      "passed": true,
+      "percent": 100,
+      "refId": 1,
+      "refType": "exam",
+      "score": 2,
+      "sessionId": 1,
+      "status": "graded",
+      "studentId": 1,
+      "studentName": "Ana Cruz",
+      "submittedMs": 26,
+      "timeout": false,
+      "title": "Photosynthesis check",
+      "total": 2
+    },
+    {
+      "id": 2,
+      "passed": false,
+      "percent": 0,
+      "refId": 2,
+      "refType": "activity",
+      "score": 0,
+      "sessionId": 2,
+      "status": "reviewed",
+      "studentId": 2,
+      "studentName": "Ben Lim",
+      "submittedMs": 29,
+      "timeout": false,
+      "title": "Cell diagram",
+      "total": 0
+    }
+  ]
+}

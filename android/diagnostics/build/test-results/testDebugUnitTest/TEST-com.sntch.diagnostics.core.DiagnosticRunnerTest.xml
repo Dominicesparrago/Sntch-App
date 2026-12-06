@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sntch.diagnostics.core.DiagnosticRunnerTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-04T05:10:20.129Z" hostname="bazzite.local" time="0.19">
+  <properties/>
+  <testcase name="liveRetryRechecksPreviousWifiAndTrustPassesAfterControllerConnectionFails" classname="com.sntch.diagnostics.core.DiagnosticRunnerTest" time="0.121"/>
+  <testcase name="reportAndConsoleAreSanitizedAndUseMillisecondUtcTimestamps" classname="com.sntch.diagnostics.core.DiagnosticRunnerTest" time="0.015"/>
+  <testcase name="waitsForEachQrAndRunsStagesInContractOrder" classname="com.sntch.diagnostics.core.DiagnosticRunnerTest" time="0.009"/>
+  <testcase name="cancellationStopsQrWaitAndDoesNotExposePayloadInConsole" classname="com.sntch.diagnostics.core.DiagnosticRunnerTest" time="0.025"/>
+  <testcase name="defaultsToFixturesAndRequiresQualifiedConfirmationForLiveMode" classname="com.sntch.diagnostics.core.DiagnosticRunnerTest" time="0.001"/>
+  <testcase name="retryKeepsSuccessfulResultsAndOnlyRetriesBlockedStages" classname="com.sntch.diagnostics.core.DiagnosticRunnerTest" time="0.012"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

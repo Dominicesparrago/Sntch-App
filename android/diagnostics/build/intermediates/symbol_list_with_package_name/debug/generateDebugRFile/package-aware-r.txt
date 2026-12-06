@@ -1,0 +1,3 @@
+com.sntch.diagnostics
+string app_name
+style DiagnosticsTheme

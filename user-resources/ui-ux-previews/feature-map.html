@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <title>Feature map · SNTCH</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f6f2;
+      --card: #fff;
+      --ink: #1d2b26;
+      --muted: #65736c;
+      --line: #dce3dd;
+      --green: #176b50;
+      --green-soft: #e9f3ed;
+      --focus: #27785b;
+      --shadow: 0 10px 30px rgb(31 55 43 / 5%);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--ink);
+      font: 15px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, textarea { font: inherit; }
+    button {
+      min-height: 40px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--card);
+      color: var(--ink);
+      padding: 8px 13px;
+      cursor: pointer;
+    }
+    button:hover { border-color: #9eb6a7; background: #fbfdfb; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible {
+      outline: 3px solid rgb(39 120 91 / 25%);
+      outline-offset: 2px;
+      border-color: var(--focus);
+    }
+    .primary { background: var(--green); color: white; border-color: var(--green); }
+    .primary:hover { background: #105b43; color: white; }
+    .danger { color: #85504a; }
+    .shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+    header { padding: 42px 0 26px; }
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(27px, 4vw, 38px); line-height: 1.15; letter-spacing: -.035em; }
+    .intro { max-width: 670px; margin: 10px 0 0; color: var(--muted); }
+    .title-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 18px;
+      margin-top: 24px;
+    }
+    label { display: block; color: var(--muted); font-size: 12px; font-weight: 700; }
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: white;
+      color: var(--ink);
+    }
+    input { min-height: 43px; padding: 9px 12px; }
+    .title-input { max-width: 590px; margin-top: 6px; font-size: 17px; font-weight: 650; }
+    .status { min-height: 20px; margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    main { padding-bottom: 54px; }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(340px, .88fr);
+      align-items: start;
+      gap: 20px;
+    }
+    .panel {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+      box-shadow: var(--shadow);
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 17px 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    h2 { margin: 0; font-size: 16px; letter-spacing: -.01em; }
+    .subhead { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .sections { display: grid; gap: 12px; padding: 14px; }
+    .section-card {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fff;
+    }
+    .section-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: #fbfcfa;
+      border-bottom: 1px solid var(--line);
+    }
+    .section-title { min-height: 37px; font-weight: 700; }
+    .count { color: var(--muted); white-space: nowrap; font-size: 11px; }
+    .remove {
+      min-height: 34px;
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+    .features {
+      display: block;
+      min-height: 112px;
+      padding: 12px;
+      border: 0;
+      border-radius: 0 0 10px 10px;
+      resize: vertical;
+      font: 13px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .features::placeholder { color: #94a098; }
+    .editor-foot { padding: 0 16px 15px; color: var(--muted); font-size: 12px; }
+    .preview-body { padding: 18px; }
+    .preview-title { margin: 0 0 16px; font-size: 19px; line-height: 1.25; }
+    .preview-section + .preview-section { margin-top: 19px; padding-top: 17px; border-top: 1px solid var(--line); }
+    .preview-section h3 { margin: 0 0 8px; font-size: 13px; }
+    .preview-section ul { margin: 0; padding-left: 21px; color: #394740; }
+    .preview-section li { padding: 4px 0; }
+    .feature-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .feature-name { min-width: 0; overflow-wrap: anywhere; }
+    .feature-status {
+      display: inline-flex; align-items: center; flex: 0 0 auto; gap: 5px;
+      color: var(--muted); font-size: 11px; font-weight: 650; cursor: pointer;
+    }
+    .feature-status input { width: 15px; height: 15px; min-height: 0; margin: 0; accent-color: var(--green); }
+    .feature-status.is-coded { color: var(--green); }
+    .empty { color: var(--muted); font-size: 13px; font-style: italic; }
+    .json-panel { margin-top: 20px; }
+    .json-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+    #json-output {
+      display: block;
+      width: 100%;
+      min-height: 300px;
+      resize: vertical;
+      border: 0;
+      border-radius: 0 0 14px 14px;
+      padding: 16px 18px;
+      background: #f9fbf9;
+      color: #34443b;
+      font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      tab-size: 2;
+    }
+    .json-note { margin: 0; padding: 0 18px 14px; color: var(--muted); font-size: 12px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    @media (max-width: 800px) {
+      .workspace { grid-template-columns: 1fr; }
+      .title-row { grid-template-columns: 1fr; align-items: start; }
+      .toolbar { justify-content: flex-start; }
+    }
+    @media (max-width: 520px) {
+      .shell { width: min(100% - 24px, 1180px); }
+      header { padding-top: 28px; }
+      .panel-head { align-items: flex-start; flex-direction: column; }
+      .json-actions { justify-content: flex-start; }
+      .section-top { grid-template-columns: minmax(0, 1fr) auto; }
+      .count { grid-column: 1; grid-row: 2; }
+      .remove { grid-column: 2; grid-row: 1 / span 2; }
+    }
+  </style>
+</head>
+<body>
+  <header class="shell">
+    <p class="eyebrow">SNTCH · planning workspace</p>
+    <h1>Feature map</h1>
+    <p class="intro">Write one feature per line, then mark each one Coded or Not coded in the preview. Changes update the JSON and save in this browser.</p>
+    <div class="title-row">
+      <div>
+        <label for="map-title">Map name</label>
+        <input class="title-input" id="map-title" type="text" maxlength="120" autocomplete="off">
+        <p class="status" id="save-status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="toolbar">
+        <button class="primary" id="add-section" type="button">＋ Add section</button>
+        <button id="restore-sample" type="button">Restore sample</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="workspace">
+      <section class="panel" aria-labelledby="editor-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="editor-heading">Sections and features</h2>
+            <p class="subhead">Rename a section or add more. Blank lines are ignored.</p>
+          </div>
+        </div>
+        <div class="sections" id="sections"></div>
+        <p class="editor-foot">Tip: paste a checklist—each non-empty line becomes a separate feature.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="preview-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="preview-heading">Live preview</h2>
+            <p class="subhead">This is the feature map people will read.</p>
+          </div>
+          <span class="count" id="total-count"></span>
+        </div>
+        <div class="preview-body" id="preview" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="panel json-panel" aria-labelledby="json-heading">
+      <div class="panel-head">
+        <div>
+          <h2 id="json-heading">JSON data</h2>
+            <p class="subhead">Includes each feature’s coded status.</p>
+        </div>
+        <div class="json-actions">
+          <button id="copy-json" type="button">Copy JSON</button>
+          <button id="import-json" type="button">Import JSON</button>
+          <button class="primary" id="download-json" type="button">Download .json</button>
+          <input class="sr-only" id="json-file" type="file" accept=".json,application/json">
+        </div>
+      </div>
+      <label class="sr-only" for="json-output">Live JSON output</label>
+      <textarea id="json-output" readonly spellcheck="false"></textarea>
+      <p class="json-note">Import a previously exported JSON file to continue editing it here.</p>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+      const STORAGE_KEY = 'sntch-feature-map-v1';
+      const sample = {
+        title: 'Option C · ESP32 phone-admin build',
+        sections: [
+          { id: 'hardware', title: 'Hardware', features: [
+            { name: 'ESP32 development board', coded: false },
+            { name: 'TFT display', coded: false },
+            { name: 'microSD card and SPI module', coded: false }
+          ] },
+          { id: 'software', title: 'Software', features: [
+            { name: 'ESP32 phone-admin firmware', coded: false },
+            { name: 'Android teacher and student app', coded: false },
+            { name: 'microSD classroom storage', coded: false }
+          ] },
+          { id: 'page-flow', title: 'Page flow', features: [
+            { name: 'Power on the controller', coded: false },
+            { name: 'Connect the phone to controller Wi-Fi', coded: false },
+            { name: 'Teacher signs in and manages the class', coded: false },
+            { name: 'Students join the active activity', coded: false }
+          ] },
+          { id: 'data-api', title: 'Data and API', features: [
+            { name: 'Local Wi-Fi access point', coded: false },
+            { name: 'HTTP API for app and controller', coded: false },
+            { name: 'Classroom records saved on microSD', coded: false }
+          ] }
+        ]
+      };
+
+      const $ = id => document.getElementById(id);
+      const sectionsNode = $('sections');
+      const previewNode = $('preview');
+      const jsonOutput = $('json-output');
+      let state = loadDraft();
+
+      function makeId(title) {
+        const slug = String(title || 'section').toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'section';
+        const suffix = (globalThis.crypto && crypto.randomUUID)
+          ? crypto.randomUUID().slice(0, 8) : Math.random().toString(36).slice(2, 10);
+        return `${slug}-${suffix}`;
+      }
+      function normalize(input) {
+        if (!input || !Array.isArray(input.sections)) throw new Error('JSON must contain a sections array.');
+        return {
+          title: typeof input.title === 'string' ? input.title.slice(0, 120) : 'Untitled feature map',
+          sections: input.sections.map((section, index) => {
+            if (!section || typeof section !== 'object') throw new Error(`Section ${index + 1} is not valid.`);
+            const title = typeof section.title === 'string' ? section.title.slice(0, 80) : `Section ${index + 1}`;
+            const rawFeatures = Array.isArray(section.features) ? section.features :
+              typeof section.featuresText === 'string' ? section.featuresText.split(/\r?\n/) : [];
+            return {
+              id: typeof section.id === 'string' && section.id ? section.id : makeId(title),
+              title,
+              features: rawFeatures.map(item => {
+                if (typeof item === 'string') return { name: item.trim(), coded: false };
+                if (item && typeof item.name === 'string') {
+                  return { name: item.name.trim(), coded: item.coded === true };
+                }
+                return null;
+              }).filter(item => item && item.name)
+            };
+          })
+        };
+      }
+      function loadDraft() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) return normalize(JSON.parse(saved));
+        } catch (_) {}
+        return normalize(sample);
+      }
+      function updateStatus(message) {
+        $('save-status').textContent = message;
+      }
+      function renderEditor() {
+        sectionsNode.replaceChildren();
+        for (const section of state.sections) {
+          const card = document.createElement('section');
+          card.className = 'section-card';
+
+          const top = document.createElement('div');
+          top.className = 'section-top';
+          const title = document.createElement('input');
+          title.className = 'section-title';
+          title.type = 'text';
+          title.maxLength = 80;
+          title.value = section.title;
+          title.dataset.sectionTitle = section.id;
+          title.setAttribute('aria-label', 'Section name');
+          const count = document.createElement('span');
+          count.className = 'count';
+          count.dataset.featureCount = section.id;
+          const remove = document.createElement('button');
+          remove.className = 'remove danger';
+          remove.type = 'button';
+          remove.textContent = 'Remove';
+          remove.dataset.removeSection = section.id;
+          remove.setAttribute('aria-label', `Remove ${section.title || 'section'}`);
+
+          const textarea = document.createElement('textarea');
+          textarea.className = 'features';
+          textarea.value = section.features.map(feature => feature.name).join('\n');
+          textarea.placeholder = 'Add one feature per line…';
+          textarea.dataset.sectionFeatures = section.id;
+          textarea.setAttribute('aria-label', `${section.title || 'Section'} features, one per line`);
+          textarea.spellcheck = true;
+
+          top.append(title, count, remove);
+          card.append(top, textarea);
+          sectionsNode.append(card);
+        }
+        updateFeatureCounts();
+      }
+      function currentFeatures(text) {
+        return text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      }
+      function updateFeatureCounts() {
+        for (const section of state.sections) {
+          const field = sectionsNode.querySelector(`[data-section-features="${CSS.escape(section.id)}"]`);
+          const countNode = sectionsNode.querySelector(`[data-feature-count="${CSS.escape(section.id)}"]`);
+          if (!field || !countNode) continue;
+          const count = currentFeatures(field.value).length;
+          const coded = section.features.filter(feature => feature.coded).length;
+          countNode.textContent = `${count} ${count === 1 ? 'feature' : 'features'} · ${coded} coded`;
+        }
+      }
+      function element(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+      }
+      function updateTotalCount() {
+        const total = state.sections.reduce((sum, section) => sum + section.features.length, 0);
+        const coded = state.sections.reduce((sum, section) =>
+          sum + section.features.filter(feature => feature.coded).length, 0);
+        $('total-count').textContent = `${total} ${total === 1 ? 'feature' : 'features'} · ${coded} coded`;
+      }
+      function renderPreview() {
+        previewNode.replaceChildren();
+        previewNode.append(element('h2', state.title || 'Untitled feature map', 'preview-title'));
+        updateTotalCount();
+        if (!state.sections.length) {
+          previewNode.append(element('p', 'No sections yet. Add one to start your feature map.', 'empty'));
+          return;
+        }
+        for (const section of state.sections) {
+          const block = element('section', undefined, 'preview-section');
+          block.append(element('h3', section.title || 'Untitled section'));
+          if (!section.features.length) {
+            block.append(element('p', 'No features yet.', 'empty'));
+          } else {
+            const list = document.createElement('ul');
+            section.features.forEach((feature, index) => {
+              const row = element('li', undefined, 'feature-row');
+              row.append(element('span', feature.name, 'feature-name'));
+              const status = element('label', undefined, `feature-status${feature.coded ? ' is-coded' : ''}`);
+              const checkbox = document.createElement('input');
+              checkbox.type = 'checkbox';
+              checkbox.checked = feature.coded;
+              checkbox.dataset.featureCoded = section.id;
+              checkbox.dataset.featureIndex = String(index);
+              checkbox.setAttribute('aria-label', `${feature.name}: ${feature.coded ? 'coded' : 'not coded'}`);
+              status.append(checkbox, element('span', feature.coded ? 'Coded' : 'Not coded'));
+              row.append(status);
+              list.append(row);
+            });
+            block.append(list);
+          }
+          previewNode.append(block);
+        }
+      }
+      function sync(preservePreview = false) {
+        const output = {
+          title: state.title,
+          sections: state.sections.map(section => ({
+            id: section.id,
+            title: section.title,
+            features: section.features.map(feature => ({
+              name: feature.name,
+              coded: feature.coded
+            }))
+          }))
+        };
+        jsonOutput.value = JSON.stringify(output, null, 2);
+        if (!preservePreview) renderPreview();
+        else updateTotalCount();
+        updateFeatureCounts();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(output));
+          updateStatus('Draft saved in this browser.');
+        } catch (_) {
+          updateStatus('Live preview works, but this browser could not save the draft.');
+        }
+      }
+      function refreshFeaturesFromEditor(id) {
+        const section = state.sections.find(item => item.id === id);
+        const field = sectionsNode.querySelector(`[data-section-features="${CSS.escape(id)}"]`);
+        if (section && field) {
+          const oldByName = new Map();
+          for (const feature of section.features) {
+            const statuses = oldByName.get(feature.name) || [];
+            statuses.push(feature.coded);
+            oldByName.set(feature.name, statuses);
+          }
+          section.features = currentFeatures(field.value).map(name => ({
+            name,
+            coded: oldByName.get(name)?.shift() || false
+          }));
+        }
+        sync();
+      }
+
+      $('map-title').value = state.title;
+      renderEditor();
+      sync();
+
+      $('map-title').addEventListener('input', event => {
+        state.title = event.target.value;
+        sync();
+      });
+      sectionsNode.addEventListener('input', event => {
+        const titleId = event.target.dataset.sectionTitle;
+        const featuresId = event.target.dataset.sectionFeatures;
+        if (titleId) {
+          const section = state.sections.find(item => item.id === titleId);
+          if (section) section.title = event.target.value;
+          const remove = sectionsNode.querySelector(`[data-remove-section="${CSS.escape(titleId)}"]`);
+          if (remove) remove.setAttribute('aria-label', `Remove ${event.target.value || 'section'}`);
+          refreshFeaturesFromEditor(titleId);
+        } else if (featuresId) {
+          refreshFeaturesFromEditor(featuresId);
+        }
+      });
+      sectionsNode.addEventListener('click', event => {
+        const id = event.target.dataset.removeSection;
+        if (!id) return;
+        state.sections = state.sections.filter(section => section.id !== id);
+        renderEditor();
+        sync();
+      });
+      previewNode.addEventListener('change', event => {
+        const checkbox = event.target;
+        const sectionId = checkbox.dataset.featureCoded;
+        if (!sectionId) return;
+        const section = state.sections.find(item => item.id === sectionId);
+        const feature = section?.features[Number(checkbox.dataset.featureIndex)];
+        if (!feature) return;
+        feature.coded = checkbox.checked;
+        const status = checkbox.closest('.feature-status');
+        status?.classList.toggle('is-coded', feature.coded);
+        checkbox.setAttribute('aria-label', `${feature.name}: ${feature.coded ? 'coded' : 'not coded'}`);
+        if (status?.lastElementChild) status.lastElementChild.textContent = feature.coded ? 'Coded' : 'Not coded';
+        sync(true);
+      });
+      $('add-section').addEventListener('click', () => {
+        const section = { id: makeId('New section'), title: 'New section', features: [] };
+        state.sections.push(section);
+        renderEditor();
+        sync();
+        sectionsNode.querySelector(`[data-section-title="${CSS.escape(section.id)}"]`)?.focus();
+      });
+      $('restore-sample').addEventListener('click', () => {
+        state = normalize(sample);
+        $('map-title').value = state.title;
+        renderEditor();
+        sync();
+        updateStatus('Sample feature map restored.');
+      });
+      $('copy-json').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(jsonOutput.value);
+          updateStatus('JSON copied to clipboard.');
+        } catch (_) {
+          jsonOutput.focus();
+          jsonOutput.select();
+          const copied = document.execCommand('copy');
+          updateStatus(copied ? 'JSON copied to clipboard.' : 'Select the JSON text and copy it.');
+        }
+      });
+      $('download-json').addEventListener('click', () => {
+        const blob = new Blob([jsonOutput.value + '\n'], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = (state.title || 'feature-map').toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json';
+        link.click();
+        URL.revokeObjectURL(url);
+        updateStatus('JSON file downloaded.');
+      });
+      $('import-json').addEventListener('click', () => $('json-file').click());
+      $('json-file').addEventListener('change', async event => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        try {
+          state = normalize(JSON.parse(await file.text()));
+          $('map-title').value = state.title;
+          renderEditor();
+          sync();
+          updateStatus(`Imported ${file.name}.`);
+        } catch (error) {
+          updateStatus(`Could not import JSON: ${error.message}`);
+        } finally {
+          event.target.value = '';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -188,7 +188,23 @@ static void testRosterAndSessions() {
   CHECK_EQ(room.sessions().size(), static_cast<size_t>(1));
   std::string code = room.sessions()[0].code;
   CHECK_EQ(code.size(), static_cast<size_t>(8));
-  CHECK_EQ(code.substr(0, 4), std::string("SNT-"));
+  CHECK_EQ(code.find_first_not_of("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"), std::string::npos);
+  MemoryStorage legacyDisk = disk;
+  std::string legacyState = legacyDisk.read("/state.json");
+  const size_t oldCode = legacyState.find(code);
+  CHECK(oldCode != std::string::npos);
+  if (oldCode != std::string::npos) {
+    legacyState.replace(oldCode, code.size(), "SNT-ABCD");
+    CHECK(legacyDisk.writeAtomic("/state.json", legacyState));
+    Classroom legacy(&legacyDisk, kPin);
+    CHECK(legacy.load());
+    Json oldPreview;
+    CHECK(legacy.sessionPreview("SNT-ABCD", 1000, oldPreview).ok);
+    unsigned legacyStudent = 0, legacySession = 0;
+    std::string legacyToken;
+    CHECK(legacy.join("SNT-ABCD", "S-001", 1000, legacyStudent, legacySession, legacyToken).ok);
+    CHECK(!legacyToken.empty());
+  }
 
   // Second session for the same item is refused.
   unsigned otherSession = 0;
@@ -692,6 +708,8 @@ static void testApi() {
   info.freeHeap = 200000;
   info.storageUsed = 1024;
   info.storageTotal = 1024 * 1024;
+  info.apClients = 3;
+  info.apMaxClients = 10;
   Api api(&room, info);
   Ms now = 1000;
 
@@ -708,6 +726,8 @@ static void testApi() {
   CHECK_EQ(healthJson.str("firmware"), std::string("0.1.0-test"));
   CHECK_EQ(healthJson.str("ssid"), std::string("SNTCH-EXAM"));
   CHECK_EQ(healthJson.str("ip"), std::string("192.168.4.1"));
+  CHECK_EQ(healthJson.integer("apClients", -1), 3);
+  CHECK_EQ(healthJson.integer("apMaxClients", -1), 10);
 
   Request badLogin;
   badLogin.method = "POST";
@@ -824,6 +844,46 @@ static void testApi() {
   CHECK(parseJson(r.body, attemptJson, 0));
   unsigned qid = static_cast<unsigned>(attemptJson.find("attempt")->find("questions")->items[0].integer("id", 0));
 
+  Request integrity;
+  integrity.method = "POST";
+  integrity.path = "/api/student/integrity";
+  integrity.auth = "Bearer " + studentToken;
+  integrity.body = "{\"examId\":" + std::to_string(examId) +
+                   ",\"eventType\":\"app_backgrounded\",\"clientKey\":\"report-1\"}";
+  integrity.nowMs = now += 10;
+  CHECK_EQ(api.handle(integrity).status, 200);
+  integrity.nowMs = now += 10;
+  CHECK_EQ(api.handle(integrity).status, 200);
+
+  Request teacherStateRequest;
+  teacherStateRequest.method = "GET";
+  teacherStateRequest.path = "/api/teacher/state";
+  teacherStateRequest.auth = "Bearer " + token;
+  teacherStateRequest.nowMs = now += 10;
+  r = api.handle(teacherStateRequest);
+  CHECK_EQ(r.status, 200);
+  Json teacherSnapshot;
+  CHECK(parseJson(r.body, teacherSnapshot, 0));
+  const Json* events = teacherSnapshot.find("events");
+  CHECK(events && !events->items.empty());
+  int integrityEvents = 0;
+  if (events) {
+    for (size_t i = 0; i < events->items.size(); ++i) {
+      if (events->items[i].str("clientKey") == "report-1") {
+        ++integrityEvents;
+        CHECK(events->items[i].str("tone") == "warn" &&
+              events->items[i].str("text").find("left the exam screen") != std::string::npos);
+      }
+    }
+  }
+  CHECK_EQ(integrityEvents, 1);
+
+  Request badIntegrity = integrity;
+  badIntegrity.body = "{\"examId\":" + std::to_string(examId) +
+                      ",\"eventType\":\"fake\",\"clientKey\":\"report-2\"}";
+  badIntegrity.nowMs = now += 10;
+  CHECK_EQ(api.handle(badIntegrity).status, 400);
+
   Request answer;
   answer.method = "POST";
   answer.path = "/api/student/attempts/" + std::to_string(examId) + "/answers";
@@ -922,18 +982,29 @@ static void testNetworkRecoveryPolicy() {
   CHECK(state.nextAction(5001, retryMs) == NetworkRecovery::Action::kNone);
   CHECK(state.nextAction(10000, retryMs) == NetworkRecovery::Action::kStartApi);
   state.noteAttempt(10000);
+  state.setApiReady(false);
+  CHECK(state.accessPointReady());
+  CHECK(!state.ready());
+  CHECK(state.nextAction(14999, retryMs) == NetworkRecovery::Action::kNone);
+  CHECK(state.nextAction(15000, retryMs) == NetworkRecovery::Action::kStartApi);
+  state.noteAttempt(15000);
   state.setApiReady(true);
   CHECK(state.ready());
-  CHECK(state.nextAction(10001, retryMs) == NetworkRecovery::Action::kNone);
+  CHECK(state.nextAction(15001, retryMs) == NetworkRecovery::Action::kNone);
 
   state.setAccessPointReady(false);
   CHECK(!state.ready());
-  CHECK(state.apiReady());
-  CHECK(state.nextAction(15000, retryMs) == NetworkRecovery::Action::kStartAccessPoint);
-  state.noteAttempt(15000);
+  CHECK(!state.apiReady());
+  CHECK(state.nextAction(20000, retryMs) == NetworkRecovery::Action::kStartAccessPoint);
+  state.noteAttempt(20000);
   state.setAccessPointReady(true);
+  CHECK(!state.ready());
+  CHECK(!state.apiReady());
+  CHECK(state.nextAction(25000, retryMs) == NetworkRecovery::Action::kStartApi);
+  state.noteAttempt(25000);
+  state.setApiReady(true);
   CHECK(state.ready());
-  CHECK(state.apiReady());  // AP recovery reuses the existing HTTP listener.
+  CHECK(state.apiReady());
 }
 
 static void testStatusLine() {

@@ -100,6 +100,50 @@ bool Api::rateLimited(const Request& request) {
   return false;
 }
 
+bool Api::loginRateLimited(const Request& request) {
+  const std::string ip = request.ip.empty() ? "<unknown>" : request.ip;
+  for (size_t k = 0; k < loginFailures_.size(); ++k) {
+    Window& w = loginFailures_[k];
+    if (w.ip != ip) continue;
+    if (request.nowMs < w.startMs || request.nowMs - w.startMs >= 60000) {
+      w.startMs = request.nowMs;
+      w.count = 0;
+      return false;
+    }
+    return w.count >= 5;
+  }
+  return false;
+}
+
+void Api::recordLoginFailure(const Request& request) {
+  const std::string ip = request.ip.empty() ? "<unknown>" : request.ip;
+  for (size_t k = 0; k < loginFailures_.size(); ++k) {
+    Window& w = loginFailures_[k];
+    if (w.ip != ip) continue;
+    if (request.nowMs < w.startMs || request.nowMs - w.startMs >= 60000) {
+      w.startMs = request.nowMs;
+      w.count = 1;
+    } else if (w.count < 5) {
+      ++w.count;
+    }
+    return;
+  }
+  Window w;
+  w.ip = ip;
+  w.startMs = request.nowMs;
+  w.count = 1;
+  if (loginFailures_.size() >= kRateLimitClients) loginFailures_.erase(loginFailures_.begin());
+  loginFailures_.push_back(w);
+}
+
+void Api::clearLoginFailures(const Request& request) {
+  const std::string ip = request.ip.empty() ? "<unknown>" : request.ip;
+  for (size_t k = 0; k < loginFailures_.size();) {
+    if (loginFailures_[k].ip == ip) loginFailures_.erase(loginFailures_.begin() + static_cast<long>(k));
+    else ++k;
+  }
+}
+
 namespace {
 bool parseBody(const Request& request, Json& out, Response& failure) {
   if (request.body.empty()) {
@@ -143,9 +187,11 @@ Response Api::handle(const Request& raw) {
     root.set("students", Json(classroom_ ? static_cast<int>(classroom_->studentCount()) : 0));
     root.set("activeSessions",
              Json(classroom_ ? static_cast<int>(classroom_->openSessionCount()) : 0));
+    root.set("apClients", Json(static_cast<int>(device_.apClients)));
+    root.set("apMaxClients", Json(static_cast<int>(device_.apMaxClients)));
     root.set("freeHeap", Json(static_cast<int>(device_.freeHeap)));
-    root.set("storageUsed", Json(static_cast<int>(device_.storageUsed)));
-    root.set("storageTotal", Json(static_cast<int>(device_.storageTotal)));
+    root.set("storageUsed", Json::makeNumber(device_.storageUsed));
+    root.set("storageTotal", Json::makeNumber(device_.storageTotal));
     root.set("storageError", Json(classroom_ ? classroom_->storageError() : true));
     return json(200, root);
   }
@@ -167,13 +213,19 @@ Response Api::teacher(const Request& request, const std::vector<std::string>& p)
   if (!classroom_) return json(500, errorBody("INTERNAL", "Controller is not initialised."));
 
   if (p.size() == 3 && p[2] == "login" && request.method == "POST") {
+    if (loginRateLimited(request))
+      return json(429, errorBody("RATE_LIMITED", "Too many failed teacher PIN attempts. Try again in one minute."));
     Json body;
     Response failure;
     if (!parseBody(request, body, failure)) return failure;
     std::string token;
     Ms expires = 0;
     Result r = classroom_->login(body.str("pin"), request.nowMs, token, expires);
-    if (!r.ok) return errorResponse(r);
+    if (!r.ok) {
+      recordLoginFailure(request);
+      return errorResponse(r);
+    }
+    clearLoginFailures(request);
     Json root = Json::object();
     root.set("ok", Json(true));
     root.set("token", Json::makeString(token));
@@ -262,6 +314,7 @@ Response Api::teacher(const Request& request, const std::vector<std::string>& p)
   }
 
   if (p.size() == 5 && (p[2] == "activities" || p[2] == "exams")) {
+    if (request.method != "POST") return json(405, errorBody("BAD_REQUEST", "Use POST."));
     unsigned id = 0;
     if (!toId(p[3], id)) return json(400, errorBody("BAD_REQUEST", "Invalid item id."));
     std::string kind = (p[2] == "exams") ? "exam" : "activity";
@@ -294,10 +347,10 @@ Response Api::teacher(const Request& request, const std::vector<std::string>& p)
   }
 
   if (p.size() == 5 && p[2] == "sessions") {
+    if (request.method != "POST") return json(405, errorBody("BAD_REQUEST", "Use POST."));
     unsigned id = 0;
     if (!toId(p[3], id)) return json(400, errorBody("BAD_REQUEST", "Invalid session id."));
     if (p[4] == "delete") {
-      if (request.method != "POST") return json(405, errorBody("BAD_REQUEST", "Use POST."));
       Json out;
       Result r = classroom_->requestDeletion(id, request.nowMs, out);
       if (!r.ok) return errorResponse(r);
@@ -358,6 +411,37 @@ Response Api::teacher(const Request& request, const std::vector<std::string>& p)
 
 Response Api::student(const Request& request, const std::vector<std::string>& p) {
   if (!classroom_) return json(500, errorBody("INTERNAL", "Controller is not initialised."));
+
+  // Integrity reports may arrive from the persistent client outbox after the
+  // exam has timed out. The domain method validates the still-live bearer token,
+  // its student/session binding, and the exam association before logging it.
+  if (p.size() == 3 && p[2] == "integrity") {
+    if (request.method != "POST") return json(405, errorBody("BAD_REQUEST", "Use POST."));
+    Json body;
+    Response failure;
+    if (!parseBody(request, body, failure)) return failure;
+    const int examId = body.integer("examId", 0);
+    if (examId <= 0)
+      return json(400, errorBody("BAD_REQUEST", "examId must be a positive integer."));
+    Result r = classroom_->reportIntegrity(bearer(request.auth), static_cast<unsigned>(examId),
+                                           body.str("eventType"), body.str("clientKey"), request.nowMs);
+    if (!r.ok) return errorResponse(r);
+    Json root = Json::object();
+    root.set("ok", Json(true));
+    return json(200, root);
+  }
+
+  if (p.size() == 3 && p[2] == "register") {
+    if (request.method != "POST") return json(405, errorBody("BAD_REQUEST", "Use POST."));
+    Json body;
+    Response failure;
+    if (!parseBody(request, body, failure)) return failure;
+    Result r = classroom_->checkStudentRegistration(body.str("studentNumber"), body.str("email"));
+    if (!r.ok) return errorResponse(r);
+    Json root = Json::object();
+    root.set("ok", Json(true));
+    return json(200, root);
+  }
 
   if (p.size() == 3 && p[2] == "join") {
     if (request.method != "POST") return json(405, errorBody("BAD_REQUEST", "Use POST."));

@@ -1,0 +1,1305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SNTCH — Emerald Liquid Interface</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;500;700&display=swap">
+<style>
+:root{--p:#10b981;--s:#064e3b;--soft:#a7f3d0;--sf:#ecfdf5;--tx:#022c22;--bd:#065f46;--dg:#dc2626;--ease:var(--ease-enter);--ease-standard:cubic-bezier(.2,0,0,1);--ease-enter:cubic-bezier(.16,1,.3,1);--ease-exit:cubic-bezier(.4,0,1,1);--ease-emphasized:cubic-bezier(.2,.8,.2,1);--ease-elastic:cubic-bezier(.34,1.3,.64,1);--f:120ms;--n:180ms;--sl:260ms;--em:350ms;font-family:"Roboto Condensed","Arial Narrow",sans-serif;font-weight:500}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;background:#e3e9e6;color:var(--tx)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+.ext{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ext button{min-height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--bd);background:#fff;color:var(--s);font-size:15px}
+.ext button:hover{background:var(--sf)}
+.phone{position:relative;flex:none;contain:size layout;width:390px;height:844px;transform:scale(var(--k,1));transform-origin:0 0;padding:10px;border-radius:52px;background:#0b1210;box-shadow:0 0 0 2px #2b3431,0 30px 60px -24px rgba(2,44,34,.55)}
+.screen{position:relative;height:100%;border-radius:42px;overflow:hidden;background:var(--sf);display:flex;flex-direction:column;isolation:isolate}
+.screen::after{content:"";position:absolute;bottom:8px;left:50%;width:130px;height:5px;margin-left:-65px;border-radius:3px;background:rgba(2,44,34,.55);z-index:8;pointer-events:none}
+.status{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font-size:15px;font-weight:700;z-index:3}
+.views{position:relative;flex:1;min-height:0;overflow:hidden}
+.view{position:absolute;inset:0;overflow-y:auto;padding:8px 20px 120px;display:flex;flex-direction:column;gap:16px;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.view.full{padding-bottom:56px}
+.view.back{animation-name:bck}
+.view.none{animation:none}
+.view.splash{background:#022c22;color:#ecfdf5;align-items:center;text-align:center;padding:40px 28px;overflow:hidden}
+@keyframes fwd{from{opacity:0;transform:translateX(32px) scale(.985)}}
+@keyframes bck{from{opacity:0;transform:translateX(-32px) scale(.985)}}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes up{from{transform:translateY(100%)}}
+@keyframes fade{from{opacity:0}}
+@keyframes breathe{from{opacity:.45;transform:scale(.96)}to{opacity:.9;transform:scale(1.05)}}
+.glow{position:absolute;top:70px;left:50%;width:340px;height:340px;margin-left:-170px;border-radius:50%;background:radial-gradient(closest-side,rgba(16,185,129,.55),transparent);pointer-events:none}
+.mascot{width:200px;height:auto;position:relative;filter:drop-shadow(0 16px 24px rgba(0,0,0,.35))}
+.mascot.sm{width:124px}
+.logo{font-size:44px;font-weight:700;margin-top:18px;line-height:1;}
+.lede{font-size:18px;font-weight:300;max-width:300px;line-height:1.35;margin-top:10px}
+.lede2{font-size:17px;font-weight:400;line-height:1.4;color:#2d5b4e}
+.h1{font-size:28px;font-weight:700;line-height:1.15}
+.h2{font-size:22px;font-weight:700}
+.sub,.help,.step{font-size:14px;font-weight:400;color:#2d5b4e;line-height:1.4}
+.err{color:var(--dg);font-size:15px;font-weight:500}
+.msg{font-size:15px;color:var(--s);background:#fff;border-radius:8px;padding:12px;border:1px solid var(--soft)}
+.head{display:grid;gap:4px;padding-top:4px}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:44px;font-size:16px}
+.link{min-height:44px;color:var(--s);font-size:16px;padding:0 4px}
+.grow{flex:1;min-height:16px}
+.stack{display:flex;flex-direction:column;gap:14px;flex:1}
+label{display:grid;gap:6px;font-size:15px;font-weight:500}
+input{font:inherit;font-size:17px;min-height:48px;padding:0 14px;border-radius:8px;border:1px solid var(--bd);background:#fff;color:var(--tx);width:100%}
+input:focus{outline:3px solid var(--p);outline-offset:0;border-color:var(--s)}
+input.code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;text-transform:uppercase}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:15px}
+.steps{display:flex;gap:6px}
+.steps i{flex:1;height:4px;border-radius:2px;background:var(--soft);position:relative;overflow:hidden}
+.steps b{position:absolute;inset:0;background:var(--p);transform-origin:left;transform:scaleX(0)}
+.steps i.on b{transform:scaleX(1)}
+.review{display:grid;gap:10px;background:#fff;border-radius:8px;padding:14px;border:1px solid var(--soft)}
+.review div{display:grid;gap:2px}
+.review dt{font-size:14px;color:#2d5b4e}
+.review dd{font-size:17px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;font-size:17px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform 240ms var(--ease-elastic),background var(--n),box-shadow var(--n)}
+.btn:active{transform:scale(.98)}
+.btn.p{background:var(--p);color:var(--tx);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 10px 22px -10px rgba(6,95,70,.8)}
+.btn.s{background:#fff;color:var(--s);box-shadow:inset 0 0 0 1px rgba(6,95,70,.25)}
+.btn.wide{width:100%}
+.row2{position:relative;z-index:2;display:flex;gap:10px;justify-content:flex-end;padding-bottom:8px}
+.row2 .btn{flex:1}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(236,253,245,.6));-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 #fff,0 12px 28px -12px rgba(6,78,59,.45);border-radius:12px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:var(--sf)}}
+.pick{display:grid;gap:4px;text-align:left;padding:18px;min-height:96px}
+.pick b{font-size:22px;font-weight:700}
+.pick span{font-size:15px;font-weight:400;color:#2d5b4e}
+.hw{padding:18px;display:grid;gap:10px}
+.hwtop{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;background:#7c8f89;flex:none}
+.sec{font-size:15px;font-weight:700;color:var(--s);margin-top:6px}
+.list{background:#fff;border-radius:12px;border:1px solid var(--soft);overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:60px;flex:0 0 auto;padding:10px 16px;font-size:17px;text-align:left}
+.list .row+.row,.list button.row+button.row{border-top:1px solid #d1f5e6}
+button.row:hover{background:var(--sf)}
+.row small{display:block;font-size:14px;color:#2d5b4e}
+.empty{margin:auto;display:grid;justify-items:center;gap:10px;text-align:center;padding:24px 8px;max-width:300px}
+.empty h2{font-size:22px;font-weight:700}
+.empty p{font-size:16px;color:#2d5b4e;line-height:1.4;margin-bottom:6px}
+.em{width:120px;height:auto}
+.dock{position:absolute;left:14px;right:14px;bottom:26px;z-index:4;display:grid;padding:6px;border-radius:999px}
+.dock[hidden]{display:none}
+.dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;border-radius:999px;font-size:13px;font-weight:500;color:var(--s);transition:background var(--n) var(--ease),transform 220ms var(--ease-elastic)}
+.dock button:active{transform:scale(.96)}
+.dock button{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dock button:focus-visible{outline:2px solid var(--p);outline-offset:-6px;border-radius:999px}
+.dock svg{width:22px;height:22px}
+
+.scrim{position:absolute;inset:0;background:rgba(2,44,34,.4);z-index:5;animation:fade var(--n) both}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:80%;overflow-y:auto;background:var(--sf);border-radius:24px 24px 0 0;padding:22px 20px 34px;z-index:6;display:grid;gap:14px;touch-action:pan-y;box-shadow:0 -12px 40px -10px rgba(2,44,34,.4)}
+.sheet form{display:grid;gap:14px}
+.status-list{list-style:none;display:grid;gap:10px;background:#fff;border-radius:8px;padding:14px;border:1px solid var(--soft);font-size:15px}
+.status-list b{display:block;font-size:15px}
+
+
+
+
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes grow{from{transform:scaleX(.2)}}
+.steps i{transform-origin:left}
+.pick{transition:transform 240ms var(--ease-elastic)}
+.pick:active{transform:scale(.985)}
+.btn:active,.pick:active{transition-duration:90ms;transition-timing-function:var(--ease-standard)}
+.dock button{position:relative;z-index:1}
+.dock button[aria-current=page]{color:var(--tx)}
+.dock .pill{position:absolute;top:6px;bottom:6px;left:6px;border-radius:999px;background:rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(16,185,129,.6),0 6px 14px -6px rgba(6,78,59,.35);pointer-events:none}
+.grab{width:40px;height:5px;border-radius:3px;background:rgba(6,95,70,.3);justify-self:center;margin-top:-8px}
+.sbg{position:absolute;inset:0;background:radial-gradient(120% 70% at 50% 28%,#14946b 0%,#064e3b 50%,#022c22 100%);pointer-events:none}
+.splash>*:not(.sbg){position:relative;z-index:1}
+.sstage{display:grid;place-items:center;margin-top:28px}
+.logo{display:flex;justify-content:center;gap:2px;font-size:46px;font-weight:700;line-height:1;margin-top:22px}
+.logo .ch{display:inline-block;overflow:hidden;padding:0 2px 8px}
+.logo .ch i{display:inline-block;font-style:normal}
+.brand{display:grid;justify-items:center;gap:14px;margin-top:8px}
+.brand .logo{font-size:34px;margin-top:0}
+.brand .mascot.sm{align-self:center}
+.terms{display:flex;align-items:center;gap:10px;font-size:15px}
+.terms input{width:auto;min-height:auto;height:20px;accent-color:var(--s)}
+.loadwrap{margin:auto;display:grid;justify-items:center;gap:16px;text-align:center;width:100%}
+.loadwrap .mascot{width:132px}
+.lbar{width:220px;height:6px;border-radius:3px;background:var(--soft);overflow:hidden;position:relative}
+.lbar b{position:absolute;inset:0;background:var(--p);transform-origin:left;transform:scaleX(0)}
+.vf{position:relative;width:100%;max-width:300px;aspect-ratio:1;margin:8px auto 0;border-radius:20px;background:#022c22;overflow:hidden}
+.vf video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.vf.live video{display:block}
+.c{position:absolute;width:36px;height:36px;border:4px solid var(--p)}
+.tl{top:14px;left:14px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+.tr{top:14px;right:14px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.bl{bottom:14px;left:14px;border-right:0;border-top:0;border-radius:0 0 0 10px}
+.br{bottom:14px;right:14px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.sl{position:absolute;left:22px;right:22px;top:22px;height:2px;background:var(--p);box-shadow:0 0 12px var(--p);opacity:0}
+.vf.live .sl{opacity:1;animation:scanline 2.6s var(--ease-standard) infinite}
+@keyframes scanline{from{top:22px}to{top:calc(100% - 24px)}}
+select,textarea{font:inherit;font-size:16px;padding:10px 14px;border-radius:8px;border:1px solid var(--bd);background:#fff;color:var(--tx);width:100%}
+.choice{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 14px;background:#fff;border:1px solid var(--soft);border-radius:10px;font-size:17px}
+.choice input{width:auto;min-height:auto;accent-color:var(--s)}
+.termsbody{max-height:320px;overflow-y:auto;background:#fff;border:1px solid var(--soft);border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.45}
+.termsbody h3{font-size:16px;margin:10px 0 4px}
+.tlink{color:var(--s);text-decoration:underline;text-underline-offset:3px;font:inherit;font-weight:700;padding:0;min-height:0}
+.login,.role{touch-action:none}
+.role>*{position:relative;z-index:1}
+.role>.fx{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(130% 75% at 50% 100%,#07283d 0%,#02111b 60%,#010609 100%);opacity:calc(var(--g,0)*.45)}
+.role>.blob{position:absolute;z-index:0;pointer-events:none;left:var(--bx,50%);top:var(--by,80%);width:300px;height:170px;margin:-85px 0 0 -150px;border-radius:50%;background:radial-gradient(closest-side,#e6fbff 0%,#63d5fc 20%,#1aa6ea 46%,rgba(12,120,200,.5) 72%,rgba(12,120,200,0) 100%);filter:blur(8px);opacity:calc(var(--g,0)*.7);transform:scale(calc(.6 + var(--g,0)*.4))}
+.role:not(.holding)>.fx,.role:not(.holding)>.blob{transition:opacity 420ms var(--ease-standard),transform 420ms var(--ease-standard)}
+.role.holding>.blob{animation:blobmorph 2.2s ease-in-out infinite}
+@keyframes blobmorph{0%,100%{border-radius:58% 42% 46% 54%/52% 46% 54% 48%}50%{border-radius:44% 56% 52% 48%/40% 58% 42% 60%}}
+.dhead{display:flex;align-items:center;gap:14px;padding-top:4px}
+.av{width:52px;height:52px;border-radius:50%;background:linear-gradient(160deg,#34d399,#064e3b);color:#ecfdf5;display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
+.badge{margin-left:auto;min-width:30px;height:30px;border-radius:15px;background:var(--p);color:var(--tx);display:grid;place-items:center;font-weight:700;padding:0 9px}
+.hero{padding:20px;display:grid;gap:12px}
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.qa-b{display:grid;justify-items:center;gap:8px;padding:14px 6px;border-radius:14px;background:#fff;border:1px solid var(--soft);font-size:14px;color:var(--s)}
+.qa-b svg{width:24px;height:24px}
+.dot.on{background:var(--p);box-shadow:0 0 0 4px rgba(16,185,129,.2)}
+.hwsw{display:flex;align-items:center;justify-content:space-between;gap:14px;width:min(390px,calc(100vw - 40px));padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--soft);font-size:15px;cursor:pointer}
+.hwsw small{display:block;font-size:12px;color:#2d5b4e}
+.hwsw input{appearance:none;-webkit-appearance:none;width:44px;min-height:26px;height:26px;padding:0;margin:0;border:0;border-radius:13px;background:#a7b8b2;position:relative;flex:none;cursor:pointer;transition:background 220ms var(--ease-standard)}
+.hwsw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform 320ms var(--ease-elastic)}
+.hwsw input:checked{background:var(--p)}
+.hwsw input:checked::after{transform:translateX(18px)}
+.view>*{flex-shrink:0}
+.pwrap{position:relative;display:block}
+.pwrap input{padding-right:76px}
+.peek{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:36px;padding:0 10px;border-radius:8px;color:var(--s);font-size:14px;font-weight:700}
+.peek:hover{background:var(--sf)}
+.av.big{width:64px;height:64px;font-size:22px}
+.av.mock{box-shadow:0 0 0 3px var(--soft,#a7f3d0)}
+.photo{display:flex;gap:16px;align-items:center}
+.photobtns{display:grid;gap:8px;justify-items:start}
+.rowbtns{display:flex;gap:8px;flex-shrink:0}
+.row .code{white-space:nowrap}
+.rowbtns .btn{min-height:40px;padding:0 12px;font-size:14px}
+.seg{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.seg button{min-height:40px;padding:0 14px;border-radius:999px;background:#fff;color:var(--s);border:1px solid var(--soft);font-size:15px;font-weight:700;white-space:nowrap}
+.seg button.on{background:var(--s);color:#fff;border-color:var(--s)}
+.search{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--soft);padding:0 16px;font-size:17px;background:#fff;margin-bottom:14px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend{font-size:15px;color:var(--s);font-weight:700;margin-bottom:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pairrow{display:grid;grid-template-columns:1fr 1.1fr;gap:12px;align-items:center;margin-bottom:12px;font-size:17px}
+.pairrow select{min-height:48px;border-radius:10px;border:1px solid var(--soft);padding:0 10px;font-size:16px;background:#fff}
+.ordlist{list-style:none;display:grid;gap:8px;padding:0}
+.ordlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px;padding:8px 12px;background:#fff;border:1px solid var(--soft);border-radius:12px;font-size:17px}
+.fillq{font-size:18px;line-height:2.4}
+.blank{display:inline-block;width:120px;min-height:40px;margin:0 6px;border-radius:8px;border:1px solid var(--soft);padding:0 8px;font-size:16px;background:#fff}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.imgslot{display:grid;place-items:center;min-height:96px;border-radius:12px;background:var(--soft);color:var(--s);font-size:14px;font-weight:700;border:1px dashed var(--bd)}
+.imgslot.wide{min-height:130px}
+.btn.danger{background:#fff;color:var(--dg);box-shadow:inset 0 0 0 1px rgba(220,38,38,.35)}
+.filelist{display:grid;gap:8px}
+.qprev{display:grid;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--soft)}
+.tag{font-size:13px;color:var(--s);background:var(--soft);border-radius:999px;padding:2px 8px;font-weight:700}
+.av.big{position:relative;isolation:isolate;transition:box-shadow 320ms var(--ease-standard)}
+.av.big::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),linear-gradient(160deg,#6ee7b7,#0f766e);opacity:0;transition:opacity 360ms var(--ease-standard)}
+.av.big.mock::before{opacity:1}
+.av.big.mock{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--p)}
+@keyframes avpop{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.av.big.pop{animation:avpop 420ms var(--ease-elastic)}
+.av.big .av-in{position:absolute;inset:0;display:grid;place-items:center}
+.av.big .av-in.out{pointer-events:none}
+@keyframes btnin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes btnout{to{opacity:0;transform:translateY(4px)}}
+.photobtns .btn{min-height:40px;padding:0 14px;font-size:15px}
+.photobtns .btn.enter{animation:btnin 240ms var(--ease-standard) both}
+.photobtns .btn.leave{animation:btnout 180ms var(--ease-exit) both;pointer-events:none}
+.bell{position:relative;margin-left:auto;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--s);box-shadow:inset 0 0 0 1px rgba(6,95,70,.2);flex-shrink:0}
+.bell svg{width:22px;height:22px}
+.bell .badge{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;border-radius:10px;background:var(--p);color:var(--tx);font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px;box-shadow:0 0 0 2px var(--sf)}
+.unreaddot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--p);margin-right:8px;vertical-align:middle}
+.seg-row{display:flex;justify-content:flex-end}
+.radar{position:relative;width:180px;height:180px;margin:28px auto 16px}
+.radar i{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(16,185,129,.4);opacity:0}
+.radar.scan i{animation:ring 1.6s ease-out infinite}
+.radar.scan i:nth-child(2){animation-delay:.5s}
+.radar.scan i:nth-child(3){animation-delay:1s}
+@keyframes ring{from{transform:scale(.3);opacity:.9}to{transform:scale(1.1);opacity:0}}
+.radar .dev{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--p);box-shadow:0 0 0 6px rgba(16,185,129,.18)}
+.pinbox{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.pindig{width:100%;min-width:0;height:60px;text-align:center;font-size:26px;font-weight:700;border-radius:12px;border:1px solid var(--soft);background:#fff;padding:0}
+.pindig:focus{outline:2px solid var(--p);outline-offset:1px}
+.pindig:disabled{opacity:.5}
+.warnfx{position:absolute;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:rgba(2,17,27,.5);backdrop-filter:blur(3px);animation:warnfade 200ms ease-out}
+@keyframes warnfade{from{opacity:0}to{opacity:1}}
+.warncard{background:#fff;border-radius:20px;padding:24px;display:grid;gap:12px;justify-items:center;text-align:center;max-width:320px;animation:warnpop 420ms var(--ease-elastic)}
+@keyframes warnpop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.warnm{width:120px;height:auto;animation:warnbob 1.6s ease-in-out infinite}
+.warnm.shake{animation:warnshake .5s ease-in-out 2}
+@keyframes warnbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes warnshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.warnn{font-weight:700;color:var(--p);margin:0}
+.wifi-alt{min-height:44px;color:var(--s);font-weight:700;text-decoration:underline;text-underline-offset:3px;margin:4px auto}
+.simbox{display:grid;gap:10px;margin-top:8px;padding-top:12px;border-top:1px dashed var(--soft)}
+.devpanel{position:fixed;left:16px;bottom:16px;width:300px;max-height:80vh;overflow:auto;padding:14px 16px;border-radius:16px;background:#fff;border:1px dashed var(--p);font-size:14px;color:var(--s);z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.devpanel[hidden]{display:none}
+.devpanel .dp-h{font-weight:700;margin:0 0 4px}
+.devpanel .dp-s{margin:6px 0;opacity:.85}
+.devpanel .dp-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--soft)}
+.devpanel .dp-btns{display:grid;gap:8px;margin-top:8px}
+.devpanel .dp-btns button{min-height:40px;border-radius:10px;border:1px solid var(--bd);background:#fff;color:var(--s);font-weight:700}
+.qrbox{background:#fff;border-radius:16px;padding:16px;width:230px;margin:6px auto 0;box-shadow:inset 0 0 0 1px var(--soft)}
+.qrbox svg{display:block;width:100%;height:auto}
+.qrcode{text-align:center;font-family:ui-monospace,monospace;font-size:22px;font-weight:700;letter-spacing:2px;margin:12px 0 4px}
+[hidden]{display:none!important}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.timer{font-weight:700;font-size:15px;color:var(--s);font-variant-numeric:tabular-nums}
+.navq{display:flex;flex-wrap:wrap;gap:8px}
+.navq button{width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid var(--soft);color:var(--s);font-weight:700;font-size:14px}
+.navq button.on{background:var(--s);color:#fff;border-color:var(--s)}
+.navq button.done{box-shadow:inset 0 0 0 2px var(--p)}
+.navq button.flag{border-color:#f59e0b;box-shadow:inset 0 0 0 2px #f59e0b}
+.vsbar{height:8px;border-radius:8px;background:var(--soft);overflow:hidden;margin:10px 0}
+.vsbar i{display:block;height:100%;background:var(--p);border-radius:8px}
+.chip{display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid var(--soft);color:var(--s);font-size:14px;font-weight:700;margin:0 6px 6px 0}
+.chip.on{background:var(--s);color:#fff;border-color:var(--s)}
+.chip.add{border-style:dashed}
+.chips{display:flex;flex-wrap:wrap}
+.tfpair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.tfpair button{min-height:64px;border-radius:16px;background:#fff;border:1px solid var(--soft);font-size:18px;font-weight:700;color:var(--s)}
+.tfpair .on{background:var(--s);color:#fff}
+.blankchip{display:inline-block;min-width:70px;padding:2px 10px;border-radius:8px;border:1px dashed var(--p);color:var(--p);font-weight:700}
+.vsmatch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vsmatch>div{display:grid;gap:8px}
+.vsitem{display:block;padding:10px;border-radius:12px;background:#fff;border:1px solid var(--soft);font-size:14px}
+.grip{color:var(--s);font-size:18px;margin-right:8px}
+.scale{display:flex;gap:8px;margin:8px 0}
+.vscard{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;border:1px solid var(--soft)}
+.vs-h{font-size:13px;font-weight:700;color:var(--s);margin:0 0 6px;opacity:.8}
+.vs-t{margin:0;font-size:16px;color:var(--s)}
+.vscenter{display:grid;justify-items:center;text-align:center;gap:6px;margin:16px 0}
+.vsbig{font-size:40px;font-weight:700;color:var(--s);width:88px;height:88px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--soft)}
+.vsbig.ok{color:var(--p)}
+.vsbig.warn{color:#b45309}
+.vswarn{padding:12px 14px;border-radius:12px;background:#fef3c7;color:#78350f;font-size:14px;margin:10px 0}
+.vsexam{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.vscrop{display:grid;place-items:center;margin:16px 0}
+.vscropbox{width:240px;height:240px;border-radius:50%;background:var(--soft);border:2px dashed var(--p)}
+.dp-g{font-weight:700;margin:12px 0 4px;color:var(--s)}
+.dp-btns button{text-align:left}
+.rowbtns .btn.danger{min-height:40px}
+.view{gap:14px}
+.view.dash{padding-top:12px}
+.head{gap:6px;padding-top:4px;padding-bottom:2px}
+.head .h1{margin:0}
+.sec{margin:10px 2px 0;font-size:15px;letter-spacing:.2px}
+.list{border-radius:16px}
+.row{min-height:56px;padding:10px 16px}
+.row small{line-height:1.35}
+.btn{min-height:50px}
+.btn.s{background:#fff}
+.help{margin:0;line-height:1.45;font-size:14px}
+.err,.msg{margin:0}
+.grow{min-height:8px}
+.row2{padding-bottom:4px}
+.chip,.seg button,.navq button{font-family:inherit}
+.stack{gap:14px}
+label{font-size:15px}
+.view,.sheet{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.screen{will-change:auto}
+.dock svg,.qa-b svg,.bell svg,.hw svg,.hwtop svg,.row svg,.top svg{width:22px;height:22px;flex-shrink:0;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.qa-b svg{width:24px;height:24px}
+/* Shared motion: presses, row feedback, and sheet entry */
+.btn,.row,.pick,.qa-b,.link,.chip,.navq button,.seg button,.bell{transition:transform 180ms var(--ease-standard),background 220ms var(--ease-standard),box-shadow 220ms var(--ease-standard),color 220ms var(--ease-standard)}
+.btn:active,.pick:active,.qa-b:active,.navq button:active,.seg button:active,.bell:active{transform:scale(.97)}
+button.row:active{background:var(--sf)}
+.sheet{overscroll-behavior:contain}
+/* Overflow safety inside the phone frame */
+.screen{contain:paint}
+.view,.sheet,.warncard,.devpanel{max-width:100%;box-sizing:border-box}
+.list,.row,.qrbox,.vscard,.vswarn,.help,.err,.msg{max-width:100%;min-width:0;overflow-wrap:anywhere}
+.row span:first-child{min-width:0}
+img,svg{max-width:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important}}
+.counters{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--soft);border-radius:16px;padding:12px 8px;text-align:center}
+.counters b{display:block;font-size:20px;color:var(--s)}
+.counters small{font-size:12px;color:var(--s);opacity:.75}
+.flagbtn{width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid var(--soft);color:var(--s);font-size:18px;display:grid;place-items:center}
+.flagbtn.on{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.navbtn{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 14px;border-radius:12px;background:#fff;border:1px solid var(--soft);color:var(--s);font-weight:700;font-size:15px}
+.adv{background:#fff;border:1px solid var(--soft);border-radius:14px;padding:4px 14px}
+.adv summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--s);cursor:pointer;list-style:none}
+.adv summary::-webkit-details-marker{display:none}
+.adv[open]{padding-bottom:12px}
+.exitbtn{min-height:40px;padding:0 6px;font-weight:700}
+.hero.glass{padding:18px}
+.row .grip{color:var(--s);opacity:.55;font-size:18px;margin-right:4px;cursor:grab}
+.stage{width:calc(390px*var(--k,1));height:calc(844px*var(--k,1));flex:none;contain:size layout}
+@media (prefers-reduced-motion:reduce){.vf.live .sl{animation:none;top:50%}*,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;transition-duration:1ms!important}}
+</style>
+</head>
+<body>
+<nav class="ext" aria-label="Preview controls">
+<button type="button" data-a="ext" data-x="student">Student</button>
+<button type="button" data-a="ext" data-x="teacher">Teacher</button>
+<button type="button" data-a="ext" data-x="admin">Admin</button>
+<button type="button" data-a="ext" data-x="reset">Reset to Splash</button>
+</nav>
+
+<div class="stage"><div class="phone"><div class="screen" id="screen">
+<div class="status" aria-hidden="true"><span>9:41</span><span>100%</span></div>
+<div class="views" id="views"></div>
+<nav class="dock glass" id="dock" hidden aria-label="Main"></nav>
+<div id="sheet"></div>
+</div></div></div>
+
+<aside class="devpanel" id="devpanel" hidden aria-label="Development preview controls">
+<p class="dp-h">Development preview only</p>
+<p class="dp-s">Simulation for testing. This panel is not part of the Android app. Open it with <code>#dev</code> in the address.</p>
+<label class="dp-row"><span>Device nearby<small>Simulated hardware availability</small></span><input type="checkbox" id="hwsw" aria-label="Simulate device nearby"></label>
+<p class="dp-g">AI preview scenario</p><div class="dp-btns"><button type="button" data-a="aiscen" data-s="success">Success</button><button type="button" data-a="aiscen" data-s="unavailable">Service down</button><button type="button" data-a="aiscen" data-s="nointernet">No internet</button><button type="button" data-a="aiscen" data-s="unsupported">Unsupported routing</button></div><div id="vsbtns"></div><div class="dp-btns"><button type="button" data-a="simqr">Simulate CONTROL QR scan</button><button type="button" data-a="simbad">Simulate unreadable QR</button><button type="button" data-a="storagetoggle">Toggle storage unavailable</button></div>
+<p class="dp-s">Embedded accounts: teacher.test / 1234, student.test / 1234, admin / sntch-admin.</p>
+</aside>
+<input type="file" id="importfile" accept="application/json,.json" hidden>
+<script>
+const vsP=(title,sub,body,foot='')=>topbar('Preview')+head(title,sub)+body+'<div class="grow"></div>'+foot;
+const vsRow=(l,s,r='')=>`<div class="row"><span>${l}${s?`<small>${s}</small>`:''}</span>${r?`<span>${r}</span>`:''}</div>`;
+const vsList=rows=>`<div class="list">${rows}</div>`;
+const vsBar=p=>`<div class="vsbar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>`;
+const vsChip=(t,on)=>`<span class="chip${on?' on':''}">${t}</span>`;
+const vsCard=(t,b)=>`<div class="vscard"><p class="vs-h">${t}</p>${b}</div>`;
+const vsBtns=(a,b)=>`<div class="row2">${B('close',a,'s')}${B('close',b,'p')}</div>`;
+const VS={
+'q-mc':()=>vsP('Multiple choice','Editor · one or more correct answers',vsCard('Question',`<p class="vs-t">Placeholder question text</p>`)+vsList(vsRow('Choice A','Tap the check to mark correct','✓')+vsRow('Choice B','','')+vsRow('Choice C','','')+vsRow('Choice D','',''))+`<p class="help">Turn on "Multiple answers" to allow more than one correct choice.</p>`,vsBtns('Cancel','Save')),
+'q-tf':()=>vsP('True or false','Editor · one correct answer',vsCard('Question',`<p class="vs-t">Placeholder statement</p>`)+`<div class="tfpair"><button class="on" type="button">True</button><button type="button">False</button></div>`,vsBtns('Cancel','Save')),
+'q-ident':()=>vsP('Identification','Editor · accepted answers',vsCard('Question',`<p class="vs-t">Placeholder question</p>`)+`<p class="help">Accepted answers</p><div class="chips">${vsChip('Answer one',1)}${vsChip('Alternative spelling',1)}<span class="chip add">+ Add</span></div>`,vsBtns('Cancel','Save')),
+'q-enum':()=>vsP('Enumeration','Editor · students give up to five answers',vsCard('Question',`<p class="vs-t">Placeholder question</p>`)+vsList([1,2,3,4,5].map(n=>vsRow(`Answer ${n}`,'Accepted answer',`<span class="chip">Edit</span>`)).join('')),vsBtns('Cancel','Save')),
+'q-essay':()=>vsP('Essay','Editor · graded by hand',vsCard('Prompt',`<p class="vs-t">Placeholder essay prompt</p>`)+vsList(vsRow('Points','Counted in the total','10')+vsRow('Grading guide','Shown only to you','Optional'))+`<p class="help">Students get a large answer box. You grade and add feedback.</p>`,vsBtns('Cancel','Save')),
+'q-fill':()=>vsP('Fill in the blanks','Editor · one answer per blank',vsCard('Sentence',`<p class="vs-t">Placeholder text <span class="blankchip">blank 1</span> more text <span class="blankchip">blank 2</span></p>`)+vsList(vsRow('Blank 1','Accepted answers: 2','Edit')+vsRow('Blank 2','Accepted answers: 1','Edit')),vsBtns('Cancel','Save')),
+'q-match':()=>vsP('Matching','Editor · pair each left item with a right item',`<div class="vsmatch"><div>${['Left item 1','Left item 2','Left item 3'].map(x=>`<span class="vsitem">${x}</span>`).join('')}</div><div>${['Right item 1','Right item 2','Right item 3'].map(x=>`<span class="vsitem">${x}</span>`).join('')}</div></div><p class="help">Drag to pair items, or tap a left item then a right item.</p>`,vsBtns('Cancel','Save')),
+'q-order':()=>vsP('Ordering','Editor · list the correct order',vsList([1,2,3].map(n=>`<div class="row"><span class="grip" aria-hidden="true">≡</span><span>Step ${n}<small>Drag to move</small></span><span class="code">${n}</span></div>`).join(''))+`<p class="help">Students see these items shuffled.</p>`,vsBtns('Cancel','Save')),
+'q-img':()=>vsP('Image-based','Editor · question about a picture',vsCard('Picture',`<div class="imgslot wide" role="img" aria-label="Image preview">Image preview</div><div class="row2">${B('close','Replace','s')}${B('close','Remove','s')}</div>`)+`<p class="help">Upload a JPG or PNG. Keep it under 2 MB.</p>`,vsBtns('Cancel','Save')),
+'q-4pics':()=>vsP('4 Pics One Word','Editor · four pictures, one word',`<div class="pics">${[1,2,3,4].map(n=>`<div class="imgslot" role="img" aria-label="Picture ${n}">Picture ${n}</div>`).join('')}</div><p class="help">Add four pictures. Students guess one word.</p><label>Accepted word<input placeholder="Word" disabled></label>`,vsBtns('Cancel','Save')),
+'q-questionnaire':()=>vsP('Questionnaire','Editor · responses are not scored',vsCard('Question',`<p class="vs-t">Placeholder question</p>`)+`<div class="scale">${[1,2,3,4,5].map(n=>`<span class="chip">${n}</span>`).join('')}</div><p class="help">Not scored. Responses are collected for your review.</p>`,vsBtns('Cancel','Save')),
+'st-queue':()=>vsP('Waiting for a transfer slot','Your place in line',`<div class="vscenter"><div class="vsbig">3</div><p class="help">Queue position</p></div>`+vsList(vsRow('Classroom','Room 3B')+vsRow('Activity','Water cycle quiz'))+`<p class="help">Your activity will start automatically when your turn comes.</p>`,B('close','Cancel waiting','s wide')),
+'st-download':()=>vsP('Downloading activity','Keep the app open',vsBar(60)+vsList(vsRow('Progress','60 %')+vsRow('Check','Waiting'))+`<p class="help">Your download is checked before you can start.</p>`,B('close','Pause','s wide')),
+'st-interrupted':()=>vsP('Download interrupted','The connection dropped',`<div class="vscenter"><div class="vsbig warn">!</div></div>`+vsList(vsRow('Progress saved','60 %'))+`<p class="help">Nothing is lost. Your download continues from where it stopped.</p>`,B('close','Resume download','p wide')),
+'st-offline':()=>vsP('Ready offline','You can answer without a connection',`<div class="vscenter"><div class="vsbig ok">✓</div></div>`+vsList(vsRow('Saved on this device','Answers save automatically')+vsRow('Last autosave','Just now'))+`<p class="help">Submitting sends your answers when a connection is available.</p>`,B('close','Start activity','p wide')),
+'st-exam-consent':()=>vsP('Exam mode','Read before you start',vsList(vsRow('Stay in the activity','Leaving is recorded')+vsRow('Timer','Starts when you begin')+vsRow('Autosave','Answers save as you go'))+`<label class="terms"><input type="checkbox"><span>I understand the exam rules.</span></label>`,B('close','Start exam','p wide')),
+'st-exam-running':()=>vsP('Exam in progress','Stay in this screen',`<div class="vsexam"><span class="chip on">Exam mode</span><span class="timer">24:10 left</span></div>`+vsList(vsRow('Questions answered','4 of 10')+vsRow('Flagged','1'))+`<p class="help">You can exit only with the Safe exit button.</p>`,B('close','Safe exit','s wide')),
+'st-submit':()=>vsP('Submit answers','Check before you submit',vsList(vsRow('Answered','8 of 10')+vsRow('Unanswered','2 questions'))+`<div class="vswarn">You still have 2 unanswered questions.</div>`,vsBtns('Review answers','Submit')),
+'st-receipt-local':()=>vsP('Saved on this device','Your answers are safe',`<div class="vscenter"><div class="vsbig ok">✓</div></div>`+vsList(vsRow('Status','Waiting to send')),B('close','Done','p wide')),
+'st-receipt-hw':()=>vsP('Received by SNTCH','Waiting for your teacher',`<div class="vscenter"><div class="vsbig ok">✓</div></div>`+vsList(vsRow('SNTCH device','Received')+vsRow('Teacher','Not confirmed yet')),B('close','Done','p wide')),
+'st-receipt-teacher':()=>vsP('Submission confirmed','Your teacher received it',`<div class="vscenter"><div class="vsbig ok">✓</div></div>`+vsList(vsRow('SNTCH device','Received')+vsRow('Teacher','Received')),B('close','Done','p wide')),
+'st-receipt-failed':()=>vsP('Submission not sent','Your answers are still saved',`<div class="vscenter"><div class="vsbig warn">!</div></div>`+vsList(vsRow('Answers','Saved on this device')),vsBtns('Later','Retry sending')),
+'tc-grading-list':()=>vsP('Grading','Submissions to review',vsList(vsRow('Student name','Needs manual review','Review')+vsRow('Student name','Automatic score only','Released soon'))+`<div class="seg"><button class="on">Needs review</button><button>All</button><button>Released</button></div>`),
+'tc-grading-detail':()=>vsP('Student submission','Question by question',vsList(vsRow('Question 1','Automatic · 1 point','1 / 1')+vsRow('Question 2','Essay · manual','')+vsRow('Feedback','Optional message to the student',''))+`<label>Points<input placeholder="0" disabled></label><label>Feedback<textarea rows="3" disabled placeholder="Write feedback"></textarea></label>`,vsBtns('Skip','Save grade')),
+'tc-release':()=>vsP('Release results','Students see only released results',vsList(vsRow('Released','0 of 10')+vsRow('Waiting for grading','2'))+`<div class="vswarn">Releasing shows scores and feedback to students.</div>`,vsBtns('Not yet','Release results')),
+'st-result-pending':()=>vsP('Results','Awaiting grading',`<div class="vscenter"><div class="vsbig">…</div><p class="help">Your teacher is still grading this activity.</p></div>`),
+'st-result-released':()=>vsP('Results released','Your score',`<div class="vscenter"><div class="vsbig">18 / 20</div><p class="help">90 % · Good work</p></div>`+vsList(vsRow('Question 1','Correct','1/1')+vsRow('Question 2','Partial credit','0.5/1'))+vsCard('Teacher feedback','<p class="vs-t">Feedback appears here.</p>'),B('close','Done','p wide')),
+'tc-attendance':()=>vsP('Attendance','Today',vsList(vsRow('Student name','Present','✓')+vsRow('Student name','Pending','…')+vsRow('Student name','Absent','✕'))+`<div class="seg"><button class="on">All</button><button>Present</button><button>Absent</button></div>`,B('close','Export attendance','s wide')),
+'tc-integrity':()=>vsP('Incident review','Leave-app events for this activity',vsList(vsRow('Student name','Left the app 2 times','Open')+vsRow('Student name','No events','—'))+`<div class="vswarn">Events are for review only. Nothing is decided automatically.</div>`,vsBtns('Dismiss','Mark reviewed')),
+'tc-ai-generating':()=>vsP('Creating your activity','This can take a moment',vsBar(45)+`<p class="help">Drafts are saved only after you approve them.</p>`,B('close','Cancel','s wide')),
+'tc-ai-offline':()=>vsP('AI assistant unavailable','Your prompt is saved',vsList(vsRow('SNTCH device','Connected')+vsRow('AI internet','Not available'))+`<div class="vswarn">Connect to the internet, or create the activity manually.</div>`,vsBtns('Create manually','Try again')),
+'tc-ai-draft':()=>vsP('Review draft','Check every question before you save',vsList(vsRow('Question 1','Multiple choice · needs review','Edit')+vsRow('Question 2','True or false · needs review','Edit'))+`<p class="help">Draft only. Nothing is assigned yet.</p>`,vsBtns('Discard','Save draft')),
+'pr-crop':()=>vsP('Crop profile photo','Move and zoom',`<div class="vscrop"><div class="vscropbox" aria-hidden="true"></div></div>`,vsBtns('Cancel','Use photo')),
+'pr-import-export':()=>vsP('Backup','Keep your records safe',vsList(vsRow('Export backup','Save a file to your device')+vsRow('Import backup','Restore from a file'))+`<div class="vswarn">Backups hold your profile data. Keep the file private.</div>`),
+'ha-diagnostics':()=>vsP('Device diagnostics','Storage and memory',vsList(vsRow('Internal memory',vsBar(40)))+vsList(vsRow('Runtime memory',vsBar(55))+vsRow('microSD card',vsBar(20))),B('close','Restart device','s wide')),
+'ha-device':()=>vsP('Device details','Hardware administrator',vsList(vsRow('Name','SNTCH device')+vsRow('Firmware','Version not reported')+vsRow('Connection','Connected')),B('close','Safe software shutdown','s wide')),
+'rc-countdown':()=>vsP('Recovery window','Five minutes to reconnect',`<div class="vscenter"><div class="vsbig">4:32</div><p class="help">Reconnect before the time ends to continue.</p></div>`+vsList(vsRow('Session','Recovery available')),B('close','Reconnect now','p wide')),
+'rc-sync':()=>vsP('Syncing','Changes waiting to send',vsList(vsRow('Answers','2 waiting')+vsRow('Receipts','1 waiting')+vsRow('Activities','Up to date'))+`<p class="help">Everything sends automatically when a connection is available.</p>`,B('close','Send now','p wide')),
+'er-storage':()=>vsP('Storage is full','Some features are limited',`<div class="vscenter"><div class="vsbig warn">!</div></div>`+vsList(vsRow('Free space','Less than 50 MB'))+`<p class="help">Free up space to download new activities.</p>`,B('close','Got it','p wide')),
+'er-camera':()=>vsP('Camera not available','Use Wi-Fi instead',`<div class="vscenter"><div class="vsbig warn">!</div></div>`+`<p class="help">Allow camera access in settings, or connect through Wi-Fi.</p>`,vsBtns('Close','Use Wi-Fi')),
+};
+const VS_ORDER=[['Question editors',['q-mc','q-tf','q-ident','q-enum','q-essay','q-fill','q-match','q-order','q-img','q-4pics','q-questionnaire']],['Student states',['st-queue','st-download','st-interrupted','st-offline','st-exam-consent','st-exam-running','st-submit','st-receipt-local','st-receipt-hw','st-receipt-teacher','st-receipt-failed','st-result-pending','st-result-released']],['Teacher states',['tc-grading-list','tc-grading-detail','tc-release','tc-attendance','tc-integrity','tc-ai-generating','tc-ai-offline','tc-ai-draft']],['Other',['pr-crop','pr-import-export','ha-diagnostics','ha-device','rc-countdown','rc-sync','er-storage','er-camera']]];
+const VS_NAME=k=>k.replace(/^[a-z0-9-]+?-/,'').replace(/-/g,' ');
+function vsMenu(){const box=document.getElementById('vsbtns');if(!box)return;box.innerHTML=VS_ORDER.map(([g,keys])=>`<p class="dp-g">${g}</p><div class="dp-btns">${keys.map(k=>`<button type="button" data-a="vs" data-v="${k}">${VS_NAME(k)}</button>`).join('')}</div>`).join('')}
+
+const M="data:image/webp;base64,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";
+const D={profiles:[],classes:[],acts:[],subs:[],notes:[]};
+const S={view:'',hw:false,role:null,mode:'reg',user:null,admin:false,tab:'home',draft:{},step:0,err:'',msg:'',hist:[]};
+const $=q=>document.querySelector(q);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const I={home:'M3 11l9-7 9 7v9h-6v-6H9v6H3z',cal:'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4',book:'M5 4h10l4 4v12H5zM9 12h6M9 16h6',chart:'M4 20V10M10 20V4M16 20v-7M3 20h18',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4-6 8-6s7 2 8 6',plus:'M12 5v14M5 12h14',grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',gear:'M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6'};
+const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+const NAV={teacher:[['home','Home','home'],['sessions','Sessions','cal'],['activities','Activities','book'],['results','Results','chart'],['profile','Profile','user']],student:[['home','Home','home'],['join','Join','plus'],['activities','Activities','book'],['results','Results','chart'],['profile','Profile','user']],admin:[['home','Overview','home'],['devices','Devices','grid'],['diagnostics','Diagnostics','chart'],['settings','Settings','gear']]};
+const who=()=>S.admin?'admin':S.user?.role;
+const first=()=>S.admin?'Administrator':(S.user?.name||'').split(' ')[0];
+const gen=()=>Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.random()*32|0]).join('');
+const err=()=>S.err?`<p class="err" role="alert">${esc(S.err)}</p>`:'';
+const fld=(n,l,v='',h='',t='text')=>`<label>${l}<input name="${n}" type="${t}" value="${esc(v)}" autocomplete="off">${h?`<span class="help">${h}</span>`:''}</label>`;
+const B=(a,l,cls='p',x='')=>`<button type="button" class="btn ${cls}" data-a="${a}" ${x}>${l}</button>`;
+const R=(a,l,x='')=>`<button type="button" class="row" data-a="${a}" ${x}><span>${l}</span><span aria-hidden="true">›</span></button>`;
+const E=(t,b,btn='',mz=0)=>`<div class="empty">${mz?`<img class="em" src="${M}" alt="">`:''}<h2>${t}</h2><p>${b}</p>${btn}</div>`;
+const head=(t,s='')=>`<header class="head"><h1 class="h1">${esc(t)}</h1>${s?`<p class="sub">${esc(s)}</p>`:''}</header>`;
+const topbar=t=>`<header class="top"><button type="button" class="link" data-a="back">Back</button><span>${esc(t)}</span></header>`;
+const collect=()=>{
+  const f=$('#views form');
+  if(!f)return;
+  Object.assign(S.draft,Object.fromEntries(new FormData(f)));
+  const t=f.querySelector('[name=terms]');
+  if(t)S.draft.terms=t.checked;
+};
+const initials=n=>(n||'?').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+const qa=(a,l,x,p)=>`<button type="button" class="qa-b" data-a="${a}" ${x}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg><span>${l}</span></button>`;
+const hw=(t,b,btn)=>`<div class="hw glass"><div class="hwtop"><span class="dot${/Connected/.test(t)?' on':''}"></span><span>${t}</span></div><p class="help">${b}</p>${btn}</div>`;
+
+const pwf=(n,l,v='',h='')=>`<label>${l}<span class="pwrap"><input name="${n}" type="password" value="${esc(v)}" autocomplete="new-password"><button type="button" class="peek" data-a="peek" aria-pressed="false">Show</button></span>${h?`<span class="help">${h}</span>`:''}</label>`;
+function photoSet(on){
+ const box=$('#views .photo');
+ if(!box){S.draft.photo=on?'simulated':'';show('register','none');return}
+ const rm=RM,av=box.querySelector('.av'),btns=box.querySelector('.photobtns'),help=btns.querySelector('.help'),chg=btns.querySelector('[data-a=photo]');
+ S.draft.photo=on?'simulated':'';
+ av.classList.toggle('mock',on);
+ if(!rm){av.classList.remove('pop');void av.offsetWidth;av.classList.add('pop');av.addEventListener('animationend',()=>av.classList.remove('pop'),{once:true})}
+ fadeText(help,'Profile image (optional'+(on?', simulated':'')+')');
+ if(chg){chg.textContent=on?'Replace image':'Choose image';if(!rm){chg.classList.remove('enter');void chg.offsetWidth;chg.classList.add('enter')}}
+ const rmBtn=btns.querySelector('[data-a=nophoto]');
+ if(on&&!rmBtn){btns.insertAdjacentHTML('beforeend',B('nophoto','Remove','s'));if(!rm)btns.querySelector('[data-a=nophoto]').classList.add('enter')}
+ else if(!on&&rmBtn){if(rm)rmBtn.remove();else{rmBtn.classList.add('leave');rmBtn.addEventListener('animationend',()=>rmBtn.remove(),{once:true})}}
+}
+const QT=['Multiple choice','True or false','Identification','Enumeration','Essay','Fill in the blanks','Matching','Ordering','Image-based','4 Pics One Word','Questionnaire'];
+const QAUTO=new Set(['Multiple choice','True or false','Identification','Enumeration','Fill in the blanks','Matching','Ordering','Image-based','4 Pics One Word']);
+const QHELP={
+'Multiple choice':'Put the choices in the Choices box, one per line. Put each correct choice in the Answer key, exactly as written.',
+'True or false':'Students choose True or False. Put True or False in the Answer key.',
+'Identification':'Students type a short answer. Put each accepted answer on its own line in the Answer key. Capital letters are ignored.',
+'Enumeration':'Students give up to five answers. Put each accepted answer on its own line in the Answer key. Each correct answer earns part of the points.',
+'Essay':'Students write a longer answer. You grade essays by hand.',
+'Fill in the blanks':'Write ___ in the question for each blank. Put one answer per blank in the Answer key, in order, one per line.',
+'Matching':'Put one pair per line in the Matching pairs box as "left | right". Students match each left item to a right item.',
+'Ordering':'Put the items in the Choices box in the correct order, one per line. Students see them shuffled.',
+'Image-based':'Attach an image, and put accepted answers in the Answer key, one per line.',
+'4 Pics One Word':'Students see four picture clues and type one word. Put accepted words in the Answer key, one per line.',
+'Questionnaire':'Students answer in their own words. Responses are collected and not scored.'
+};
+const rot=a=>a.length>1?[...a.slice(1),a[0]]:[...a];
+function ansText(q,v){if(!v)return 'No answer';if(q.type==='Matching'){try{return JSON.parse(v).map((x,k)=>q.pairs[k][0]+': '+(x||'no match')).join('; ')}catch(e){return v}}return v.replace(/\n/g,', ')}
+function qBlock(q,i,v,ro,ord){
+ const sel=v||'',got=sel.split('\n'),dis=ro?' disabled':'',hd=q.type==='Fill in the blanks'?'':`<h2 class="h2">${esc(q.text)}</h2>`;
+ let body='';
+ if(q.type==='Multiple choice'||q.type==='True or false'){
+  let opts=q.type==='True or false'?['True','False']:q.opts;const ca=curAct();if(ca&&ca.randC&&q.type==='Multiple choice')opts=seededShuffle(opts,(S.run?.seed||'p')+q.id);const multi=q.type==='Multiple choice'&&q.multi;
+  body=`<fieldset><legend class="sr">Choices</legend>${opts.map(o=>`<label class="choice"><input type="${multi?'checkbox':'radio'}" name="ch" value="${esc(o)}"${(multi?got.includes(o):sel===o)?' checked':''}${dis}><span>${esc(o)}</span></label>`).join('')}</fieldset>`;
+ }else if(q.type==='Essay'||q.type==='Questionnaire'){
+  body=`<textarea name="ans" rows="7"${dis} aria-label="Your answer">${esc(sel)}</textarea>`;
+ }else if(q.type==='Enumeration'){
+  body=`<div class="stack">${[1,2,3,4,5].map(n=>`<label>Answer ${n}<input name="enum" value="${esc(got[n-1]||'')}"${dis} autocomplete="off"></label>`).join('')}</div><p class="help">Give up to five answers.</p>`;
+ }else if(q.type==='Fill in the blanks'){
+  const parts=q.text.split('___');
+  body=`<p class="fillq">${parts.map((p,k)=>esc(p)+(k<parts.length-1?`<input name="blank" class="blank" aria-label="Blank ${k+1}" value="${esc(got[k]||'')}"${dis} autocomplete="off">`:'')).join('')}</p>`;
+ }else if(q.type==='Matching'){
+  const rights=rot((q.pairs||[]).map(p=>p[1]));let chosen=[];try{chosen=JSON.parse(sel)}catch(e){}
+  body=(q.pairs||[]).map((p,k)=>`<label class="pairrow"><span>${esc(p[0])}</span><select name="m${k}"${dis}><option value="">Choose</option>${rights.map(r=>`<option${chosen[k]===r?' selected':''}>${esc(r)}</option>`).join('')}</select></label>`).join('');
+ }else if(q.type==='Ordering'){
+  const items=ord||rot(q.opts);
+  body=`<ol class="ordlist">${items.map((it,k)=>`<li><span>${esc(it)}</span>${ro?'':`<span class="rowbtns"><button type="button" class="btn s" data-a="ordmv" data-i="${k}" data-d="-1"${k?'':' disabled'} aria-label="Move ${esc(it)} up">Up</button><button type="button" class="btn s" data-a="ordmv" data-i="${k}" data-d="1"${k<items.length-1?'':' disabled'} aria-label="Move ${esc(it)} down">Down</button></span>`}</li>`).join('')}</ol>`;
+ }else if(q.type==='4 Pics One Word'){
+  body=`<div class="pics" role="group" aria-label="Four picture clues, simulated">${[1,2,3,4].map(n=>`<div class="imgslot" role="img" aria-label="Picture clue ${n}, simulated">Clue ${n}</div>`).join('')}</div><label>Your word<input name="ans" value="${esc(sel)}"${dis} autocomplete="off"></label>`;
+ }else{
+  body=(q.img||q.type==='Image-based'?`<div class="imgslot wide" role="img" aria-label="Simulated image for this question">Image (simulated)</div>`:'')+`<label>Your answer<input name="ans" value="${esc(sel)}"${dis} autocomplete="off"></label>`;
+ }
+ return hd+body;
+}
+function readAns(q,f){const fd=new FormData(f),all=k=>fd.getAll(k).map(x=>x.toString());
+ switch(q.type){
+  case 'Multiple choice':return (q.multi?all('ch').sort():all('ch').slice(0,1)).join('\n');
+  case 'True or false':return all('ch')[0]||'';
+  case 'Enumeration':return all('enum').filter(Boolean).join('\n');
+  case 'Fill in the blanks':return all('blank').join('\n');
+  case 'Matching':return JSON.stringify((q.pairs||[]).map((_,k)=>fd.get('m'+k)||''));
+  default:return (fd.get('ans')||'').toString();
+ }}
+function scoreQ(q,ans,partial=true){const v=(ans||''),norm=s=>String(s).trim().toLowerCase(),got=v.split('\n');
+ const full=(ok)=>({pts:ok?q.pts:0,manual:false});
+ switch(q.type){
+  case 'Multiple choice':{const g=got.filter(Boolean),w=[...q.key];
+    if(q.multi&&partial){const right=g.filter(x=>w.includes(x)).length,wrong=g.filter(x=>!w.includes(x)).length;return {pts:Math.round(q.pts*Math.max(0,right-wrong)/w.length*100)/100,manual:false}}
+    return full(g.length===w.length&&[...g].sort().every((x,k)=>x===[...w].sort()[k]))}
+  case 'True or false':return full(norm(v)===norm(q.key[0]||''));
+  case 'Identification':case 'Image-based':case '4 Pics One Word':return full(q.key.some(k=>norm(k)===norm(v)));
+  case 'Enumeration':{const given=[...new Set(got.map(norm).filter(Boolean))],keys=new Set(q.key.map(norm)),hits=given.filter(x=>keys.has(x)).length,cap=Math.min(5,keys.size)||1;
+    if(!partial)return full(hits>=cap);return {pts:Math.round(q.pts*Math.min(hits,cap)/cap*100)/100,manual:false}}
+  case 'Fill in the blanks':{const hits=q.key.filter((k,n)=>norm(got[n]||'')===norm(k)).length;
+    if(!partial)return full(hits===q.key.length);return {pts:Math.round(q.pts*hits/q.key.length*100)/100,manual:false}}
+  case 'Matching':{let arr=[];try{arr=JSON.parse(v)}catch(e){}const hits=(q.pairs||[]).filter((p,n)=>arr[n]===p[1]).length;
+    if(!partial)return full(hits===(q.pairs||[]).length);return {pts:Math.round(q.pts*hits/(q.pairs||[]).length*100)/100,manual:false}}
+  case 'Ordering':return full(q.opts.length===got.length&&q.opts.every((x,n)=>x===got[n]));
+  case 'Essay':return {pts:0,manual:true};
+  default:return {pts:0,manual:false};
+ }}
+function actRows(){if(!D.acts.length)return E('Create your first activity','Write questions yourself or draft them with the AI assistant, then assign the activity to a classroom.');const f=S.actF||'all',q=(S.actQ||'').trim().toLowerCase(),list=D.acts.filter(a=>(f==='all'||(f==='draft'&&!a.assigned&&!a.archived)||(f==='assigned'&&a.assigned&&!a.archived)||(f==='archived'&&a.archived))&&(!q||a.title.toLowerCase().includes(q)));if(!list.length)return E('No activities here','Try another filter or search term.');return `<div class="list">${list.map(a=>{const c=a.assigned&&D.classes.find(k=>k.code===a.assigned);return R('open',`${esc(a.title)}<small>${a.qs.length} question${a.qs.length===1?'':'s'} · ${a.archived?'Archived':c?'Assigned to '+esc(c.name):'Draft'}</small>`,`data-id="${a.id}"`)}).join('')}</div>`}
+function aiSync(){const f=$('#views form');if(!f||S.view!=='ai'||!S.ai)return;const d=Object.fromEntries(new FormData(f));if('prompt' in d)S.ai.prompt=d.prompt;if(d.type)S.ai.type=d.type;if(d.count)S.ai.count=Number(d.count);if(d.diff)S.ai.diff=d.diff;if(d.lang)S.ai.lang=d.lang;if(d.pts)S.ai.pts=Number(d.pts)}
+function mockQ(i,g){const topic=(g.prompt.split(/\s+/).slice(0,4).join(' ')||'the topic'),t=g.type==='Mixed questions'?['Multiple choice','True or false','Identification'][i%3]:g.type,n=i+1,id='g'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,5);
+ const b={id,type:t,pts:g.pts||1,pairs:[],multi:false,img:t==='Image-based'||t==='4 Pics One Word',opts:[],key:[]};
+ if(t==='Multiple choice')Object.assign(b,{text:`Question ${n} about ${topic} (${g.diff.toLowerCase()}, ${g.lang}).`,opts:['Option A','Option B','Option C','Option D'],key:['Option A']});
+ else if(t==='True or false')Object.assign(b,{text:`Statement ${n} about ${topic}.`,opts:['True','False'],key:['True']});
+ else if(t==='Matching')Object.assign(b,{text:`Match the terms about ${topic} (question ${n}).`,pairs:[['Term A','Meaning A'],['Term B','Meaning B']]});
+ else if(t==='Ordering')Object.assign(b,{text:`Put these steps about ${topic} in order (question ${n}).`,opts:['Step 1','Step 2','Step 3']});
+ else if(t==='Fill in the blanks')Object.assign(b,{text:`Complete the sentence about ${topic}: ___ is the key idea (question ${n}).`,key:['Answer']});
+ else if(t==='Essay')Object.assign(b,{text:`Explain ${topic} in your own words (question ${n}).`});
+ else if(t==='Enumeration')Object.assign(b,{text:`Name items related to ${topic} (question ${n}).`,key:['Item A','Item B','Item C']});
+ else Object.assign(b,{text:`Question ${n} about ${topic}.`,key:['Answer']});
+ return b;
+}
+const ACAD={teacher:[['teacherId','Teacher ID'],['schoolEmail','School Email'],['department','Department']],student:[['schoolId','School ID'],['schoolEmail','School email'],['course','Course'],['year','Year'],['section','Section']]};
+const PERSON_ICON='<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+const avatarInner=n=>(n||'').trim()?initials(n):PERSON_ICON;
+const avatarKey=n=>(n||'').trim()?initials(n):'icon';
+function avSwap(av,n){
+ const key=avatarKey(n),html=avatarInner(n),cur=av.querySelector('.av-in:not(.out)');
+ if(cur&&cur.dataset.k===key)return;
+ if(RM||!cur){av.innerHTML=`<span class="av-in" data-k="${key}">${html}</span>`;return}
+ cur.classList.add('out');
+ const nw=document.createElement('span');nw.className='av-in';nw.dataset.k=key;nw.innerHTML=html;av.appendChild(nw);
+ nw.animate([{opacity:0,transform:'scale(.7)'},{opacity:1,transform:'scale(1)'}],{duration:280,easing:'cubic-bezier(.34,1.3,.64,1)'});
+ cur.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.7)'}],{duration:160,easing:'ease-in',fill:'forwards'}).onfinish=()=>cur.remove();
+}
+function fadeText(el,t){if(!el)return;if(!RM)el.animate([{opacity:.25},{opacity:1}],{duration:220,easing:'ease-out'});el.textContent=t}
+function photoRow(d){return `<div class="photo"><span class="av big${d.photo?' mock':''}" aria-hidden="true"><span class="av-in" data-k="${avatarKey(d.name)}">${avatarInner(d.name)}</span></span><div class="photobtns"><p class="help">Profile image (optional${d.photo?', simulated':''})</p>${B('photo',d.photo?'Replace image':'Choose image','s')}${d.photo?B('nophoto','Remove','s'):''}</div></div>`}
+const PG={
+splash:()=>`<div class="sbg" aria-hidden="true"></div><div class="sstage"><img class="mascot" src="${M}" alt="SNTCH detective mascot"></div><h1 class="logo" aria-label="SNTCH">${'SNTCH'.split('').map(c=>`<span class="ch" aria-hidden="true"><i>${c}</i></span>`).join('')}</h1><p class="lede">Classroom activities that keep working without internet.</p><div class="grow"></div>${B('go','Get started','p wide','data-v="onboard"')}`,
+onboard:()=>`<div class="brand"><img class="mascot sm" src="${M}" alt=""><h1 class="logo" aria-label="SNTCH">${'SNTCH'.split('').map(c=>`<span class="ch" aria-hidden="true"><i>${c}</i></span>`).join('')}</h1></div><h1 class="h1">Activities that run offline</h1><p class="lede2">Your profile stays on this device. Teachers run activities through SNTCH hardware, and students answer without a connection.</p><div class="grow"></div>${B('go','Create profile','p wide','data-v="role" data-m="reg"')}${B('go','Sign in','s wide','data-v="login" data-m="fwd"')}`,
+role:()=>`${topbar('Role')}<i class="fx" aria-hidden="true"></i><i class="blob" aria-hidden="true"></i><h1 class="h1">Who is this for?</h1><button type="button" class="pick glass" data-a="pick" data-r="teacher"><b>Teacher</b><span>Create classrooms and activities, and review results.</span></button><button type="button" class="pick glass" data-a="pick" data-r="student"><b>Student</b><span>Join a classroom with its session code and answer activities.</span></button>`,
+register:()=>{
+ const d=S.draft,s=S.step,n=['Personal details','Academic details','Account','Review'],AC=ACAD[S.role];
+ const sug=()=>{const w=(d.name||'').trim().toLowerCase().split(/\s+/).filter(Boolean);const base=w.length?w[0]+(w.length>1?w[w.length-1]:''):'';return (base+(d.age||'')).replace(/[^a-z0-9]/g,'').slice(0,20)};
+ const body=[
+  fld('name','Full name',d.name)+photoRow(d),
+  AC.map(([k,l])=>fld(k,l,d[k])).join(''),
+  pwf('pass','Password or passcode',d.pass,'At least 4 characters.')+pwf('pass2','Confirm password',d.pass2,'Type it again to confirm.'),
+  `<dl class="review">${[['Full name',d.name],...AC.map(([k,l])=>[l,d[k]]),['Profile image',d.photo?'Simulated image':'Initials']].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><label class="terms"><input type="checkbox" name="terms" value="yes"${d.terms?' checked':''}><span>I accept the <button type="button" class="tlink" data-a="terms">Terms and conditions</button></span></label>`
+ ][s];
+ return `${topbar('Create profile')}<p class="step">Step ${s+1} of 4 · ${n[s]}</p><div class="steps${S.stepAnim?' anim':''}">${[0,1,2,3].map(i=>`<i class="${i<=s?'on':''}"><b></b></i>`).join('')}</div><form class="stack" data-f="reg" novalidate>${body}${err()}<div class="grow"></div><div class="row2">${s?B('prev','Previous','s'):B('back','Previous','s')}<button class="btn p" type="submit">${s===3?'Create profile':'Continue'}</button></div></form>`;
+},
+
+login:()=>{
+ const has=D.profiles.length>0,d=S.draft;
+ return `${topbar('Sign in')}<h1 class="h1">Sign in</h1>${has?`<form class="stack" data-f="login">${fld('user','Student or teacher ID',d.user)}${fld('pass','Passcode','','','password')}${err()}<div class="grow"></div><button class="btn p wide" type="submit">Sign in</button></form>`:E('No profile yet','Create a profile first, then sign in with your ID and passcode.',B('go','Create profile','p','data-v="role" data-m="fwd"'))}`;
+},
+
+adminLogin:()=>`${topbar('Administrator')}<h1 class="h1">Hardware administrator</h1><p class="lede2">Sign in to manage SNTCH devices. Teacher and student accounts are not managed here.</p><form class="stack" data-f="admin">${fld('user','Username')}${fld('pass','Password','','Preview administrator account only.','password')}${err()}<div class="grow"></div><button class="btn p wide" type="submit">Sign in</button></form>`,
+scan:()=>{const k=S.scan.role,st=S.scan.state,title=k==='teacher'?'Scan CONTROL QR':'Scan SESSION QR';return topbar('Scanner')+head(title,k==='teacher'?'Point the camera at the code on the SNTCH device.':'Point the camera at your teacher\'s classroom code.')+`<div class="vf${st==='camera'?' live':''}"><video id="cam" playsinline muted></video><i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i><i class="sl"></i></div><p class="msg" role="status">${esc(S.scan.msg)}</p><div class="grow"></div>${st==='idle'||st==='denied'?B('camera','Allow camera','p wide'):''}${st==='fail'||st==='invalid'||st==='unsupported'?B('camera','Scan again','p wide'):''}${k==='teacher'&&st!=='verify'&&st!=='camera'?`<button type="button" class="link wifi-alt" data-a="hwpinstart">Use Wi-Fi instead (if QR is not working)</button>`:''}`},
+editor:()=>{const a=D.acts.find(x=>x.id===S.edit);if(!a)return '';const c=a.assigned&&D.classes.find(k=>k.code===a.assigned),n=a.qs.length;
+ return topbar('Activities')+head(a.title,(a.archived?'Archived. ':'')+(c?'Assigned to '+c.name+' (SNT-'+c.code+')':'Draft. Not assigned yet'))
+ +`<p class="help">${n} question${n===1?'':'s'}${a.duration?' · '+a.duration+' min':''}${a.subject?' · '+esc(a.subject):''}</p>`
+ +(n?`<div class="list">${a.qs.map((q,i)=>`<div class="row"><span class="grip" aria-hidden="true">≡</span><span>${i+1}. ${esc(q.text)}<small>${esc(q.type)} · ${q.type==='Questionnaire'?'not scored':q.pts+' pt'+(q.pts>1?'s':'')+(QAUTO.has(q.type)?' · auto-scored':' · manual review')}</small></span><span class="rowbtns">${B('qedit','Edit','s',`data-id="${q.id}"`)}${B('qmenu','⋯','s',`data-id="${q.id}" aria-label="Question options"`)}</span></div>`).join('')}</div>`:E('No questions yet','Add your first question. Students see questions in the order you add them.'))
+ +`<div class="grow"></div>`+(a.archived?'':B('sheet','Add question','s wide','data-s="question"')+B('assign',c?'Change classroom':'Assign to classroom','p wide')+(c?B('sheet','Show activity QR','s wide','data-s="actqr"')+B('go','Monitor activity','s wide','data-v="monitor"'):''))+`<div class="row2">${n?B('go','Preview','s','data-v="preview"'):''}${B('sheet','Options','s','data-s="more"')}</div>`;
+},
+
+instr:()=>{const a=runAct(),now=Date.now(),gate=a.opens&&now<a.opens?`This activity opens ${new Date(a.opens).toLocaleString()}.`:a.closes&&now>a.closes?'This activity has closed. Ask your teacher if you still need to answer.':'';
+ return topbar('Activity')+head(a.title,a.qs.length+' questions'+(a.duration?' · '+a.duration+' minutes':''))+`<div class="list"><div class="row"><span>Rules</span><span>Answer, then submit</span></div>${a.integrity?.warnLeave?'<div class="row"><span>Leaving the app<small>Each time you leave while answering is recorded. You see a warning on return, and your teacher reviews the record.</small></span><span>Warned</span></div>':''}${a.randQ?'<div class="row"><span>Question order</span><span>Shuffled for you</span></div>':''}</div>${(a.integrity?.warnLeave||a.duration)?'<label class="terms" id="rulesrow"><input type="checkbox" id="rulesck"><span>I have read and understand the rules.</span></label>':''}${S.msg?`<p class="err" role="alert">${esc(S.msg)}</p>`:''}<p class="help">Answers are saved as you move between questions. Your teacher confirms receipt after you submit.</p><h2 class="sec">Ready</h2><div class="list">${vsRow('Downloaded','Saved on this device','✓')}${vsRow('Checked','Package verified','✓')}${vsRow('Classroom access',a.assigned?'Admitted':'Not assigned','✓')}${(()=>{const cl=D.classes.find(k=>k.code===a.assigned),mem=(cl?.members||[]).filter(m=>m.status==='approved'),ix=mem.findIndex(m=>m.uid===uid(S.user));return ix>=5?vsRow('Transfer slot','Waiting · position '+(ix-4),'…'):vsRow('Transfer slot','Active · 5 slots per classroom','✓')})()}</div><div class="grow"></div>${gate?`<p class="msg" role="status">${esc(gate)}</p>`:(a.qs.length?((()=>{const cl=D.classes.find(k=>k.code===a.assigned),mem=(cl?.members||[]).filter(m=>m.status==='approved');return mem.findIndex(m=>m.uid===uid(S.user))>=5})()?B('go','View transfer queue','p wide','data-v="fcfs"'):B('begin','Start activity','p wide')):E('Nothing to answer yet','Your teacher has not added questions yet.'))}`},
+ answer:()=>{const a=runAct(),i=S.run.i,q=runQs()[i],v=S.run.ans[q.id]||'';S.run.ord=S.run.ord||{};if(q.type==='Ordering'&&!S.run.ord[q.id])S.run.ord[q.id]=rot(q.opts);
+ return topbar('Question')+`<p class="step">Question ${i+1} of ${a.qs.length} · ${esc(q.type)}</p><div class="qtop">${a.integrity?.warnLeave?'<span class="chip on">Exam mode</span>':''}<span class="timer" id="timer" aria-live="off">${a.duration?'Time left':'No time limit'}</span><button type="button" class="link exitbtn" data-a="exitsafe">Exit</button><button type="button" class="flagbtn${(S.run.flags||{})[q.id]?' on':''}" data-a="flagq" aria-label="${(S.run.flags||{})[q.id]?'Remove flag':'Flag this question'}" aria-pressed="${!!(S.run.flags||{})[q.id]}">⚑</button></div><button type="button" class="navbtn" data-a="qnav" aria-label="All questions">Question ${i+1} of ${runQs().length} <span aria-hidden="true">›</span></button><form class="stack" data-f="answer">${qBlock(q,i,v,false,S.run.ord[q.id])}${err()}<div class="grow"></div><div class="row2">${i?B('prevq','Previous','s'):''}<button class="btn p" type="submit">${i===a.qs.length-1?'Review':'Next'}</button></div></form>`},
+
+review:()=>{const a=runAct();return topbar('Review')+head('Review your answers','Submitted answers cannot be changed.')+`<div class="list">${a.qs.map((q,i)=>`<div class="row"><span>${i+1}. ${esc(q.text)}<small>${esc(ansText(q,S.run.ans[q.id]))}</small></span></div>`).join('')}</div><div class="grow"></div>${B('submitcheck','Submit activity','p wide')}`},
+receipt:()=>topbar('Submitted')+head('Submitted','Three steps confirm your answers')+`<div class="vscenter"><img class="mascot" src="${M}" alt="" style="width:84px;height:auto"></div>`+vsList(vsRow('1. Saved on this device','Done','✓')+vsRow('2. Received by SNTCH device','Waiting','…')+vsRow('3. Confirmed by your teacher','Waiting for your teacher','…'))+'<p class="help">Results appear here after your teacher releases them.</p><div class="grow"></div>'+B('done','Back to activities','p wide'),
+loading:()=>`<div class="loadwrap"><img class="mascot" src="${M}" alt=""><h2 class="h2">Setting up your space</h2><p class="lede2">Preparing your dashboard on this device.</p><div class="lbar" role="progressbar" aria-label="Loading"><b></b></div></div>`,
+preview:()=>{const a=D.acts.find(x=>x.id===S.edit);if(!a)return '';return topbar('Editor')+head('Student view','Read-only. Answer keys are never shown to students.')+(a.qs.length?a.qs.map((q,i)=>`<section class="qprev"><p class="step">Question ${i+1} of ${a.qs.length} · ${esc(q.type)}</p>${qBlock(q,i,'',true,q.type==='Ordering'?rot(q.opts):null)}</section>`).join(''):E('Nothing to preview','Add questions first.'))},
+ai:()=>{const g=S.ai||(S.ai={prompt:'',files:[],type:QT[0],count:5,diff:'Medium',lang:'English',pts:1,status:'idle',draft:null,scenario:'success',dataOk:false,err:''});
+ const sc=g.scenario,aiS=sc==='unavailable'?'Service unavailable':sc==='nointernet'?'No internet for AI':sc==='unsupported'?'Dual-path routing not supported':g.dataOk?'Available (simulated)':'Needs mobile data or internet Wi-Fi';
+ const seg=[['success','Success'],['unavailable','Service down'],['nointernet','No internet'],['unsupported','Unsupported']].map(([k,l])=>`<button type="button" class="${sc===k?'on':''}" data-a="aiscen" data-s="${k}" aria-pressed="${sc===k}">${l}</button>`).join('');
+ const panel=`<div class="chips">${vsChip('SNTCH: '+(S.hw?'Connected':'Not connected'),S.hw)}${vsChip('AI internet: '+(g.dataOk?'Allowed':'Off'),g.dataOk)}</div><div class="list">${vsRow('Mobile data for AI','Opt-in. Charges may apply.',B('aidata',g.dataOk?'On':'Off','s','aria-pressed="'+g.dataOk+'"'))}</div>`;
+ const top=topbar('Teacher')+head('AI Activity Assistant','Drafts only. You review and approve everything before it is saved.')+panel;
+ if(g.status==='loading')return top+`<div class="loadwrap"><h2 class="h2">Drafting questions</h2><p class="lede2">Simulated draft. Nothing is saved until you approve it.</p><div class="lbar" role="progressbar" aria-label="Generating draft"><b></b></div></div>`;
+ if(g.status==='draft'&&g.draft)return top+`<h2 class="sec">Draft review (simulated)</h2><p class="help">Every answer is a placeholder until you check it. Nothing is assigned or scored yet.</p>${g.draft.qs.length?`<div class="list">${g.draft.qs.map((q,i)=>`<div class="row"><span>${i+1}. ${esc(q.text)}<small>${esc(q.type)} · ${q.pts} pt${q.pts>1?'s':''} · <span class="tag">Needs review</span></small></span><span class="rowbtns">${B('aiedit','Edit','s',`data-i="${i}"`)}${B('airegen','Regenerate','s',`data-i="${i}"`)}${B('airemove','Remove','s',`data-i="${i}"`)}</span></div>`).join('')}</div>`:E('Draft is empty','Regenerate the draft or try a new prompt.')}<div class="grow"></div>${g.draft.qs.length?B('aiapprove','Edit in activity editor','p wide'):''}${B('aidiscard','Discard draft','s wide')}`;
+ return top+`${g.err?`<p class="err" role="alert">${esc(g.err)}</p>`:''}<form class="stack" data-f="aigen"><label>What should the activity cover?<textarea name="prompt" rows="4" placeholder="For example: ten questions on the water cycle for Grade 6">${esc(g.prompt)}</textarea></label><div class="filelist">${g.files.map((f,k)=>`<div class="row"><span>${esc(f)}<small>Text extracted (simulated). Check it before generating.</small></span>${B('aifilerm','Remove','s',`data-i="${k}"`)}</div>`).join('')}</div>${B('aifile','Add reference file (simulated)','s wide')}<label>Question type<select name="type">${QT.filter(x=>x!=='Questionnaire').map(x=>`<option${x===g.type?' selected':''}>${x}</option>`).join('')}<option${g.type==='Mixed questions'?' selected':''}>Mixed questions</option></select></label><label>Number of questions<input name="count" type="number" min="1" max="20" value="${g.count}" inputmode="numeric"></label><details class="adv"><summary>Advanced settings</summary><label>Difficulty<select name="diff">${['Easy','Medium','Hard'].map(x=>`<option${x===g.diff?' selected':''}>${x}</option>`).join('')}</select></label><label>Language<select name="lang">${['English','Filipino','Taglish'].map(x=>`<option${x===g.lang?' selected':''}>${x}</option>`).join('')}</select></label><label>Points per question<input name="pts" type="number" min="1" max="10" value="${g.pts}" inputmode="numeric"></label></details><p class="help">Generated with an external AI service when available. Do not include student records.</p><div class="grow"></div><div class="row2">${B('sheet','Create manually','s','data-s="activity"')}<button class="btn p" type="submit">Generate draft</button></div></form>`;
+},
+hardware:()=>{const hs=S.hwst||(S.hwst={enroll:false,note:''});
+ if(!S.hw)return topbar('Dashboard')+head('Hardware not connected','Connect an SNTCH device to run sessions. Classrooms and activities work without it.')+(S.recoverUntil&&S.recoverUntil>Date.now()?`<div class="vswarn" role="status">Connection lost. Reconnect within ${Math.ceil((S.recoverUntil-Date.now())/60000)} min to resume.</div>`:'')+(S.hwNear?'<p class="help"><span class="chip on">Pairing only</span> Scan the CONTROL QR to connect.</p>':'')+(S.knownDevice?B('reconnect','Reconnect to '+S.knownDevice.name,'p wide')+B('forgetdev','Forget this device','s wide'):'')+B('scan','Scan CONTROL QR',(S.knownDevice?'s':'p')+' wide','data-k="teacher"')+B('hwpinstart','Use Wi-Fi if QR fails','s wide')+'<p class="help">Hardware connection is simulated in this preview.</p>'+(hs.note?`<p class="msg" role="status">${esc(hs.note)}</p>`:'');
+ const cls=D.classes.find(c=>(c.members||[]).some(m=>m.status==='approved'))||D.classes[0],joined=cls?(cls.members||[]).filter(m=>m.status==='approved').length:0;if(cls)S.cls=cls.code;
+ return topbar('Dashboard')+head('Hardware control','Simulated connection. Live device status appears only with a real SNTCH device.')
+ +`<div class="list"><div class="row"><span>SNTCH device<small>Connected, simulated</small></span><span class="code">Option C</span></div><div class="row"><span>Teacher control<small>Authorized teacher session, simulated</small></span><span>Active</span></div><div class="row"><span>Student enrollment<small>${hs.enroll?'Open. Students can scan the SESSION QR.':'Closed. Open when students are ready to join.'}</small></span>${B('toggleenroll',hs.enroll?'Close':'Open','s')}</div></div>`
+ +`${S.storageOff?'<div class="vswarn" role="status">Storage unavailable. Activities cannot be downloaded until space is free.</div>':''}<h2 class="sec">Classroom</h2>${cls?`<div class="list"><div class="row"><span>${esc(cls.name)}<small>Session ${cls.closed?'closed':'open'} · ${cls.auto?'Auto-Approve on':'Manual approval'}</small></span><span class="rowbtns">${B('togglesession',cls.closed?'Open':'Close','s')}${B('toggleauto',cls.auto?'Manual':'Auto','s')}</span></div>${R('sheet','Show session QR','data-s="sessionqr"')}${R('hwactpick','Show activity QR','')}${R('regencode','New session code','')}</div>`:E('No classroom yet','Create a classroom to open a session.')}<div class="counters"><div><b>${joined}/15</b><small>Joined</small></div><div><b>0/5</b><small>Active</small></div><div><b>0/10</b><small>Waiting</small></div></div>`
+ +``+(hs.note?`<p class="msg" role="status">${esc(hs.note)}</p>`:'')
+ +`${B('sheet','Device settings','s wide','data-s="devsettings"')}`;
+},
+device:()=>{if(!S.hw)return topbar('Devices')+E('No device connected','Connect an SNTCH device to see its details.');return topbar('Devices')+head('SNTCH device','Simulated. These values come from this preview, not a real device.')
+ +`<h2 class="sec">Identity</h2><div class="list"><div class="row"><span>Device<small>ESP-32U, TFT 1.8 in, microSD</small></span><span class="code">SIM-01</span></div><div class="row"><span>Hardware option<small>Single controller, auto-start</small></span><span>Option C</span></div></div>`
+ +`<h2 class="sec">Firmware and memory</h2><div class="list"><div class="row"><span>Firmware<small>Version not reported in this preview</small></span><span>Simulated</span></div><div class="row"><span>Internal flash<small>App data and recovery records</small></span><span>Simulated</span></div><div class="row"><span>Runtime memory<small>Free memory during operation</small></span><span>Simulated</span></div></div>`
+ +`<div class="grow"></div><div class="list">${R('go','Wi-Fi configuration','data-v="config"')}${R('go','Technical logs','data-v="logs"')}</div>${B('sheet','Restart device','s wide','data-s="restart"')}${B('sheet','Safe software shutdown','s wide','data-s="shutdown"')}`},
+config:()=>{const c=S.hwcfg||(S.hwcfg={ssid:'',pass:'',channel:'6',note:''});
+ return topbar('Device')+head('Wi-Fi configuration','Saved on this administrator app. Changes apply after the device restarts (simulated).')+`<form class="stack" data-f="config">${fld('ssid','Network name (SSID)',c.ssid,'Used by the device access point. Do not use a personal network name.')}${pwf('pass','Network password',c.pass,'At least 8 characters.')}<label>Channel<select name="channel">${[1,6,11].map(x=>`<option${String(x)===String(c.channel)?' selected':''}>${x}</option>`).join('')}</select></label><p class="help">Student slots: 5, plus one teacher connection. These limits are fixed.</p>${err()}${c.note?`<p class="msg" role="status">${esc(c.note)}</p>`:''}<div class="grow"></div><button class="btn p wide" type="submit">Save configuration</button></form>`},
+logs:()=>topbar('Device')+head('Technical logs','Simulated entries. A real device writes these while it runs.')+`<div class="list">${[['Boot self-check','Passed (simulated)'],['Display initialized','Ready (simulated)'],['microSD mounted','Passed (simulated)'],['Access point started','Running (simulated)'],['Teacher pairing','Waiting for an authorized teacher (simulated)']].map(([k,v])=>`<div class="row"><span>${k}<small>${v}</small></span></div>`).join('')}</div>`,
+hwpin:()=>{const hp=S.hwp||(S.hwp={step:'detect',scanning:false,found:false,err:'',tries:0,lock:0,timer:0,tok:null});
+ const top=topbar('Hardware')+head('Connect with Wi-Fi','Backup for when the QR code does not work. Find the device, then enter the 6-digit PIN on its screen.');
+ if(hp.step==='detect'){
+  return top+`<div class="radar${hp.scanning?' scan':''}" aria-hidden="true"><i></i><i></i><i></i><span class="dev"></span></div>`
+   +(hp.scanning?`<p class="help" role="status">Looking for SNTCH devices nearby…</p>`:hp.found?`<div class="list"><div class="row"><span>SNTCH-7K29<small>Wi-Fi name from the device · strong signal</small></span>${B('hwfound','Connect','p')}</div></div><p class="help">Next, enter the PIN shown on the device screen.</p>`:`<p class="err" role="alert">No SNTCH device found. Turn the device on and bring it closer.</p>`)
+   +`<div class="grow"></div><div class="row2">${B('back','Cancel','s')}${hp.scanning?'':B('hwrescan','Scan again','p')}</div>`;
+ }
+ const left=hp.lock&&hp.lock>Date.now()?Math.ceil((hp.lock-Date.now())/1000):0;
+ if(left&&!hp.timer){hp.timer=setTimeout(()=>{hp.timer=0;hp.lock=0;hp.tries=0;hp.err='';if(S.view==='hwpin')show('hwpin','none')},hp.lock-Date.now())}
+ return top+`<form class="stack" data-f="hwpin" novalidate><p class="help">Enter the PIN shown on the device screen.</p><div class="pinbox" role="group" aria-label="6-digit PIN">${[0,1,2,3,4,5].map(i=>`<input class="pindig" inputmode="numeric" maxlength="1" name="d${i}" aria-label="Digit ${i+1}" autocomplete="off"${left?' disabled':''}>`).join('')}</div>${hp.err?`<p class="err" role="alert">${esc(hp.err)}</p>`:''}${left?`<p class="help">Locked for ${left} seconds after too many tries.</p>`:''}<p class="help">Preview only: the simulated device screen shows ${esc(S.hwPin||'------')}.</p><div class="grow"></div><div class="row2">${B('hwback','Back','s')}<button class="btn p" type="submit"${left?' disabled':''}>Connect</button></div></form>`;
+},
+vs:()=>{const t=VS[S.vs];return t?t():E('Not found','This preview screen is not available.')},
+submitwarn:()=>{const left=S.unans||0;return topbar('Review')+head('Submit answers','Check before you submit')+`<div class="list"><div class="row"><span>Answered<small>${runQs().length-left} of ${runQs().length}</small></span></div><div class="row"><span>Unanswered<small>${left} question${left===1?'':'s'}</small></span></div></div><div class="vswarn">You still have ${left} unanswered question${left===1?'':'s'}. You can go back and answer them now.</div><div class="grow"></div><div class="row2">${B('review','Review answers','s')}${B('submit','Submit anyway','p')}</div>`},
+grading:()=>{const x=D.subs.find(y=>y.id===S.gid);if(!x)return topbar('Results')+E('Not found','This submission is no longer available.');const a=D.acts.find(y=>y.id===x.actId)||{qs:[]};
+ return topbar('Results')+head(x.student,(a.title||'Activity')+' · '+(x.pending?'Needs manual review':'Automatic score'))+`<div class="list">${a.qs.map((q,i)=>{const r=scoreQ(q,(x.answers||{})[q.id],a.partial!==false);return `<div class="row"><span>${i+1}. ${esc(q.text)}<small>Answer: ${esc(ansText(q,(x.answers||{})[q.id]))}</small><small>${q.type==='Essay'?'Essay · grade by hand':`Automatic · ${r.pts} of ${q.pts}`}</small></span></div>`}).join('')}</div><p class="help">Total so far: ${x.score} of ${x.max} points.</p><form class="stack" data-f="grade"><label>Points for essay answers<input name="pts" value="${esc((x.grades||{}).pts||'')}" inputmode="numeric" placeholder="0"></label><label>Feedback for the student<textarea name="fb" rows="3" placeholder="Optional message">${esc(x.feedback||'')}</textarea></label>${S.msg?`<p class="msg" role="status">${esc(S.msg)}</p>`:''}<button class="btn s wide" type="submit">Save feedback</button></form>${x.leaves?`<div class="vswarn">Left the app ${x.leaves} time${x.leaves>1?'s':''}. For your review only.</div>`:''}<div class="grow"></div>${x.released?'':B('rel','Release results','p wide','data-id="'+x.id+'"')}`},
+integrity:()=>{const a=D.acts.find(x=>x.id===S.edit);if(!a)return '';const rows=D.subs.filter(x=>x.actId===a.id&&x.leaves);
+ return topbar('Activity')+head('Incident review',a.title)+(rows.length?`<div class="list">${rows.map(x=>`<div class="row"><span>${esc(x.student)}<small>Left the app ${x.leaves} time${x.leaves>1?'s':''}${x.reviewed?' · Reviewed':''}</small></span>${x.reviewed?'<span class="code">Done</span>':B('markrev','Mark reviewed','s','data-id="'+x.id+'"')}</div>`).join('')}</div><p class="help">Events are for review only. Nothing is decided automatically.</p>`:E('No events','No student left the app during this activity.'))+'<div class="grow"></div>'},
+attendance:()=>{const c=D.classes.find(k=>k.code===S.cls);if(!c)return topbar('Classroom')+E('No classroom','Open a classroom first.');const att=S.att||{};
+ const ok=(c.members||[]).filter(m=>m.status==='approved');
+ const chip=u=>att[u]==='present'?'<span class="chip on">Present</span>':att[u]==='absent'?'<span class="chip">Absent</span>':'<span class="chip">Not marked</span>';
+ return topbar('Classroom')+head('Attendance today',c.name)+(ok.length?`<div class="list">${ok.map(x=>`<div class="row"><span>${esc(x.name)}<small>Member of this classroom</small></span><span class="rowbtns">${chip(x.uid)}${B('attmark','P','s',`data-u="${x.uid}" data-s="present" aria-label="Mark ${esc(x.name)} present"`)}${B('attmark','A','s',`data-u="${x.uid}" data-s="absent" aria-label="Mark ${esc(x.name)} absent"`)}</span></div>`).join('')}</div>`:E('No students yet','Students appear here after they join the classroom.'))+'<div class="grow"></div>'},
+myresult:()=>{const x=D.subs.find(y=>y.id===S.gid);if(!x)return topbar('Results')+E('Not found','This result is no longer available.');const a=D.acts.find(y=>y.id===x.actId)||{qs:[],title:''};
+ return topbar('Results')+head(a.title||'Activity',x.released?'Released by your teacher':'Waiting for your teacher to release results')
+  +(x.released?`<div class="vscenter"><div class="vsbig">${x.score}</div><p class="help">out of ${x.max||0} points</p></div>`:`<div class="vscenter"><div class="vsbig">…</div><p class="help">Your score appears here after release.</p></div>`)
+  +(x.released?`<h2 class="sec">Questions</h2><div class="list">${a.qs.map((q,i)=>{const r=scoreQ(q,(x.answers||{})[q.id],a.partial!==false);return `<div class="row"><span>${i+1}. ${esc(q.text)}<small>Your answer: ${esc(ansText(q,(x.answers||{})[q.id]))}</small></span><span class="code">${q.type==='Essay'?'Manual':r.pts+'/'+q.pts}</span></div>`}).join('')}</div>`:'')
+  +(x.released&&x.feedback?vsCard('Teacher feedback',`<p class="vs-t">${esc(x.feedback)}</p>`):'')
+  +'<div class="grow"></div>'+B('back','Back to results','s wide')},
+fcfs:()=>{const a=runAct();if(!a)return topbar('Activity')+E('No activity','Open an activity first.');const cl=D.classes.find(k=>k.code===a.assigned),mem=(cl?.members||[]).filter(m=>m.status==='approved'),ix=mem.findIndex(m=>m.uid===uid(S.user)),waiting=ix>=5,pos=ix-4;
+ return topbar('Activity')+head('Transfer queue',a.title)+`<div class="vscenter"><div class="vsbig">${waiting?pos:'✓'}</div><p class="help">${waiting?'Your place in line':'Your turn. You can start now.'}</p></div>`+vsList(vsRow('Classroom',cl?esc(cl.name):'—')+vsRow('Active transfers',Math.min(5,mem.length)+' of 5 in use')+vsRow('Waiting',Math.max(0,mem.length-5)+' students'))+'<p class="help">Your activity starts automatically when your turn comes.</p><div class="grow"></div>'+(waiting?B('back','Leave the queue','s wide'):B('begin','Start activity','p wide'))},
+sync:()=>topbar('Profile')+head('Sync','Answers and receipts send automatically when a connection is available.')+vsList(vsRow('Answers waiting','0')+vsRow('Receipts waiting','0')+vsRow('Activities','Up to date','✓'))+'<div class="grow"></div>'+B('back','Done','p wide'),
+notes:()=>{const mine=myNotes(),u=mine.filter(n=>!n.read).length;
+ return topbar('Back')+head('Notifications',u?u+' unread':'You are up to date')
+  +(mine.length?`<div class="seg-row">${B('readall','Mark all as read','s')}</div><div class="list">${mine.slice(0,40).map(n=>R('notecell',`${n.read?'':'<span class="unreaddot" aria-hidden="true"></span>'}${esc(n.text)}<small>${ago(n.at)}</small>`,`data-id="${n.id}"`)).join('')}</div>`:E('No notifications yet','Join requests, approvals, assignments, submissions and results show up here.'))},
+myclass:()=>{const c=D.classes.find(k=>k.code===S.cls);if(!c)return '';const st=memberStatus(c),acts=D.acts.filter(a=>a.assigned===c.code&&!a.archived);
+ return topbar('Home')+head(c.name,'Teacher: '+(teacherName()||'Not set'))
+  +`<h2 class="sec">Classroom access</h2><div class="list"><div class="row"><span>Session code<small>Use this code or the SESSION QR to join.</small></span><span class="code">SNT-${c.code}</span></div><div class="row"><span>Your status<small>${st==='approved'?'You are in this classroom':st==='pending'?'Waiting for teacher approval':'Ask to join with the SESSION QR or code'}</small></span><span>${st==='approved'?'Joined':st==='pending'?'Pending':'—'}</span></div></div>`
+  +`<h2 class="sec">Activity access</h2>`+(st==='approved'&&acts.length?`<div class="list">${acts.map(a=>R('open',`${esc(a.title)}<small>${a.qs.length} questions</small>`,`data-id="${a.id}"`)).join('')}</div>`:E('No activities yet',st==='approved'?'Activities from your teacher appear here.':'Activities appear after your teacher approves you.'))
+  +(st==='approved'?`<div class="grow"></div>${B('leave','Leave classroom','s wide',`data-code="${c.code}"`)}`:`<div class="grow"></div>${B('reqadmit',st==='pending'?'Cancel request':'Request admission',st==='pending'?'s wide':'p wide')}`)},
+classroom:()=>{const c=D.classes.find(k=>k.code===S.cls);if(!c)return '';const m=c.members||[],pend=m.filter(x=>x.status==='pending'),ok=m.filter(x=>x.status==='approved');
+ return topbar('Classrooms')+head(c.name,'Teacher: '+S.user.name)+B('sheet','Show SESSION QR','p wide','data-s="sessionqr"')
+  +`<div class="list"><div class="row"><span>Session code<small>Share this code or the SESSION QR. It is not a password.</small></span><span class="code">SNT-${c.code}</span></div><div class="row"><span>Session<small>${c.closed?'Closed. Students cannot join.':'Open. Students can join with the session QR or code.'}</small></span>${B('togglesession',c.closed?'Open':'Close','s')}</div><div class="row"><span>Approval<small>${c.auto?'Eligible students join automatically. Changed devices still need your review.':'You approve every request.'}</small></span>${B('toggleauto',c.auto?'Auto':'Manual','s','aria-pressed="'+c.auto+'"')}</div></div>`
+  +`<h2 class="sec">Waiting for approval</h2>`+(pend.length?`<div class="list">${pend.map(x=>`<div class="row"><span>${esc(x.name)}<small>Wants to join</small></span><span class="rowbtns">${B('approve','Approve','p','data-n="'+esc(x.name)+'"')}${B('deny','Deny','s','data-n="'+esc(x.name)+'"')}</span></div>`).join('')}</div>`:E('No requests','New students who ask to join appear here.'))
+  +`<h2 class="sec">Students (${ok.length})</h2>`+(ok.length?`<div class="list">${ok.map(x=>`<div class="row"><span>${esc(x.name)}<small>Approved</small></span>${B('revoke','Remove','s','data-n="'+esc(x.name)+'"')}</div>`).join('')}</div>`:E('No students yet','Students appear here after they join with the session code.'))+'<div class="grow"></div>'+B('go','Attendance','s wide','data-v="attendance"')+B('sheet','Classroom options','s wide','data-s="classmore"');
+},
+monitor:()=>{const a=D.acts.find(x=>x.id===S.edit);if(!a)return '';const c=a.assigned&&D.classes.find(k=>k.code===a.assigned);
+ if(!c)return topbar('Activity')+E('Not assigned yet','Assign this activity to a classroom to monitor it.');
+ const ok=(c.members||[]).filter(m=>m.status==='approved'),subs=D.subs.filter(x=>x.actId===a.id),done=ok.filter(m=>subs.some(x=>x.uid===m.uid)).length;
+ const rows=ok.map(m=>{const s=subs.find(x=>x.uid===m.uid);return `<div class="row"><span>${esc(m.name)}<small>${s?(s.pending?'Submitted · needs grading':'Submitted'):'Not submitted yet'}${s&&s.leaves?' · left the app '+s.leaves+' time'+(s.leaves>1?'s':''):''}</small></span><span class="code">${s?'Done':'—'}</span></div>`}).join('');
+ return topbar('Activity')+head('Monitor',a.title+' · '+c.name)+`<div class="list"><div class="row"><span>Distribution<small>Admitted students open the activity with the activity QR.</small></span><span>${ok.length?'Ready':'No students yet'}</span></div><div class="row"><span>Submitted<small>${done} of ${ok.length} students</small></span><span class="code">${done}/${ok.length}</span></div></div>`
+  +(ok.length?`<h2 class="sec">Students</h2><div class="list">${rows}</div>`:E('No students yet','Students appear here after they are admitted to the classroom.'))
+  +`<div class="grow"></div>${B('go','Incident review','s wide','data-v="integrity"')}${B('sheet','Show activity QR','s wide','data-s="actqr"')}`},
+dash:()=>TABS[who()][S.tab]()
+};
+
+const PROFILE=()=>{const u=S.user;return head(u.name,u.role==='teacher'?'Teacher profile':'Student profile')+`<div class="list">${[...ACAD[u.role].map(([k,l])=>[l,u[k]]),['Profile image',u.photo?'Simulated image':'Initials']].map(([k,v])=>`<div class="row"><span>${k}</span><span>${esc(v)}</span></div>`).join('')}</div>`+B('sheet','Change passcode','s wide','data-s="passcode"')+(S.msg?`<p class="msg" role="status">${esc(S.msg)}</p>`:'')+B('go','Sync status','s wide','data-v="sync"')+B('sheet','Edit name','s wide','data-s="editname"')+B('switchprof','Switch profile','s wide')+B('exportdata','Export backup','s wide')+B('importdata','Import backup','s wide')+'<p class="help">Backups hold your profile data. Keep the file private.</p>'+B('signout','Sign out','s wide')};
+const TABS={
+teacher:{
+ home:()=>{const on=S.hw,pend=D.subs.filter(x=>!x.released).length,cur=D.classes.find(k=>!k.archived),act=D.acts.filter(a=>a.assigned&&!a.archived).slice(-1)[0],mem=cur?(cur.members||[]).filter(m=>m.status==='approved').length:0,wait=cur?(cur.members||[]).filter(m=>m.status==='pending').length:0;
+  return `<header class="dhead"><div class="av${S.user.photo?' mock':''}">${initials(S.user.name)}</div><div><p class="sub">Teacher</p><h1 class="h1">Hi, ${esc(first())}</h1></div>${pend?`<span class="badge" aria-label="${pend} waiting">${pend}</span>`:''}${bell()}</header>`
+  +`<section class="hero glass"><div class="hwtop"><span class="dot${on?' on':''}"></span><span>${on?'Hardware connected':'No hardware connected'}</span></div><p class="help">${on?'Open a classroom to run a session.':'Connect your SNTCH device with the CONTROL QR.'}</p>${on?B('go','Hardware controls','p wide','data-v="hardware"'):B('scan','Scan CONTROL QR','p wide','data-k="teacher"')+B('hwpinstart','Use Wi-Fi if QR fails','s wide')}</section>`
+  +`<div class="qa">${qa('sheet','Classroom','data-s="classroom"','M4 7h16v12H4zM8 7V4h8v3')}${qa('sheet','Activity','data-s="activity"','M6 4h12v16H6zM9 9h6M9 13h6')}</div>`
+  +`<h2 class="sec">Current classroom</h2>`+(cur?`<div class="list">${R('openclass',`${esc(cur.name)}<small>SNT-${cur.code} · ${cur.closed?'Session closed':'Session open'} · ${mem} joined${wait?' · '+wait+' waiting':''}</small>`,`data-code="${cur.code}"`)}</div>`:E('No classroom yet','Create a classroom to get a session code.'))
+  +`<h2 class="sec">Active activity</h2>`+(act?`<div class="list">${R('open',`${esc(act.title)}<small>Assigned · ${act.qs.length} questions</small>`,`data-id="${act.id}"`)}</div>`:E('No active activity','Assign an activity to a classroom to start.'))
+  +`<div class="list">${R('tab','All classrooms and activities','data-t="sessions"')}</div>`
+  +(pend?`<h2 class="sec">Needs attention</h2><div class="list">${R('tab',`${pend} submission${pend>1?'s':''} waiting for release<small>Open Results</small>`,'data-t="results"')}</div>`:'');
+ },
+ sessions:()=>head('Classrooms')+(D.classes.length?`<div class="list">${clsRows()}</div>`+B('sheet','New classroom','s wide','data-s="classroom"'):E('No saved classrooms yet','Create a classroom to get a reusable session code that students use to join.',B('sheet','Create classroom','p','data-s="classroom"'))),
+ activities:()=>head('Activities','Build activities, then assign them to a classroom.')+`<div class="seg" role="group" aria-label="Filter activities">${[['all','All'],['draft','Drafts'],['assigned','Assigned'],['archived','Archived']].map(([k,l])=>`<button type="button" class="${(S.actF||'all')===k?'on':''}" data-a="actf" data-f="${k}" aria-pressed="${(S.actF||'all')===k}">${l}</button>`).join('')}</div><input class="search" name="q" type="search" placeholder="Search activities" value="${esc(S.actQ||'')}" aria-label="Search activities"><div id="actlist">${actRows()}</div><div class="grow"></div>`+B('sheet','New activity','s wide','data-s="activity"')+B('go','Build with AI assistant','p wide','data-v="ai"'),
+ results:()=>head('Results','Release results when students should see them.')+(D.subs.length?`<div class="list">${D.subs.map(x=>`<div class="row"><span>${esc(x.student)}<small>${esc((D.acts.find(a=>a.id===x.actId)||{}).title||'')} · ${x.pending?'Needs manual review · auto '+x.score+' of '+x.max:'Auto score '+x.score+' of '+x.max}${x.leaves?' · left the app '+x.leaves+' time'+(x.leaves>1?'s':'')+' (for review)':''}</small></span>${B('grade','Grade','s','data-id="'+x.id+'"')}${x.released?'<span class="code">Released</span>':B('rel','Release','s','data-id="'+x.id+'"')}</div>`).join('')}</div>`:E('No submissions yet','Results appear here after students submit their activities.')),
+ profile:PROFILE
+},
+student:{
+ home:()=>{const joined=approvedCodes(),cls=D.classes.filter(k=>['approved','pending'].includes(memberStatus(k))&&!k.archived),mine=D.acts.filter(a=>a.assigned&&joined.includes(a.assigned)),res=D.subs.filter(x=>x.student===S.user.name);
+  return `<header class="dhead"><div class="av${S.user.photo?' mock':''}">${initials(S.user.name)}</div><div><p class="sub">Student</p><h1 class="h1">Hi, ${esc(first())}</h1></div>${bell()}</header>`
+  +`<section class="hero glass"><div class="hwtop"><span class="dot${cls.length?' on':''}"></span><span>${joined.length?'Classroom joined':cls.length?'Waiting for approval':'No classroom yet'}</span></div><p class="help">${cls.length?'Your classrooms are listed below.':'Scan your teacher’s SESSION QR, or enter the session code.'}</p>${B('scan','Scan QR code','p wide','data-k="student"')}</section>`
+  
+  +(cls.length?`<h2 class="sec">Joined classroom</h2><div class="list">${R('myclass',`${esc(cls[0].name)}<small>${memberStatus(cls[0])==='approved'?'Joined':'Waiting for teacher approval'}</small>`,`data-code="${cls[0].code}"`)}</div>`:'')
+  +`<h2 class="sec">Activity access</h2>`+(mine.length?`<div class="list">${mine.map(a=>{const sub=res.find(x=>x.actId===a.id);return R('open',`${esc(a.title)}<small>${sub?(sub.released?'Released':'Submitted, waiting for release'):'Not started'}</small>`,`data-id="${a.id}"`)}).join('')}</div>`:E('No activities yet','Activities from your teacher appear here after you join a classroom.'))
+  +(res.some(x=>x.released)?`<h2 class="sec">Latest results</h2><div class="list">${res.filter(x=>x.released).slice(-3).map(x=>`<div class="row"><span>${esc((D.acts.find(a=>a.id===x.actId)||{}).title||'')}<small>Released</small></span><span class="code">${x.score} pts</span></div>`).join('')}</div>`:'');
+ },
+ join:()=>head('Join classroom','Scan the SESSION QR or enter the session code.')+B('scan','Scan QR code','p wide','data-k="student"')+`<form class="stack" data-f="join"><label>Session code<input name="code" class="code" placeholder="SNT-XXXX" maxlength="8" autocomplete="off"></label><p class="help">Codes look like SNT-7K29.</p>${S.msg?`<p class="msg" role="status">${esc(S.msg)}</p>`:''}<div class="grow"></div><button class="btn p wide" type="submit">Join</button></form>`,
+ activities:()=>{const mine=D.acts.filter(a=>a.assigned&&approvedCodes().includes(a.assigned));return head('Activities','Assigned by your teacher. Answer offline, then submit.')+(mine.length?`<div class="list">${mine.map(a=>R('open',`${esc(a.title)}<small>${a.qs.length} questions</small>`,`data-id="${a.id}"`)).join('')}</div>`:E('No activities yet','Activities from your teacher appear here after you join their classroom.'))},
+      results:()=>{const mine=D.subs.filter(x=>x.student===S.user.name);return head('Results','Released scores and feedback.')+(mine.length?`<div class="list">${mine.map(x=>R('myresult',`${esc((D.acts.find(a=>a.id===x.actId)||{}).title||'')}<small>${x.released?'Released · '+x.score+' of '+(x.max||0)+' pts':'Awaiting release'}</small>`,`data-id="${x.id}"`)).join('')}</div>`:E('Your results will appear here','Results appear after your teacher reviews and releases them.'))},
+ profile:PROFILE
+},
+admin:{
+ home:()=>head('Overview','Hardware administrator')+hw(S.hw?'Connected (simulated)':'No hardware connected',S.hw?'Simulated connection. Open Devices to view details and configuration.':'Connect an SNTCH device to view its diagnostics, configuration and firmware.',B('sheet',S.hw?'Connection details':'Connect device','p wide','data-s="connect"')),
+ devices:()=>head('Devices','Hardware registered on this administrator app.')+(S.hw?`<div class="list">${R('devopen','SNTCH device (simulated)<small>Option C · ESP-32U · connected (simulated)</small>','data-id="sim"')}</div>`:E('No devices registered','Connect an SNTCH device to register it here.',B('sheet','Connect device','p','data-s="connect"'))),
+ diagnostics:()=>head('Diagnostics','Simulated values until a real device reports.')+(S.hw?`<div class="list">${[['Power','Stable (simulated)'],['Display','Ready (simulated)'],['microSD','Mounted, 2.1 GB of 16 GB used (simulated)'],['Wi-Fi access point','Running (simulated)'],['Clock','Synced to teacher (simulated)'],['Recovery marker','None (simulated)']].map(([k,v])=>`<div class="row"><span>${k}<small>${v}</small></span></div>`).join('')}</div>`:E('No diagnostics yet','Connect a device to see its status, storage and recovery logs.')),
+ settings:()=>head('Settings')+(S.hw?`<div class="list">${R('go','Configure Wi-Fi','data-v="config"')}${R('go','Technical logs','data-v="logs"')}</div>`:'<p class="help">Device settings appear after a device connects.</p>')+'<div class="grow"></div>'+B('signout','Sign out','s wide')
+}
+};
+
+const SH={
+passcode:()=>`<h2 class="h2">Change passcode</h2><form data-f="passcode" class="stack">${pwf('cur','Current passcode')}${pwf('np','New passcode','','At least 4 characters.')}${pwf('np2','Confirm new passcode')}${err()}<div class="row2">${B('close','Cancel','s')}<button class="btn p" type="submit">Save</button></div></form>`,
+question:()=>{const a=D.acts.find(x=>x.id===S.edit),q=(S.qedit&&a)?a.qs.find(x=>x.id===S.qedit):null,d=S.qdraft||(q?{text:q.text,type:q.type,opts:(q.opts||[]).join('\n'),key:(q.key||[]).join('\n'),pairs:(q.pairs||[]).map(p=>p[0]+' | '+p[1]).join('\n'),pts:q.pts,multi:q.multi,img:q.img}:{text:'',type:QT[0],opts:'',key:'',pairs:'',pts:1,multi:false,img:false});
+ const t=d.type||QT[0];
+ setTimeout(()=>applyQ(t),0);return `<h2 class="h2">${q?'Edit question':'Add question'}</h2><form data-f="question" class="stack"><label>Question<textarea name="text" rows="2">${esc(d.text)}</textarea></label><label>Type<select name="type">${QT.map(x=>`<option${x===t?' selected':''}>${x}</option>`).join('')}</select></label><p class="help" id="qhelp">${esc(QHELP[t])}</p><label data-show="Multiple choice,Ordering">Choices or items<textarea name="opts" rows="3">${esc(d.opts)}</textarea></label><label data-show="Multiple choice,True or false,Identification,Enumeration,Fill in the blanks,Image-based,4 Pics One Word">Answer key<textarea name="key" rows="3">${esc(d.key)}</textarea></label><label data-show="Matching">Matching pairs, one per line as left | right<textarea name="pairs" rows="3">${esc(d.pairs)}</textarea></label><label class="terms" data-show="Multiple choice"><input type="checkbox" name="multi" value="yes"${d.multi?' checked':''}><span>Students may choose more than one answer</span></label><div class="imgslot wide" data-show="Image-based,4 Pics One Word" role="img" aria-label="Picture for this question (simulated)">Picture for this question (simulated)</div><label class="terms" data-show="Image-based,4 Pics One Word"><input type="checkbox" name="img" value="yes"${d.img?' checked':''}><span>Attach an image (simulated)</span></label><label data-hide="Questionnaire">Points<input name="pts" value="${esc(d.pts)}" inputmode="numeric"></label><button type="button" class="link" data-a="vsfor" data-t="${esc(t)}">See the ${esc(t)} editor layout</button>${err()}<div class="row2">${B('close','Cancel','s')}<button class="btn p" type="submit">${q?'Save':'Add'}</button></div>${q?`<div class="row2">${B('qdup','Duplicate','s')}${B('qdel','Delete','danger')}</div>`:''}</form>`},
+devsettings:()=>`<h2 class="h2">Device settings</h2><div class="list">${R('sheet','Regenerate invitation','data-s="regen"')}${R('sheet','Restart device','data-s="restart"')}${R('sheet','Safe software shutdown','data-s="shutdown"')}${R('disconnect','Disconnect hardware','')}${R('forgetdev','Forget this device','')}</div>${B('close','Close','s wide')}`,
+classmore:()=>{const c=D.classes.find(k=>k.code===S.cls);if(!c)return '';return `<h2 class="h2">Classroom options</h2><div class="list">${R('regencode','New session code','')}${R('sheet','Edit classroom','data-s="editclass"')}${R('archclass',c.archived?'Restore classroom':'Archive classroom','')}${R('sheet','Delete classroom','data-s="delclass"')}</div>${B('close','Close','s wide')}`},
+qmenu:()=>`<h2 class="h2">Question options</h2><div class="list">${R('qmv','Move up','data-d="-1" data-id="'+S.qedit+'"')}${R('qmv','Move down','data-d="1" data-id="'+S.qedit+'"')}${R('qdup','Duplicate question','')}${R('qdel','Delete question','')}</div>${B('close','Close','s wide')}`,
+qnav:()=>`<h2 class="h2">Questions</h2><nav class="navq" aria-label="Questions">${runQs().map((qq,j)=>`<button type="button" class="${j===S.run.i?'on':''}${S.run.ans[qq.id]?' done':''}${(S.run.flags||{})[qq.id]?' flag':''}" data-a="goq" data-i="${j}" aria-label="Question ${j+1}">${j+1}</button>`).join('')}</nav><p class="help">Filled circles are answered. Orange rings are flagged for review.</p>${B('close','Close','s wide')}`,
+editname:()=>`<h2 class="h2">Edit name</h2><form data-f="editname" class="stack"><label>Full name<input name="name" value="${esc(S.user?.name||'')}" autocomplete="off"></label>${err()}<div class="row2">${B('close','Cancel','s')}<button class="btn p" type="submit">Save</button></div></form>`,
+exitsafe:()=>`<h2 class="h2">Leave this activity?</h2><p class="help">Your answers stay saved on this device. You can continue from the activity list.</p><div class="row2">${B('close','Stay','s')}${B('leavesafe','Save and leave','p')}</div>`,
+aiedit:()=>{const q=S.ai&&S.ai.draft&&S.ai.draft.qs[S.aiEdit];if(!q)return '';return `<h2 class="h2">Edit question</h2><form data-f="aiedit" class="stack"><label>Question<textarea name="text" rows="3">${esc(q.text)}</textarea></label><label>Points<input name="pts" value="${esc(q.pts)}" inputmode="numeric"></label><p class="help">${esc(q.type)} · Check the answer after editing.</p>${err()}<div class="row2">${B('close','Cancel','s')}<button class="btn p" type="submit">Save</button></div></form>`},
+actpick:()=>{const acts=D.acts.filter(a=>a.assigned===S.cls&&!a.archived);return `<h2 class="h2">Show activity QR</h2><p class="help">Choose the activity students should open.</p>${acts.length?`<div class="list">${acts.map(a=>R('actqrpick',`${esc(a.title)}<small>${a.qs.length} questions</small>`,`data-id="${a.id}"`)).join('')}</div>`:E('No assigned activities','Assign an activity to this classroom first.')}${B('close','Close','s wide')}`},
+sessionqr:()=>{const c=D.classes.find(k=>k.code===S.cls);if(!c)return '';if(c.closed)return `<h2 class="h2">Session is closed</h2><p class="help">Open the session first. Students can join only while it is open.</p>${B('close','Close','s wide')}`;return `<h2 class="h2">Session QR</h2><p class="help">Students scan this to join ${esc(c.name)}. The same code works for every activity in this classroom.</p><div class="qrbox">${qrSvg('SNT-'+c.code)}</div><p class="code qrcode">SNT-${c.code}</p><p class="help">Preview QR. The production app shows the real code.</p>${B('close','Close','s wide')}`},
+actqr:()=>{const a=D.acts.find(x=>x.id===S.edit);if(!a)return '';const code=ensureActQr(a);return `<h2 class="h2">Activity QR</h2><p class="help">Admitted students scan this to open ${esc(a.title)}. Only students in the assigned classroom can open it.</p><div class="qrbox">${qrSvg(code)}</div><p class="code qrcode">${code}</p><p class="help">Preview QR. The production app shows the real code.</p>${B('close','Close','s wide')}`},
+editclass:()=>{const c=D.classes.find(k=>k.code===S.cls);if(!c)return '';return `<h2 class="h2">Edit classroom</h2><form data-f="editclass" class="stack"><label>Classroom name<input name="name" value="${esc(c.name)}" autocomplete="off"></label>${err()}<div class="row2">${B('close','Cancel','s')}<button class="btn p" type="submit">Save</button></div></form>`},
+delclass:()=>{const c=D.classes.find(k=>k.code===S.cls);if(!c)return '';return `<h2 class="h2">Delete ${esc(c.name)}?</h2><p class="help">Students lose access to this classroom. Activities assigned to it become drafts again. Submitted answers are kept.</p><div class="row2">${B('close','Cancel','s')}${B('delclassok','Delete','danger')}</div>`},
+assign:()=>{const a=D.acts.find(x=>x.id===S.edit);if(!a)return '';if(!a.qs.length)return `<h2 class="h2">Add questions first</h2><p class="help">An activity needs at least one question before you can assign it.</p>${B('close','Close','s wide')}`;if(!D.classes.length)return `<h2 class="h2">Create a classroom first</h2><p class="help">Students join with a session code from a classroom.</p>${B('close','Close','s wide')}`;
+ return `<h2 class="h2">Assign to classroom</h2><form data-f="assign" class="stack"><fieldset class="radios"><legend>Choose a classroom</legend>${D.classes.map((c,i)=>`<label class="choice"><input type="radio" name="code" value="${c.code}"${(a.assigned?a.assigned===c.code:i===0)?' checked':''}><span>${esc(c.name)} <span class="code">SNT-${c.code}</span></span></label>`).join('')}</fieldset><div class="row2">${B('close','Cancel','s')}<button class="btn p" type="submit">Assign</button></div></form>`},
+details:()=>{const a=D.acts.find(x=>x.id===S.edit)||{title:'',subject:'',desc:'',duration:0};return `<h2 class="h2">Activity details</h2><form data-f="details" class="stack"><label>Title<input name="title" value="${esc(a.title)}" autocomplete="off"></label><label>Subject<input name="subject" value="${esc(a.subject||'')}" autocomplete="off"></label><label>Instructions for students<textarea name="desc" rows="3">${esc(a.desc||'')}</textarea></label><h3 class="sub">Settings</h3><label class="terms"><input type="checkbox" name="randQ" value="yes"${a.randQ?' checked':''}><span>Shuffle question order for each student</span></label><label class="terms"><input type="checkbox" name="randC" value="yes"${a.randC?' checked':''}><span>Shuffle multiple choice options</span></label><label class="terms"><input type="checkbox" name="partial" value="yes"${a.partial!==false?' checked':''}><span>Give partial credit for multi-part answers</span></label><label>Opens<input type="datetime-local" name="opens" value="${toLocal(a.opens)}"></label><label>Closes<input type="datetime-local" name="closes" value="${toLocal(a.closes)}"></label><p class="help">Leave the dates empty to keep the activity open whenever it is assigned.</p><label class="terms"><input type="checkbox" name="warnLeave" value="yes"${a.integrity?.warnLeave?' checked':''}><span>Warn students when they leave the app during this activity</span></label><p class="help">Students see this rule before they start. Each leave is recorded for your review. Nothing is decided automatically.</p><label>Duration in minutes<input name="duration" value="${esc(a.duration||'')}" inputmode="numeric" placeholder="Leave blank for no time limit"></label>${err()}<div class="row2">${B('close','Cancel','s')}<button class="btn p" type="submit">Save</button></div></form>`},
+delete:()=>`<h2 class="h2">Delete activity?</h2><p class="help">This removes the activity, its questions, and any submitted answers for it from this device.</p><div class="row2">${B('close','Cancel','s')}${B('delconfirm','Delete','danger')}</div>`,
+more:()=>{const a=D.acts.find(x=>x.id===S.edit);if(!a)return '';return `<h2 class="h2">Activity options</h2><div class="list">${R('sheet','Edit title and details','data-s="details"')}${R('dup','Duplicate activity')}${R('arch',a.archived?'Restore activity':'Archive activity')}${R('sheet','Delete activity','data-s="delete"')}</div>${B('close','Close','s wide')}`},
+regen:()=>`<h2 class="h2">Regenerate invitation</h2><p class="help">The device shows a new invitation code. Your classroom session code stays the same.</p><div class="row2">${B('close','Cancel','s')}${B('regenok','Regenerate','p')}</div>`,
+restart:()=>`<h2 class="h2">Restart device?</h2><p class="help">A restart pauses any running session. Saved answers stay on the device (simulated).</p><div class="row2">${B('close','Cancel','s')}${B('restartok','Restart','danger')}</div>`,
+shutdown:()=>`<h2 class="h2">Safe software shutdown?</h2><p class="help">This stops SNTCH software on the device. It does not cut USB power, so unplug the cable to remove power.</p><div class="row2">${B('close','Cancel','s')}${B('shutdownok','Shut down','danger')}</div>`,
+terms:()=>`<h2 class="h2">Terms and conditions</h2><p class="help">Tap Accept below or tap outside to close.</p><div class="termsbody" id="tbody"><h3>1. Use of SNTCH</h3><p>SNTCH supports classroom activities. Use it only for school purposes and with accounts you are allowed to use.</p><h3>2. Your profile</h3><p>Profile details stay on this device. You are responsible for keeping your passcode private.</p><h3>3. Activities and results</h3><p>Answers are saved on your device. Teachers decide when results are released.</p><h3>4. Conduct</h3><p>Do not share answers during an assessment or change submitted work.</p><p class="help">Draft text for this preview. Replace with your school's approved terms.</p></div>${B('accept','Accept terms','p wide')}`,
+connect:()=>`<h2 class="h2">Connect hardware</h2><p class="help">Power on the SNTCH device, find its Wi-Fi name, then enter the PIN on its screen.</p><ul class="status-list"><li><b>Hardware</b>Not connected</li><li><b>Detection</b>${S.hwNear?'SNTCH device found nearby':'No SNTCH device nearby yet'}</li></ul>${B('scan','Scan CONTROL QR','p wide','data-k="teacher"')}${B('hwpinstart','Use Wi-Fi if QR fails','s wide')}<div class="row2">${B('close','Close','s')}</div>`,
+classroom:()=>`<h2 class="h2">New classroom</h2><form data-f="classroom"><label>Classroom name<input name="name" required autocomplete="off"></label><p class="help">A reusable session code is created when you save.</p><div class="row2">${B('close','Cancel','s')}<button class="btn p" type="submit">Create</button></div></form>`,
+activity:()=>`<h2 class="h2">New activity</h2><form data-f="activity"><label>Activity title<input name="title" required autocomplete="off"></label><p class="help">Questions and scoring are added in the editor.</p><div class="row2">${B('close','Cancel','s')}<button class="btn p" type="submit">Create</button></div></form>`,
+ai:()=>`<h2 class="h2">AI Activity Assistant</h2><ul class="status-list"><li><b>Hardware</b>Not connected</li><li><b>AI internet access</b>Unavailable. AI generation needs internet access, which is not verified here.</li></ul><p class="help">You can still create activities manually.</p><div class="row2">${B('close','Close','s')}${B('sheet','Create manually','p','data-s="activity"')}</div>`
+};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* One motion controller. Every spring lives here: it retargets from the current
+   position and keeps velocity, so an interrupted movement never jumps. */
+const MOT={
+ spring:{nav:{k:260,c:30},sheet:{k:220,c:30},exit:{k:320,c:30}},
+ st(el,ax){return((el._m||={})[ax]||={x:0,v:0,raf:0})},
+ fmt(ax,x){return ax==='X'?`translateX(${x}px)`:`translateY(${x}px)`},
+ apply(el,ax,x,v,fx){el.style.transform=fx?fx(x,v):this.fmt(ax,x)},
+ set(el,ax,x,v=0,fx){const s=this.st(el,ax);cancelAnimationFrame(s.raf);s.raf=0;s.x=x;s.v=v;this.apply(el,ax,x,v,fx)},
+ stop(el,ax){const s=this.st(el,ax);cancelAnimationFrame(s.raf);s.raf=0;return s.x},
+ to(el,ax,target,cfg,fx,done){
+  const s=this.st(el,ax);cancelAnimationFrame(s.raf);s.raf=0;
+  if(RM){this.set(el,ax,target,0,fx);done&&done();return}
+  let last=0;
+  const step=now=>{
+   const dt=last?Math.min(.033,(now-last)/1000):1/60;last=now;
+   for(let i=0;i<2;i++){s.v+=(-cfg.k*(s.x-target)-cfg.c*s.v)*dt/2;s.x+=s.v*dt/2}
+   if(Math.abs(s.x-target)<.05&&Math.abs(s.v)<.05){s.x=target;s.v=0;s.raf=0;this.apply(el,ax,target,0,fx);done&&done();return}
+   this.apply(el,ax,s.x,s.v,fx);
+   s.raf=requestAnimationFrame(step);
+  };
+  s.raf=requestAnimationFrame(step);
+ }
+};
+/* Dock: built once per role, then only the indicator moves. */
+function dockBuild(){
+ const dock=$('#dock'),w=who();
+ if(dock.dataset.role===w)return;
+ dock.dataset.role=w;
+ dock.style.gridTemplateColumns=`repeat(${NAV[w].length},1fr)`;
+ dock.innerHTML='<i class="pill" aria-hidden="true"></i>'+NAV[w].map(([k,l,i])=>`<button type="button" data-a="tab" data-t="${k}">${ic(i)}${l}</button>`).join('');
+}
+function dockSync(first){
+ const dock=$('#dock'),pill=dock.querySelector('.pill'),N=NAV[who()],n=N.length;
+ const idx=Math.max(0,N.findIndex(([k])=>k===S.tab)),W=(dock.clientWidth-12)/n,x=idx*W;
+ pill.style.width=W+'px';
+ dock.querySelectorAll('button').forEach((b,i)=>{if(i===idx)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ const fx=(p,v)=>`translateX(${p}px) scaleX(${(1+Math.min(.07,Math.abs(v)/2500)).toFixed(3)})`;
+ if(first)MOT.set(pill,'X',x,0,fx);else MOT.to(pill,'X',x,MOT.spring.nav,fx);
+}
+/* Sheets */
+function openSheet(n){
+ const h=$('#sheet');h._tok=null;
+ h.innerHTML=`<div class="scrim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${n}"><div class="grab" aria-hidden="true"></div>${SH[n]()}</div>`;
+ const sh=h.querySelector('.sheet');
+ MOT.set(sh,'Y',sh.offsetHeight+24);
+ MOT.to(sh,'Y',0,MOT.spring.sheet);
+ sheetDrag(sh);
+ $('#sheet input')?.focus({preventScroll:true});
+}
+function closeSheet(instant){
+ const h=$('#sheet'),sh=h.querySelector('.sheet');
+ if(!sh)return;
+ if(instant||RM){h.innerHTML='';return}
+ const tok={};h._tok=tok;
+ h.querySelector('.scrim')?.animate([{opacity:1},{opacity:0}],{duration:200,easing:'linear',fill:'forwards'});
+ MOT.to(sh,'Y',sh.offsetHeight+24,MOT.spring.exit,null,()=>{if(h._tok===tok)h.innerHTML=''});
+}
+function sheetDrag(sh){
+ if(RM)return;
+ let y0=null,base=0,lastY=0,lt=0,vel=0;
+ sh.addEventListener('pointerdown',e=>{
+  if(e.target.closest('input,button,textarea,select,label'))return;
+  y0=e.clientY;base=MOT.stop(sh,'Y');lastY=base;lt=e.timeStamp;vel=0;
+  sh.setPointerCapture(e.pointerId);
+ });
+ sh.addEventListener('pointermove',e=>{
+  if(y0===null)return;
+  const y=Math.max(0,base+e.clientY-y0),dt=Math.max(1,e.timeStamp-lt)/1000;
+  vel=(y-lastY)/dt;lastY=y;lt=e.timeStamp;
+  MOT.set(sh,'Y',y,vel);
+ });
+ const end=()=>{
+  if(y0===null)return;y0=null;
+  if(MOT.st(sh,'Y').x>90||vel>900)closeSheet();
+  else MOT.to(sh,'Y',0,MOT.spring.sheet);
+ };
+ sh.addEventListener('pointerup',end);
+ sh.addEventListener('pointercancel',end);
+}
+/* Pages: one lifecycle for enter, leave and interruption. */
+const IN={fwd:32,back:-32,tabR:28,tabL:-28},OUT={fwd:-22,back:28,tabR:-28,tabL:28};
+let leaving=null;
+/* Splash choreography: background settles, mascot rises and decelerates,
+   letters rise out of a mask one by one, then tagline and action follow.
+   The action is visible about 1.1s in and never blocks the user. */
+function splashIn(root){
+ const q=s=>root.querySelector(s);
+ const F=(el,fr,o)=>el&&el.animate(fr,{fill:'backwards',...o});
+ F(q('.sbg'),[{opacity:0},{opacity:1}],{duration:700,easing:'ease-out'});
+ F(q('.mascot'),[{opacity:0,transform:'translateY(32px) scale(.92)'},{opacity:1,transform:'none'}],{duration:820,delay:120,easing:'cubic-bezier(.22,1,.36,1)'});
+ root.querySelectorAll('.logo .ch i').forEach((c,i)=>F(c,[{transform:'translateY(105%)'},{transform:'translateY(0)'}],{duration:620,delay:440+i*70,easing:'cubic-bezier(.16,1,.3,1)'}));
+ F(q('.lede'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:480,delay:960,easing:'cubic-bezier(.16,1,.3,1)'});
+ F(q('.btn'),[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:440,delay:1100,easing:'cubic-bezier(.16,1,.3,1)'});
+}
+/* Forward entrance (same choreography as the splash): mascot rises,
+   SNTCH letters rise out of a mask, then the text and actions follow. */
+function introIn(root){
+ const F=(el,fr,o)=>el&&el.animate(fr,{fill:'backwards',...o});
+ F(root.querySelector('.mascot'),[{opacity:0,transform:'translateY(32px) scale(.92)'},{opacity:1,transform:'none'}],{duration:820,easing:'cubic-bezier(.22,1,.36,1)'});
+ root.querySelectorAll('.logo .ch i').forEach((c,i)=>F(c,[{transform:'translateY(105%)'},{transform:'translateY(0)'}],{duration:620,delay:380+i*70,easing:'cubic-bezier(.16,1,.3,1)'}));
+ [...root.children].filter(c=>!c.classList.contains('brand')&&!c.classList.contains('blob')&&!c.classList.contains('fx')&&c.tagName!=='IMG').slice(0,6).forEach((c,i)=>F(c,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:460,delay:800+i*60,easing:'cubic-bezier(.16,1,.3,1)'}));
+}
+/* Registration: the newest progress segment loads like a progress bar,
+   then each form field rises in turn. Only runs when a step changes or the form opens. */
+function regIn(root,stepNew){
+ const F=(el,fr,o)=>el&&el.animate(fr,{fill:'backwards',...o});
+ const on=[...root.querySelectorAll('.steps i.on')],cur=on[on.length-1];
+ if(stepNew&&cur)F(cur,[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:560,easing:'cubic-bezier(.4,0,.2,1)'});
+ root.querySelectorAll('form label, form .review div, form .err').forEach((f,i)=>F(f,[{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:460,delay:(stepNew?260:120)+i*70,easing:'cubic-bezier(.16,1,.3,1)'}));
+}
+function show(v,m='fwd',y=0){
+ if(v!=='scan')stopCam();
+ const host=$('#views');
+ if(leaving){leaving.remove();leaving=null}
+ const old=host.firstElementChild;
+ S.view=v;closeSheet(true);
+ const el=document.createElement('section');
+ el.className='view '+({splash:'splash',onboard:'full',register:'full'}[v]||'');
+ const stepNew=S.stepAnim;el.innerHTML=PG[v]();S.stepAnim=false;
+ if(m==='none'&&old)el.scrollTop=old.scrollTop;else if(y)el.scrollTop=y;
+ host.append(el);
+ if(v==='register'&&S.err){requestAnimationFrame(()=>el.querySelector('.err')?.scrollIntoView({block:'center',behavior:'smooth'}))}
+ if(v==='role'){el.classList.add('role');wireHold(el)}
+ const go=!RM&&m!=='none',tab=m==='tabR'||m==='tabL';
+ if(old){
+  if(go&&m==='blend'&&old.animate){   /* splash and loading blend */
+   leaving=old;old.style.pointerEvents='none';
+   old.animate(m==='blend'?[{opacity:1},{opacity:0}]:[{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${OUT[m]}px) scale(.98)`}],{duration:m==='blend'?420:200,easing:m==='blend'?'ease-in-out':'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=()=>{old.remove();if(leaving===old)leaving=null};
+  }else old.remove();          /* page changes: the old page leaves without an exit motion */
+ }
+ if(go&&m==='blend')el.animate([{opacity:0},{opacity:1}],{duration:420,easing:'ease-in-out',fill:'backwards'});
+ if(v==='splash'&&!RM)splashIn(el);
+ else if(go&&v==='register')regIn(el,stepNew);
+ else if(go&&v==='dash')dashIn(el);
+ else if(go&&(m==='fwd'||m==='blend'))introIn(el);
+ else if(go&&tab)el.animate([{opacity:0,transform:'translateY(14px) scale(.985)'},{opacity:1,transform:'none'}],{duration:360,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});
+ const w=who(),dock=$('#dock'),was=dock.hidden;
+ dock.hidden=!(v==='dash'&&w);
+ if(!dock.hidden){
+  dockBuild();
+  if(was){MOT.set(dock,'Y',28);setTimeout(()=>MOT.to(dock,'Y',0,MOT.spring.nav),go&&v==='dash'?300:0)}
+  dockSync(was);
+ }
+}
+function push(v){const c=$('#views').lastElementChild;S.hist.push({v:S.view,y:c?c.scrollTop:0});show(v)}
+function pop(){const e=S.hist.pop()||{v:(S.user||S.admin)?'dash':'splash',y:0};show(e.v,'back',e.y)}
+function enter(r){Object.assign(S,{role:r,user:null,admin:false,tab:'home',draft:{},step:0,termsRead:false,err:'',msg:'',hist:[],mode:D.profiles.some(p=>p.role===r)?'login':'register'});show(S.mode==='login'?'login':'register')}
+
+const A={
+ open(t){const a=D.acts.find(x=>x.id===t.dataset.id);if(!a)return;if(S.user?.role==='teacher'){S.edit=a.id;push('editor')}else{S.run=newRun(a);push('instr')}},
+ assign(){openSheet('assign')},
+ begin(){const a=runAct(),ck=document.getElementById('rulesck');
+  if(ck&&!ck.checked){S.msg='Please confirm you read the rules before you start.';return show('instr','none')}
+  S.msg='';S.run.i=0;S.run.start=Date.now();S.run.flags=S.run.flags||{};push('answer')},
+ goq(t){saveAns();S.run.i=+t.dataset.i;show('answer','none')},
+ flagq(){saveAns();const q=runQs()[S.run.i];S.run.flags=S.run.flags||{};S.run.flags[q.id]=!S.run.flags[q.id];show('answer','none')},
+ prevq(){saveAns();S.run.i--;show('answer','back')},
+ submitcheck(){const a=runAct(),left=a.qs.filter(q=>!(S.run.ans[q.id]||'').trim()).length;if(left){S.unans=left;return show('submitwarn','fwd')}A.submit()},
+ submit(){const a=runAct();let score=0,max=0,pending=false;a.qs.forEach(q=>{if(q.type==='Questionnaire')return;const r=scoreQ(q,S.run.ans[q.id],a.partial!==false);score+=r.pts;max+=q.pts;if(r.manual)pending=true});D.subs.push({id:'s'+D.subs.length+Date.now().toString(36),actId:a.id,student:S.user.name,uid:uid(S.user),answers:{...S.run.ans},leaves:S.run.leaves||0,score:Math.round(score*100)/100,max,pending,released:false,feedback:''});notify(teacherUid(),`${S.user.name} submitted ${a.title}.`,{tab:'results'});S.run=null;show('receipt','fwd')},
+ rel(t){const x=D.subs.find(y=>y.id===t.dataset.id);if(x){x.released=true;notify(x.uid,`Results released for ${(D.acts.find(a=>a.id===x.actId)||{}).title||'an activity'}.`,{tab:'results'})}show('dash','none')},
+ done(){S.tab='activities';S.hist=[];show('dash','blend')},
+ terms(){openSheet('terms');wireTerms()},
+ accept(){S.termsRead=true;S.draft.terms=true;closeSheet(true);show('register','none')},
+ scan(t){S.scan={role:t.dataset.k,state:'idle',msg:'The camera only runs after you allow it.'};closeSheet(true);push('scan')},
+ camera(){camStart()},
+ go(t){if(t.dataset.m)S.mode=t.dataset.m;if(t.dataset.v==='register'){S.draft={};S.step=0;S.termsRead=false}S.err='';if(S.view==='splash'){S.hist.push({v:'splash',y:0});show(t.dataset.v,'blend')}else push(t.dataset.v)},
+ back(){S.err='';pop()},
+ pick(t){S.role=t.dataset.r;S.draft={};S.step=0;S.err='';push(S.mode==='login'?'login':'register')},
+ prev(){collect();S.step--;S.err='';show('register','back')},
+ tab(t){const N=NAV[who()].map(x=>x[0]),d=N.indexOf(t.dataset.t)-N.indexOf(S.tab);if(!d)return;S.tab=t.dataset.t;S.err='';S.msg='';show('dash',d>0?'tabR':'tabL')},
+ sheet(t){if(t.dataset.s==='question'){S.qedit=null;S.qdraft=null}openSheet(t.dataset.s)},
+ close(){closeSheet()},
+ signout(){S.user=null;S.admin=false;S.hist=[];S.err='';show('onboard')},
+ openclass(t){S.cls=t.dataset.code;push('classroom')},
+ toggleauto(){const c=D.classes.find(k=>k.code===S.cls);if(c)c.auto=!c.auto;show(S.view==='hardware'?'hardware':'classroom','none')},
+ approve(t){const c=D.classes.find(k=>k.code===S.cls),m=c&&(c.members||[]).find(x=>x.name===t.dataset.n&&x.status==='pending');if(m){m.status='approved';notify(m.uid,`Your request to join ${c.name} was approved.`,{tab:'home'})}show('classroom','none')},
+ deny(t){const c=D.classes.find(k=>k.code===S.cls),m=c&&(c.members||[]).find(x=>x.name===t.dataset.n&&x.status==='pending');if(m){m.status='denied';notify(m.uid,`Your request to join ${c.name} was declined.`,{tab:'home'})}show('classroom','none')},
+ revoke(t){const c=D.classes.find(k=>k.code===S.cls),m=c&&(c.members||[]).find(x=>x.name===t.dataset.n&&x.status==='approved');if(m){m.status='removed';notify(m.uid,`You were removed from ${c.name}.`,{tab:'home'})}show('classroom','none')},
+ photo(){photoSet(true)},
+ nophoto(){photoSet(false)},
+ openclass(t){S.cls=t.dataset.code;push('classroom')},
+ toggleauto(){const c=D.classes.find(k=>k.code===S.cls);if(c)c.auto=!c.auto;show(S.view==='hardware'?'hardware':'classroom','none')},
+ approve(t){const c=D.classes.find(k=>k.code===S.cls),m=c&&(c.members||[]).find(x=>x.name===t.dataset.n&&x.status==='pending');if(m){m.status='approved';notify(m.uid,`Your request to join ${c.name} was approved.`,{tab:'home'})}show('classroom','none')},
+ deny(t){const c=D.classes.find(k=>k.code===S.cls),m=c&&(c.members||[]).find(x=>x.name===t.dataset.n&&x.status==='pending');if(m){m.status='denied';notify(m.uid,`Your request to join ${c.name} was declined.`,{tab:'home'})}show('classroom','none')},
+ revoke(t){const c=D.classes.find(k=>k.code===S.cls),m=c&&(c.members||[]).find(x=>x.name===t.dataset.n&&x.status==='approved');if(m){m.status='removed';notify(m.uid,`You were removed from ${c.name}.`,{tab:'home'})}show('classroom','none')},
+ actf(t){S.actF=t.dataset.f;show('dash','none')},
+ qedit(t){S.qedit=t.dataset.id;S.qdraft=null;openSheet('question')},
+ qmv(t){const a=D.acts.find(x=>x.id===S.edit);if(!a)return;const i=a.qs.findIndex(x=>x.id===t.dataset.id),j=i+Number(t.dataset.d);if(i>=0&&j>=0&&j<a.qs.length){[a.qs[i],a.qs[j]]=[a.qs[j],a.qs[i]]}show('editor','none')},
+ qdup(){const a=D.acts.find(x=>x.id===S.edit),i=a?a.qs.findIndex(x=>x.id===S.qedit):-1;if(i>=0){const c=JSON.parse(JSON.stringify(a.qs[i]));c.id='q'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);a.qs.splice(i+1,0,c)}S.qedit=null;S.qdraft=null;closeSheet(true);show('editor','none')},
+ qdel(){const a=D.acts.find(x=>x.id===S.edit);if(a)a.qs=a.qs.filter(x=>x.id!==S.qedit);S.qedit=null;S.qdraft=null;closeSheet(true);show('editor','none')},
+ dup(){const a=D.acts.find(x=>x.id===S.edit);if(!a)return;const c=JSON.parse(JSON.stringify(a));c.id='a'+Date.now().toString(36);c.title=a.title+' (copy)';c.assigned=null;c.archived=false;c.qs=c.qs.map(q=>({...q,id:q.id+'c'+Math.random().toString(36).slice(2,4)}));D.acts.push(c);S.edit=c.id;closeSheet(true);show('editor','none')},
+ arch(){const a=D.acts.find(x=>x.id===S.edit);if(a)a.archived=!a.archived;closeSheet(true);show('editor','none')},
+ delconfirm(){const id=S.edit;D.acts=D.acts.filter(x=>x.id!==id);D.subs=D.subs.filter(x=>x.actId!==id);S.edit=null;closeSheet(true);S.tab='activities';S.hist=[];show('dash','blend')},
+ ordmv(t){saveAns();const q=runQs()[S.run.i],arr=S.run.ord[q.id],k=+t.dataset.i,j=k+Number(t.dataset.d);if(arr&&j>=0&&j<arr.length){[arr[k],arr[j]]=[arr[j],arr[k]]}show('answer','none')},
+ aidata(){aiSync();S.ai.dataOk=!S.ai.dataOk;show('ai','none')},
+ aiscen(t){S.ai=S.ai||{prompt:'',files:[],type:QT[0],count:5,diff:'Medium',lang:'English',pts:1,status:'idle',draft:null,scenario:'success',dataOk:false,err:''};S.ai.scenario=t.dataset.s;S.ai.err='';if(S.view==='ai')show('ai','none')},
+ aifile(){aiSync();const n=['Lesson notes','Unit plan','Slide outline'][S.ai.files.length%3];S.ai.files.push(n+'.txt (simulated)');show('ai','none')},
+ aifilerm(t){aiSync();S.ai.files.splice(Number(t.dataset.i),1);show('ai','none')},
+ airegen(t){const g=S.ai,k=Number(t.dataset.i);if(g.draft)g.draft.qs[k]=mockQ(k,g);show('ai','none')},
+ airemove(t){const g=S.ai,k=Number(t.dataset.i);if(g.draft)g.draft.qs.splice(k,1);show('ai','none')},
+ aiapprove(){const g=S.ai;if(!g||!g.draft||!g.draft.qs.length)return;const a={id:'a'+Date.now().toString(36),title:('AI draft: '+g.prompt).slice(0,48),subject:'',desc:g.prompt,qs:g.draft.qs.map(q=>({...q})),assigned:null,archived:false,duration:0};D.acts.push(a);g.status='idle';g.draft=null;S.edit=a.id;S.tab='activities';push('editor')},
+ aidiscard(){S.ai.status='idle';S.ai.draft=null;show('ai','none')},
+ toggleenroll(){S.hwst=S.hwst||{enroll:false,note:''};S.hwst.enroll=!S.hwst.enroll;show('hardware','none')},
+ regenok(){S.hwst=S.hwst||{enroll:false,note:''};S.hwst.note='New invitation created (simulated). Your classroom session code stays the same.';closeSheet(true);show(S.admin?'dash':'hardware','none')},
+ restartok(){S.hwst=S.hwst||{enroll:false,note:''};S.hwst.note='Restart requested (simulated). The device reconnects on its own.';closeSheet(true);show(S.admin?'dash':'hardware','none')},
+ shutdownok(){S.hwst=S.hwst||{enroll:false,note:''};S.hw=false;S.hwNear=false;const t=document.getElementById('hwsw');if(t)t.checked=false;S.hwst.note='Software shutdown requested (simulated). USB power is still on. Unplug the cable to power off.';closeSheet(true);show(S.admin?'dash':'hardware','none')},
+ devopen(){push('device')},
+ myclass(t){S.cls=t.dataset.code;push('myclass')},
+ notecell(t){const n=D.notes.find(x=>x.id===t.dataset.id);if(!n)return;n.read=true;const tg=n.target||{};
+  if(tg.code&&S.user?.role==='teacher'){S.cls=tg.code;S.tab='sessions';S.hist=[];show('dash','none');push('classroom');return}
+  if(tg.code&&S.user?.role==='student'){S.cls=tg.code;S.tab='home';S.hist=[];show('dash','none');push('myclass');return}
+  S.tab=tg.tab||'home';S.hist=[];show('dash','fwd')},
+ readall(){D.notes.forEach(n=>{if(n.to===uid(S.user))n.read=true});show('notes','none')},
+ leave(t){const c=D.classes.find(k=>k.code===t.dataset.code),m=c&&(c.members||[]).find(x=>x.uid===uid(S.user));if(m){m.status='removed';notify(teacherUid(),`${S.user.name} left ${c.name}.`,{code:c.code})}S.tab='home';S.hist=[];show('dash','none')},
+ hwpinstart(){closeSheet(true);hwScan();push('hwpin')},
+ simqr(){if(S.view!=='scan'){S.scan={role:'teacher',state:'idle',msg:''};push('scan')}found(S.hwQR||'SNTCH-HW:SIM-01:000000')},
+ simbad(){if(S.view!=='scan'){S.scan={role:'teacher',state:'idle',msg:''};push('scan')}found('not-a-code')},
+ reconnect(){S.hwst=S.hwst||{enroll:false,note:''};
+  if(!S.hwNear){S.hwst.note='Device not nearby. Turn it on, then try again.';return show('hardware','none')}
+  S.hw=true;S.hwst.note=`Reconnected to ${S.knownDevice?.name||'SNTCH device'} (simulated).`;const t=document.getElementById('hwsw');if(t)t.checked=true;show('hardware','none')},
+ forgetdev(){S.knownDevice=null;S.hwst=S.hwst||{enroll:false,note:''};S.hwst.note='Device forgotten. Scan its device QR to connect again.';show(S.view==='hardware'?'hardware':'dash','none')},
+ disconnect(){S.hw=false;S.hwp=null;S.hwst=S.hwst||{enroll:false,note:''};S.hwst.note='Disconnected. Reconnect with the device QR or Wi-Fi.';const t=document.getElementById('hwsw');if(t)t.checked=false;show('hardware','none')},
+ hwfound(){if(S.hwp){S.hwp.step='pin';S.hwp.err=''}show('hwpin','fwd')},
+ hwrescan(){hwScan();show('hwpin','none')},
+ hwback(){if(S.hwp){S.hwp.step='detect';S.hwp.err=''}show('hwpin','back')},
+ togglesession(){const c=D.classes.find(k=>k.code===S.cls);if(c)c.closed=!c.closed;show(S.view==='hardware'?'hardware':'classroom','none')},
+ archclass(){const c=D.classes.find(k=>k.code===S.cls);if(c)c.archived=!c.archived;show('classroom','none')},
+ delclassok(){const c=D.classes.find(k=>k.code===S.cls);if(c){D.acts.forEach(a=>{if(a.assigned===c.code)a.assigned=null});D.classes=D.classes.filter(k=>k!==c)}S.cls=null;S.tab='sessions';S.hist=[];closeSheet(true);show('dash','blend')},
+ regencode(){const c=D.classes.find(k=>k.code===S.cls);if(!c)return;const old=c.code;let nc;do{nc=rand4()}while(D.classes.some(k=>k.code===nc));c.code=nc;D.acts.forEach(a=>{if(a.assigned===old)a.assigned=nc});S.cls=nc;show(S.view==='hardware'?'hardware':'classroom','none')},
+ hwactpick(){openSheet('actpick')},
+ actqrpick(t){S.edit=t.dataset.id;openSheet('actqr')},
+ exportdata(){const data=JSON.stringify({app:'SNTCH preview',version:1,exportedAt:new Date().toISOString(),profiles:D.profiles,classes:D.classes,acts:D.acts,subs:D.subs,notes:D.notes},null,2);
+  const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='sntch-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);S.msg='Backup downloaded.';show('dash','none')},
+ importdata(){document.getElementById('importfile').click()},
+ vs(t){S.vs=t.dataset.v;push('vs')},
+ review(){show('review','back')},
+ grade(t){S.gid=t.dataset.id;push('grading')},
+ markrev(t){const x=D.subs.find(y=>y.id===t.dataset.id);if(x)x.reviewed=true;show('integrity','none')},
+ qmenu(t){S.qedit=t.dataset.id;openSheet('qmenu')},
+ qnav(){openSheet('qnav')},
+ switchprof(){S.user=null;S.admin=false;S.hist=[];S.err='';show('login','fwd')},
+ attmark(t){S.att=S.att||{};S.att[t.dataset.u]=t.dataset.s;show('attendance','none')},
+ exitsafe(){openSheet('exitsafe')},
+ leavesafe(){saveAns();S.hist=[];S.tab='activities';show('dash','blend')},
+ myresult(t){S.gid=t.dataset.id;push('myresult')},
+ storagetoggle(){S.storageOff=!S.storageOff;if(S.view==='hardware')show('hardware','none')},
+ vsfor(t){const K={'Multiple choice':'q-mc','True or false':'q-tf','Identification':'q-ident','Enumeration':'q-enum','Essay':'q-essay','Fill in the blanks':'q-fill','Matching':'q-match','Ordering':'q-order','Image-based':'q-img','4 Pics One Word':'q-4pics','Questionnaire':'q-questionnaire'};const k=K[t.dataset.t];if(!k)return;closeSheet(true);S.vs=k;push('vs')},
+ reqadmit(){const c=D.classes.find(k=>k.code===S.cls);const m=c&&(c.members||[]).find(x=>x.uid===uid(S.user));if(m&&m.status==='pending'){c.members=c.members.filter(x=>x!==m);show('myclass','none');return}S.tab='join';S.hist=[];show('dash','none')},
+ aiedit(t){S.aiEdit=+t.dataset.i;openSheet('aiedit')},
+ peek(t){const i=t.parentElement.querySelector('input'),reveal=i.type==='password';i.type=reveal?'text':'password';t.textContent=reveal?'Hide':'Show';t.setAttribute('aria-pressed',String(reveal))},
+ ext(t){X[t.dataset.x]()}
+};
+const X={
+ student:()=>enter('student'),
+ teacher:()=>enter('teacher'),
+ admin(){S.hist=[];S.user=null;S.admin=false;S.err='';show('adminLogin')},
+ reset(){Object.assign(S,{loadTok:null,termsRead:false,role:null,mode:'reg',user:null,admin:false,tab:'home',draft:{},step:0,err:'',msg:'',hist:[]});show('splash','none')}
+};
+/* Dashboard arrival: sections settle one after another, then the status dot pops. */
+function dashIn(root){
+ let i=0;
+ [...root.children].slice(0,8).forEach(c=>{const items=c.classList.contains('list')?[...c.children].slice(0,10):[c];items.forEach(r=>{r.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:460,delay:100+i*70,easing:'cubic-bezier(.16,1,.3,1)',fill:'backwards'});i++})});
+ root.querySelectorAll('.hw .dot').forEach(d=>d.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:420,delay:520,easing:'cubic-bezier(.34,1.3,.64,1)',fill:'backwards'}));
+}
+/* QR scanner. The camera is requested only after the user taps Allow camera. */
+function stopCam(){clearTimeout(S.scanT);if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}}
+function camState(state,msg){S.scan={...S.scan,state,msg};show('scan','none')}
+const uid=p=>p.role+':'+p.user;
+function memberStatus(k){const m=(k.members||[]).find(x=>x.uid===uid(S.user));return m?m.status:''}
+const approvedCodes=()=>D.classes.filter(k=>memberStatus(k)==='approved').map(k=>k.code);
+const pendingOf=c=>(c.members||[]).filter(x=>x.status==='pending').length;
+const clsRows=()=>D.classes.map(c=>R('openclass',`${esc(c.name)}<small><span class="code">SNT-${c.code}</span> · ${c.auto?'Auto-Approve on':'Manual approval'}${pendingOf(c)?' · '+pendingOf(c)+' waiting':''}</small>`,`data-code="${c.code}"`)).join('');
+const rand4=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<4;i++)s+=c[Math.floor(Math.random()*c.length)];return s};
+function qrSvg(text){const N=25;let seed=0;for(const ch of text)seed=(seed*31+ch.charCodeAt(0))>>>0;
+ const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ const inFinder=(x,y)=>(x<8&&y<8)||(x>=N-8&&y<8)||(x<8&&y>=N-8);
+ let r='';
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(inFinder(x,y))continue;if(rnd()<.45)r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+ const finder=(ox,oy)=>`<rect x="${ox}" y="${oy}" width="7" height="7"/><rect x="${ox+1}" y="${oy+1}" width="5" height="5" fill="#fff"/><rect x="${ox+2}" y="${oy+2}" width="3" height="3"/>`;
+ return `<svg viewBox="0 0 ${N} ${N}" role="img" aria-label="Preview QR code" shape-rendering="crispEdges" fill="#06291e">${r}${finder(0,0)}${finder(N-7,0)}${finder(0,N-7)}</svg>`}
+const toLocal=ms=>ms?new Date(ms-new Date(ms).getTimezoneOffset()*60000).toISOString().slice(0,16):'';
+function ensureActQr(a){if(!a.qr)a.qr='ACT-'+rand4();return a.qr}
+const rand6=()=>String(Math.floor(100000+Math.random()*900000));
+function hwScan(){const tok={};S.hwp={step:'detect',scanning:true,found:false,err:'',tries:0,lock:0,timer:0,tok};
+ setTimeout(()=>{if(!S.hwp||S.hwp.tok!==tok||S.view!=='hwpin')return;S.hwp.scanning=false;S.hwp.found=!!S.hwNear;show('hwpin','none')},1600)}
+function showWarn(n){
+ const scr=$('#screen');if(!scr)return;
+ scr.querySelector('.warnfx')?.remove();
+ const label=n<=3?`Warning ${n} of 3`:`Warning 3 of 3 · ${n} times recorded`;
+ const el=document.createElement('div');el.className='warnfx';el.setAttribute('role','alertdialog');el.setAttribute('aria-modal','true');
+ el.innerHTML=`<div class="warncard"><img class="warnm${n>=3?' shake':''}" src="${M}" alt=""><p class="warnn">${label}</p><h2 class="h2">You left the activity</h2><p class="help">${n>=3?'This is the third warning or later. Every leave is saved for your teacher to review. Nothing has been decided yet.':'This was recorded for your teacher. Stay in the activity while you answer.'}</p><button type="button" class="btn p wide" id="warnok">I understand</button></div>`;
+ scr.appendChild(el);
+ el.querySelector('#warnok').addEventListener('click',()=>el.remove());
+}
+document.addEventListener('visibilitychange',()=>{
+ const r=S.run;if(!r)return;
+ const a=D.acts.find(x=>x.id===r.act);if(!a?.integrity?.warnLeave)return;
+ if(document.hidden){if(['answer','review'].includes(S.view))r.leaveAt=Date.now();return}
+ if(r.leaveAt){r.leaves=(r.leaves||0)+1;r.leaveAt=0;showWarn(r.leaves)}
+});
+function notify(to,text,target){if(!to)return;D.notes.unshift({id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),to,text,target:target||{},at:Date.now(),read:false})}
+function teacherUid(){const t=D.profiles.find(p=>p.role==='teacher');return t?uid(t):null}
+function teacherName(){const t=D.profiles.find(p=>p.role==='teacher');return t?t.name:''}
+const myNotes=()=>S.user?D.notes.filter(n=>n.to===uid(S.user)):[];
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'Just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString()};
+function bell(){const u=myNotes().filter(n=>!n.read).length;return `<button type="button" class="bell" data-a="go" data-v="notes" aria-label="Notifications, ${u} unread"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2zM10 20a2 2 0 0 0 4 0"/></svg>${u?`<span class="badge">${u}</span>`:''}</button>`}
+function joinWith(raw){
+ const c=raw.trim().toUpperCase(),ok=/^SNT-[A-Z0-9]{4}$/.test(c),k=ok?D.classes.find(x=>x.code===c.slice(4)):null;
+ if(!k){S.msg=ok?'No classroom with this code is saved on this device. Ask your teacher for the session code.':'Enter the code as SNT-XXXX.';return}
+ if(k.archived){S.msg='This classroom is archived.';return}
+ if(k.closed){S.msg='This session is closed right now. Ask your teacher to open it.';return}
+ k.members=k.members||[];const id=uid(S.user),ex=k.members.find(m=>m.uid===id);
+ if(ex&&ex.status==='approved'){S.msg=`You are already in ${k.name}.`;return}
+ if(ex&&ex.status==='pending'){S.msg='Your request is still waiting for teacher approval.';return}
+ const st=k.auto?'approved':'pending';
+ if(ex)ex.status=st;else k.members.push({uid:id,name:S.user.name,status:st});notify(teacherUid(),st==='approved'?`${S.user.name} joined ${k.name}.`:`${S.user.name} asked to join ${k.name}.`,{code:k.code});
+ S.msg=st==='approved'?`Joined ${k.name}. Assigned activities appear under Activities.`:`Request sent to ${k.name}. You can use the classroom once your teacher approves you.`;
+}
+function found(text){
+ stopCam();
+ if(S.scan.role==='student'){
+  const code=(text||'').trim().toUpperCase();
+  if(/^ACT-[A-Z0-9]{4}$/.test(code)){
+   const a=D.acts.find(x=>x.qr===code&&!x.archived);
+   const c=a&&a.assigned&&D.classes.find(k=>k.code===a.assigned);
+   if(!a||!c)return camState('fail',"This activity QR is not active. Ask your teacher for a new one.");
+   if(memberStatus(c)!=='approved')return camState('fail',`You are not admitted to ${c.name} yet. Scan the session QR first, or wait for your teacher to approve you.`);
+   S.run=newRun(a);S.hist=[];S.tab='activities';show('dash','none');push('instr');return;
+  }
+  if(!/^SNT-[A-Z0-9]{4}$/i.test(code))return camState('idle',"That is not a SNTCH code. Scan the session QR or the activity QR.");
+  S.tab='join';joinWith(text);pop();return;
+ }
+ const t=(text||'').trim();
+ if(!/^SNTCH-HW:[A-Z0-9-]+:[a-f0-9]{6}$/i.test(t))return camState('invalid',"That is not an SNTCH device code. Try again, or use Wi-Fi instead.");
+ if(!S.hwNear)return camState('fail',"No SNTCH device found nearby. Turn the device on and keep it close, or use Wi-Fi instead.");
+ if(t!==S.hwQR)return camState('fail',"This code does not match the device nearby. Check the code on the device, or use Wi-Fi instead.");
+ camState('verify','Connecting to the SNTCH device…');
+ S.scanT=setTimeout(()=>{if(S.view!=='scan')return;S.hw=true;S.hwp=null;S.knownDevice={id:'SIM-01',name:'SNTCH-7K29'};S.hwst=S.hwst||{enroll:false,note:''};S.hwst.note='Connected by QR code (simulated).';const tg=document.getElementById('hwsw');if(tg)tg.checked=true;if(S.admin){pop()}else{pop();push('hardware')}},900);
+}
+async function camStart(){
+ if(!('BarcodeDetector' in window))return camState('unsupported',"QR reading isn't supported in this browser. Use the session code instead.");
+ if(!navigator.mediaDevices?.getUserMedia)return camState('unsupported',"Camera access isn't available in this browser. Use the session code instead.");
+ let st;
+ try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}})}
+ catch(e){return camState('denied','Camera access was not allowed. You can allow it in your browser settings.')}
+ if(S.view!=='scan'){st.getTracks().forEach(t=>t.stop());return}
+ S.stream=st;
+ S.scan={...S.scan,state:'camera',msg:'Hold the code inside the frame.'};
+ show('scan','none');
+ const v=$('#cam');v.srcObject=st;v.play().catch(()=>{});
+ const det=new BarcodeDetector({formats:['qr_code']});
+ const loop=async()=>{
+  if(!S.stream||S.view!=='scan')return;
+  try{const r=await det.detect($('#cam'));if(r.length)return found(r[0].rawValue)}catch(e){}
+  S.scanT=setTimeout(loop,160);
+ };
+ loop();
+}
+function wireTerms(){
+  const b=$('#tbody'),btn=$('#tacc');
+  if(!b)return;
+  const chk=()=>{
+    if(b.scrollHeight<=b.clientHeight+6||b.scrollTop+b.clientHeight>=b.scrollHeight-6){
+      S.termsRead=true;
+      if(btn)btn.disabled=false;
+    }
+  };
+  b.addEventListener('scroll',chk);
+  setTimeout(chk,250);
+}
+function runAct(){return D.acts.find(x=>x.id===S.run.act)}
+function seededShuffle(arr,seed){let s=0;for(const c of String(seed))s=(s*31+c.charCodeAt(0))>>>0;const r=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};const o=[...arr];for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
+function newRun(a){const seed=Math.random().toString(36).slice(2,8);return {act:a.id,i:0,ans:{},ord:{},seed,qs:a.randQ?seededShuffle(a.qs,seed):a.qs}}
+setInterval(()=>{const t=document.getElementById('timer');if(!t||!S.run||S.view!=='answer')return;const a=runAct();if(!a||!a.duration)return;
+ const left=S.run.start+a.duration*60000-Date.now();
+ if(left<=0){t.textContent='Time is up';saveAns();A.submit()}else{const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);t.textContent=`${m}:${String(s).padStart(2,'0')} left`}},1000);
+function runQs(){const a=runAct();return (S.run&&S.run.qs)||a.qs}
+function curAct(){return S.run?D.acts.find(x=>x.id===S.run.act):D.acts.find(x=>x.id===S.edit)}
+function saveAns(){const f=$('#views form');if(!f||!S.run)return;const q=runQs()[S.run.i];if(!q)return;S.run.ord=S.run.ord||{};if(q.type==='Ordering'){S.run.ans[q.id]=(S.run.ord[q.id]||[]).join('\n');return}S.run.ans[q.id]=readAns(q,f)}
+/* Hidden navigation gesture: a downward drag held for five seconds opens the
+   administrator sign-in page. It only navigates; the credentials are still required. */
+function wireHold(el){
+ let y0=null,t0=0,armed=false,raf=0;
+ el.style.setProperty('--g','0');
+ const ease=p=>p*p*(3-2*p);
+ /* The glow waits 3 seconds, fades in subtly, and the admin sign-in opens at 5 seconds. */
+ const frame=()=>{
+  const e=performance.now()-t0;
+  el.style.setProperty('--g',ease(Math.max(0,Math.min(1,(e-3000)/2000))).toFixed(3));
+  if(e>=5000){armed=false;y0=null;el.classList.remove('holding');S.hist=[];show('adminLogin','blend');return}
+  raf=requestAnimationFrame(frame);
+ };
+ const release=()=>{
+  if(y0===null&&!armed)return;
+  y0=null;armed=false;cancelAnimationFrame(raf);
+  el.classList.remove('holding');
+  el.style.setProperty('--g','0');
+ };
+ const place=e=>{const r=el.getBoundingClientRect();el.style.setProperty('--bx',(e.clientX-r.left)+'px');el.style.setProperty('--by',(e.clientY-r.top)+'px')};
+ el.addEventListener('pointerdown',e=>{if(e.target.closest('input,button,label,textarea,select,a'))return;y0=e.clientY;place(e)});
+ el.addEventListener('pointermove',e=>{
+  if(y0===null)return;place(e);
+  if(armed||y0-e.clientY<24)return;
+  armed=true;t0=performance.now();el.classList.add('holding');raf=requestAnimationFrame(frame);
+ });
+ el.addEventListener('pointerup',release);
+ el.addEventListener('pointercancel',release);
+ el.addEventListener('pointerleave',release);
+}
+function loadThen(next){
+ const tok={};S.loadTok=tok;
+ show('loading','fwd');
+ $('#views .lbar b')?.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:1300,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+ setTimeout(()=>{if(S.loadTok===tok){S.loadTok=null;next()}},1400);
+}
+const F={
+ question(f){const a=D.acts.find(x=>x.id===S.edit);if(!a)return;
+  const type=f.type||QT[0],text=(f.text||'').trim(),lines=s=>(s||'').split('\n').map(x=>x.trim()).filter(Boolean),pts=Math.max(1,Number(f.pts)||1);
+  const fail=m=>{S.err=m;S.qdraft={...f};openSheet('question')};
+  let opts=lines(f.opts),key=lines(f.key),pairs=[];
+  if(!text)return fail('Enter the question text.');
+  if(type==='Multiple choice'){if(opts.length<2)return fail('Add at least two choices, one per line.');if(!key.length)return fail('Add the correct choice to the answer key.');if(key.some(k=>!opts.includes(k)))return fail('Each answer key line must match a choice exactly.')}
+  if(type==='True or false'){opts=['True','False'];if(!/^(true|false)$/i.test(key[0]||''))return fail('Put True or False in the answer key.');key=[/^t/i.test(key[0])?'True':'False']}
+  if(['Identification','Enumeration','Image-based','4 Pics One Word'].includes(type)&&!key.length)return fail('Add at least one accepted answer in the answer key.');
+  if(type==='Fill in the blanks'){const n=(text.match(/___/g)||[]).length;if(!n)return fail('Use ___ in the question for each blank.');if(key.length<n)return fail('Add one answer per blank, in order, on separate lines.')}
+  if(type==='Matching'){pairs=lines(f.pairs).map(x=>x.split('|').map(y=>y.trim())).filter(p=>p.length===2&&p[0]&&p[1]);if(pairs.length<2)return fail('Enter at least two pairs as left | right.');key=[]}
+  if(type==='Ordering'){if(opts.length<2)return fail('Add at least two items, in the correct order.');key=[]}
+  if(type==='Essay'||type==='Questionnaire'){key=[];opts=[]}
+  const q={id:S.qedit||('q'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),type,text,pts:type==='Questionnaire'?0:pts,opts,key,pairs,multi:!!f.multi,img:!!f.img};
+  if(S.qedit){const i=a.qs.findIndex(x=>x.id===S.qedit);if(i>=0)a.qs[i]=q}else a.qs.push(q);
+  S.qedit=null;S.qdraft=null;S.err='';closeSheet(true);show('editor','none');
+ },
+ answer(f){const a=runAct(),i=S.run.i;saveAns();if(i<a.qs.length-1){S.run.i++;show('answer','fwd')}else show('review','fwd')},
+ reg(){
+  if(S.loadTok)return;
+  collect();
+  const d=S.draft,s=S.step,AC=ACAD[S.role];
+  const fail=(m,field)=>{
+    S.err=m;
+    show('register','none');
+    if(field)requestAnimationFrame(()=>$(`#views [name="${field}"]`)?.focus());
+  };
+  if(s===0){
+    if(!d.name?.trim())return fail('Enter your full name.','name');
+  }
+  if(s===1){
+    const empty=AC.find(([k])=>!(d[k]||'').trim());
+    if(empty)return fail('Complete every academic field to continue.',empty[0]);
+    const id=(d[AC[0][0]]||'').trim();
+    if(id.length<3)return fail(AC[0][1]+' needs at least 3 characters.',AC[0][0]);
+    if(D.profiles.some(p=>p.role===S.role&&p.user===id))return fail('That ID is already registered on this device.',AC[0][0]);
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.schoolEmail.trim()))return fail('Enter a valid school email.','schoolEmail');
+  }
+  if(s===2){
+    if((d.pass||'').length<4)return fail('Password needs at least 4 characters.','pass');
+    if(d.pass!==d.pass2)return fail('Passcodes do not match.','pass2');
+  }
+  if(s===3&&!d.terms)return fail('Accept the Terms and conditions to create your profile.','terms');
+  S.err='';
+  if(s<3){S.step++;S.stepAnim=true;return show('register','fwd')}
+  const p={role:S.role,name:d.name.trim(),user:(d[AC[0][0]]||'').trim(),pass:d.pass,photo:d.photo?'simulated':''};
+  AC.forEach(([k])=>{p[k]=d[k].trim()});
+  D.profiles.push(p);S.user=p;S.draft={};S.step=0;S.tab='home';S.hist=[];loadThen(()=>show('dash','blend'));
+ },
+ login(f){
+  S.draft={user:f.user};
+  const p=D.profiles.find(x=>x.user===(f.user||'').trim()&&x.pass===f.pass);
+  if(!p){S.err="ID or passcode doesn't match a profile on this device.";return show('login','none')}
+  S.role=p.role;S.err='';S.user=p;S.tab='home';S.hist=[];loadThen(()=>show('dash','blend'));
+ },
+ admin(f){
+  if(f.user.trim()==='admin'&&f.pass==='sntch-admin'){S.admin=true;S.user=null;S.err='';S.tab='home';S.hist=[];show('dash')}
+  else{S.err='Username or password is incorrect.';show('adminLogin','none')}
+ },
+ classroom(f){if(!f.name.trim())return;D.classes.push({name:f.name.trim(),code:gen(),auto:true,members:[]});S.tab='sessions';show('dash','none')},
+ activity(f){if(!f.title.trim())return;const a={id:'a'+D.acts.length+Date.now().toString(36),title:f.title.trim(),qs:[],assigned:null};D.acts.push(a);S.edit=a.id;S.tab='activities';closeSheet(true);push('editor')},
+ join(f){joinWith(f.code);show('dash','none')},
+ hwpin(f){const hp=S.hwp;if(!hp||hp.step!=='pin')return;
+  if(hp.lock&&Date.now()<hp.lock){hp.err='Too many tries. Please wait.';return show('hwpin','none')}
+  const pin=[0,1,2,3,4,5].map(i=>(f['d'+i]||'').trim()).join('');
+  if(!/^\d{6}$/.test(pin)){hp.err='Enter all 6 digits.';return show('hwpin','none')}
+  if(!S.hwNear){hp.err='Device not found. Go back and scan again.';return show('hwpin','none')}
+  if(pin!==S.hwPin){hp.tries++;hp.err=hp.tries>=5?'Too many tries. Locked for 60 seconds.':`PIN does not match. ${5-hp.tries} tries left.`;if(hp.tries>=5){hp.lock=Date.now()+60000;hp.tries=0;hp.timer=0}return show('hwpin','none')}
+  S.hw=true;S.hwp=null;S.knownDevice={id:'SIM-01',name:'SNTCH-7K29'};S.hwst=S.hwst||{enroll:false,note:''};S.hwst.note='Connected with Wi-Fi (simulated).';
+  const t=document.getElementById('hwsw');if(t)t.checked=true;
+  if(S.admin){pop()}else{pop();push('hardware')}
+ },
+ editclass(f){const c=D.classes.find(k=>k.code===S.cls);if(!c)return;const n=(f.name||'').trim();if(!n){S.err='Enter a classroom name.';return openSheet('editclass')}c.name=n;S.err='';closeSheet(true);show('classroom','none')},
+ editname(f){const n=(f.name||'').trim();if(!n){S.err='Enter your name.';return openSheet('editname')}S.user.name=n;S.err='';closeSheet(true);show('dash','none')},
+ grade(f){const x=D.subs.find(y=>y.id===S.gid);if(!x)return;x.feedback=(f.fb||'').trim();x.grades={pts:(f.pts||'').trim()};S.msg='Feedback saved.';show('grading','none')},
+ aiedit(f){const q=S.ai&&S.ai.draft&&S.ai.draft.qs[S.aiEdit];if(!q)return;const t=(f.text||'').trim();if(!t){S.err='Enter the question text.';return openSheet('aiedit')}q.text=t;q.pts=Math.max(1,Number(f.pts)||1);S.err='';closeSheet(true);show('ai','none')},
+ assign(f){const a=D.acts.find(x=>x.id===S.edit);if(!a||!f.code)return;a.assigned=f.code;(D.classes.find(k=>k.code===f.code)?.members||[]).filter(m=>m.status==='approved').forEach(m=>notify(m.uid,`${a.title} was assigned to your classroom.`,{tab:'activities'}));closeSheet(true);show('editor','none')},
+ details(f){const a=D.acts.find(x=>x.id===S.edit);if(!a)return;if(!(f.title||'').trim()){S.err='Enter a title.';return openSheet('details')}if(f.opens&&f.closes&&new Date(f.closes)<=new Date(f.opens)){S.err='The closing time must be after the opening time.';return openSheet('details')}a.title=f.title.trim();a.subject=(f.subject||'').trim();a.desc=(f.desc||'').trim();a.integrity={warnLeave:!!f.warnLeave};a.randQ=!!f.randQ;a.randC=!!f.randC;a.partial=!!f.partial;a.opens=f.opens?new Date(f.opens).getTime():0;a.closes=f.closes?new Date(f.closes).getTime():0;const d=Number(f.duration);a.duration=Number.isFinite(d)&&d>0?Math.round(d):0;S.err='';closeSheet(true);show('editor','none')},
+ aigen(f){const g=S.ai;g.prompt=(f.prompt||'').trim();g.type=f.type||g.type;g.count=Number(f.count);g.diff=f.diff||g.diff;g.lang=f.lang||g.lang;g.pts=Number(f.pts)||1;g.err='';
+  const fail=m=>{g.err=m;show('ai','none')};
+  if(g.prompt.length<8)return fail('Describe the activity in a few words first.');
+  if(!(g.count>=1&&g.count<=20))return fail('Choose between 1 and 20 questions.');
+  if(g.scenario==='unavailable')return fail('The AI service is unavailable right now (simulated). Your prompt is kept. Try again later, or create the activity manually.');
+  if(g.scenario==='nointernet')return fail('This phone has no internet for AI (simulated). Classroom Wi-Fi is not used for AI. Connect to the internet, or create the activity manually.');
+  if(g.scenario==='unsupported')return fail('This phone cannot use mobile data for AI while connected to SNTCH (simulated). Prepare drafts before pairing, or create the activity manually.');
+  if(!g.dataOk)return fail('Allow mobile data for AI above, or connect to an internet Wi-Fi network first.');
+  g.status='loading';g.draft=null;show('ai','none');const tok={};S.aiTok=tok;
+  setTimeout(()=>{if(S.aiTok!==tok||S.view!=='ai')return;g.draft={qs:Array.from({length:g.count},(_,k)=>mockQ(k,g))};g.status='draft';show('ai','none')},1200);
+ },
+ config(f){if((f.ssid||'').trim().length<3){S.err='Network name needs at least 3 characters.';return show('config','none')}if((f.pass||'').length<8){S.err='Password needs at least 8 characters.';return show('config','none')}S.hwcfg={ssid:f.ssid.trim(),pass:f.pass,channel:f.channel,note:'Saved on this device (simulated). Restart the device to apply.'};S.err='';show('config','none')},
+ passcode(f){
+  if(f.cur!==S.user.pass)S.err='Current passcode is incorrect.';
+  else if((f.np||'').length<4)S.err='New passcode needs at least 4 characters.';
+  else if(f.np!==f.np2)S.err='New passcodes do not match.';
+  else{S.user.pass=f.np;S.err='';closeSheet(true);S.tab='profile';show('dash','none');return}
+  openSheet('passcode');
+ }
+};
+document.addEventListener('input',e=>{if(e.target.name==='q'&&S.view==='dash'&&S.tab==='activities'){S.actQ=e.target.value;const l=$('#actlist');if(l)l.innerHTML=actRows()}});
+document.addEventListener('input',e=>{if(/^d[0-5]$/.test(e.target.name||'')){const n=Number(e.target.name.slice(1));e.target.value=e.target.value.replace(/\D/g,'').slice(-1);if(e.target.value)e.target.form?.querySelector('[name=d'+(n+1)+']')?.focus()}});
+document.addEventListener('keydown',e=>{if(e.target.classList?.contains('pindig')&&e.key==='Backspace'&&!e.target.value){const n=Number(e.target.name.slice(1));e.target.form?.querySelector('[name=d'+(n-1)+']')?.focus()}});
+document.addEventListener('input',e=>{if(e.target.name==='name'){const av=$('#views .photo .av');if(av)avSwap(av,e.target.value)}});
+function applyQ(t){document.querySelectorAll('#sheet [data-show]').forEach(l=>{l.hidden=!l.dataset.show.split(',').includes(t)});document.querySelectorAll('#sheet [data-hide]').forEach(l=>{l.hidden=l.dataset.hide.split(',').includes(t)});const k=$('#qhelp');if(k)k.textContent=QHELP[t]||''}
+document.addEventListener('change',e=>{if(e.target.name==='type')applyQ(e.target.value)});
+document.getElementById('importfile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+ try{const data=JSON.parse(await f.text());if(!Array.isArray(data.profiles))throw new Error('no profiles');
+  let added=0;data.profiles.forEach(p=>{if(p&&p.role&&p.user&&!D.profiles.some(x=>x.role===p.role&&x.user===p.user)){D.profiles.push(p);added++}});
+  S.msg=`Imported ${added} profile${added===1?'':'s'}.`}catch(err){S.msg='That file is not a SNTCH backup.'}
+ show(S.view==='dash'?'dash':S.view,'none')});
+function runForm(f){
+  if(!f)return;
+  const h=F[f.dataset.f];
+  if(h)h(Object.fromEntries(new FormData(f)));
+}
+document.addEventListener('click',e=>{
+  const sub=e.target.closest('button[type="submit"]');
+  if(sub){
+    const f=sub.closest('form');
+    if(f){e.preventDefault();runForm(f);return}
+  }
+  const t=e.target.closest('[data-a]');
+  if(!t)return;
+  const a=t.dataset.a;
+  if(a==='ext')X[t.dataset.x]();else A[a]?.(t);
+});
+document.addEventListener('submit',e=>{e.preventDefault();runForm(e.target)});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeSheet();return}
+  if(e.key==='Enter'&&e.target.matches('form input:not([type="checkbox"]):not([type="radio"])')){
+    const f=e.target.closest('form');
+    if(f){e.preventDefault();runForm(f)}
+  }
+});
+function fit(){const ctl=document.querySelector('.ext'),used=(ctl?ctl.offsetHeight:0)+36+40+8;const k=Math.min(1,(innerHeight-used)/844,(innerWidth-40)/390);document.documentElement.style.setProperty('--k',Math.max(.4,k).toFixed(3))}
+fit();addEventListener('resize',fit);document.fonts?.ready?.then(fit);
+document.getElementById('hwsw').addEventListener('change',e=>{S.hwNear=e.target.checked;if(S.hwNear){S.hwPin=rand6();S.hwQR='SNTCH-HW:SIM-01:'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0')}else{if(S.hw){S.hwst=S.hwst||{enroll:false,note:''};S.hwst.note='Connection lost. Turn the device on, then reconnect.';S.recoverUntil=Date.now()+300000}S.hw=false;S.hwp=null}if(S.view==='dash')show('dash','none')});
+D.profiles.push(
+ {role:'teacher',name:'Test Teacher',user:'teacher.test',pass:'1234',photo:'',teacherId:'T-TEST',schoolEmail:'teacher.test@school.example',department:'Mathematics'},
+ {role:'student',name:'Test Student',user:'student.test',pass:'1234',photo:'',schoolId:'S-TEST',schoolEmail:'student.test@school.example',course:'BSIT',year:'2',section:'B'});
+function devSync(){const d=document.getElementById('devpanel');if(d)d.hidden=location.hash!=='#dev'}
+vsMenu();
+addEventListener('hashchange',devSync);devSync();
+show('splash','none');
+</script>
+</body>
+</html>

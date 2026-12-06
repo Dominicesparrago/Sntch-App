@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+bench="$(cd "$(dirname "$0")" && pwd)"
+root="$(cd "$bench/../.." && pwd)"
+cd "$root"
+build="$root/.build/hardware_bench"
+data="${SNTCH_HARDWARE_SIM_DATA:-$build/card}"
+port="${SNTCH_HARDWARE_SIM_PORT:-8097}"
+mkdir -p "$build" "$data"
+
+src=firmware/lib/sntch_core
+panel=firmware/lib/sntch_panel/src
+qr=firmware/lib/sntch_qr/src
+cc -std=c99 -O2 -Wall -Wextra -c "$qr/qrcodegen.c" -o "$build/qr.o"
+c++ -std=c++17 -O1 -Wall -Wextra -pthread '-DINVALID_SOCKET=(-1)' \
+  -DSNTCH_HARDWARE_SIM=1 -DSNTCH_PHONE_ADMIN=1 \
+  '-DSNTCH_AP_PASSWORD="mock-sim-unused"' '-DSNTCH_TEACHER_PIN="48372659"' \
+  -I firmware/test/phone_admin_host -I firmware/src -I firmware/include \
+  -I "$src/include" -I "$panel" -I "$qr" -I firmware/phone_admin \
+  tools/host_sim/main.cpp tools/host_sim/hardware_bench.cpp \
+  firmware/phone_admin/phone_admin_panel.cpp "$src"/src/*.cpp "$build/qr.o" \
+  -lcrypto -o "$build/controller"
+
+printf 'Open http://127.0.0.1:%s for the hardware bench. Press Ctrl+C to stop.\n' "$port"
+exec "$build/controller" "$port" "$data" "$bench"

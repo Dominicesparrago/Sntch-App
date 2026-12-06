@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>SNTCH — Native screen comparison</title>
+  <style>
+    :root { color-scheme: light; font-family: "Roboto Condensed", "Arial Narrow", sans-serif; color: #022c22; background: #ecfdf5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 10% 0%, #d1fae5 0, transparent 45%), #ecfdf5; }
+    header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; padding: 1.5rem clamp(1rem, 4vw, 3rem); }
+    h1 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.4rem); }
+    p { margin: .4rem 0 0; color: #285b4a; }
+    a { color: #064e3b; }
+    .controls { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+    label { display: grid; gap: .35rem; font-weight: 600; }
+    select { min-width: min(22rem, 82vw); min-height: 44px; border: 1px solid #065f46; border-radius: .7rem; padding: .55rem .8rem; color: inherit; background: white; font: inherit; }
+    .badge { display: inline-flex; align-items: center; min-height: 2rem; border-radius: 999px; padding: .25rem .7rem; background: #a7f3d0; color: #064e3b; font-size: .9rem; }
+    main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 0 clamp(1rem, 4vw, 3rem) 2rem; align-items: start; }
+    figure { min-width: 0; margin: 0; overflow: hidden; border: 1px solid #b7e4d2; border-radius: 1.25rem; background: rgba(255,255,255,.78); box-shadow: 0 14px 36px -24px rgba(6,78,59,.45); }
+    figcaption { display: flex; justify-content: space-between; gap: .75rem; align-items: center; min-height: 3.5rem; padding: .7rem 1rem; border-bottom: 1px solid #d1fae5; font-weight: 700; }
+    .viewport { display: grid; place-items: start center; min-height: 52rem; max-height: calc(100vh - 10rem); overflow: auto; padding: 1rem; background: linear-gradient(145deg, #f0fdf7, #e4f7ed); }
+    iframe { display: block; flex: none; width: 390px; height: 844px; border: 0; border-radius: 1.5rem; background: #ecfdf5; }
+    img { display: block; width: min(100%, 390px); height: auto; border-radius: 1.5rem; background: #ecfdf5; }
+    .note { padding: .8rem 1rem 1rem; font-size: .95rem; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } .viewport { min-height: 0; max-height: none; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>SNTCH screen comparison</h1>
+      <p>Compare the approved browser reference with a rendered native Compose screen.</p>
+    </div>
+    <div class="controls">
+      <label for="screen">Native screen
+        <select id="screen" aria-controls="native-screen"></select>
+      </label>
+      <span class="badge">Static Robolectric render</span>
+    </div>
+  </header>
+  <main>
+    <figure>
+      <figcaption><span>Final HTML reference</span><a href="native-renders/final-reference.html" target="_blank" rel="noopener">Open reference</a></figcaption>
+      <div class="viewport"><iframe title="Final interactive HTML design reference" src="native-renders/final-reference.html"></iframe></div>
+      <p class="note" id="reference-note">Preview-only controls and simulated states are not native app behavior.</p>
+    </figure>
+    <figure>
+      <figcaption><span id="native-title">Splash</span><span class="badge">Android Compose screenshot</span></figcaption>
+      <div class="viewport"><img id="native-screen" src="native-renders/01-splash.png" width="390" height="844" alt="Native SNTCH splash screen rendered with Robolectric"></div>
+      <p class="note">A static Robolectric capture of the native Compose screen, not a live Android session or physical hardware result.</p>
+    </figure>
+  </main>
+  <script>
+    const screens = [
+      ['01-splash.png','Splash'],['02-intro.png','Onboarding'],['03-access.png','Role selection'],
+      ['03a-teacher-profile-login.png','Teacher local profile sign-in'],['03b-student-profile-login.png','Student local profile sign-in'],
+      ['04-teacher-login.png','Teacher sign-in'],['05-student-login.png','Student sign-in'],['06-student-login-offline.png','Student sign-in — offline'],
+      ['07-register.png','Legacy registration'],['07a-registration-wizard.png','Four-step registration'],['07b-registration-academic.png','Registration — academic details'],['07c-registration-account.png','Registration — account'],['07d-registration-review.png','Registration — review'],['08-account-help.png','Account help'],['09-pairing.png','Controller pairing'],['10-offline-banner.png','Offline banner'],
+      ['11-teacher-home.png','Teacher dashboard'],['12-classroom.png','Classroom'],['13-student-profile.png','Student profile'],['14-import-roster.png','Import roster'],['15-add-student.png','Add student'],
+      ['16-attendance.png','Attendance'],['17-learning.png','Learning library'],['18-create-activity.png','Create activity'],['19-create-exam.png','Create exam'],['20-item-detail.png','Activity detail'],
+      ['21-question-editor.png','Question editor'],['22-question-preview.png','Question preview'],['23-submissions.png','Submissions'],['24-grade.png','Grading'],['25-sessions.png','Sessions'],
+      ['26-create-session.png','Create session'],['27-records.png','Records'],['28-device.png','Device settings'],['29-teacher-account.png','Teacher account'],['30-student-home.png','Student dashboard'],
+      ['31-my-work.png','Student work'],['32-question.png','Student question'],['33-review.png','Answer review'],['34-receipt.png','Submission receipt'],['35-results.png','Student results'],['36-student-profile.png','Student profile'],['37-student-result.png','Student result detail'],
+      ['41-student-join.png','Student join classroom'],['42-student-instructions.png','Activity instructions'],['43-student-classroom.png','Student classroom'],
+      ['44-notifications.png','Notification centre'],['45-notifications-empty.png','Notification centre — empty'],['46-ai-assistant.png','AI Activity Assistant'],
+      ['38-controller-trust.png','Secure controller setup'],['39-hardware-admin-login.png','Hardware administrator sign-in'],['40-hardware-admin-dashboard.png','Hardware administrator dashboard']
+    ];
+    const select = document.querySelector('#screen');
+    const image = document.querySelector('#native-screen');
+    const title = document.querySelector('#native-title');
+    const referenceNote = document.querySelector('#reference-note');
+    const referenceGap = new Map([
+      ['44-notifications.png','Fixture notifications. Records derive from controller submissions and released results; the empty capture shows the reference empty state.'],
+      ['46-ai-assistant.png','Matches the reference composer. Generation is unavailable because no developer gateway is configured, so the native action reports that honestly instead of simulating a draft.'],
+      ['17-learning.png','Filter and row language now follow the reference (All, Drafts, Assigned, Archived; “Assigned to …”). “New examination” is a native addition for firmware exam activities.'],
+      ['42-student-instructions.png','Primary action is pinned above the navigation bar as in the reference; the body still scrolls when content is long.'],
+      ['38-controller-trust.png','Required security setup; the approved HTML has no certificate enrollment page.'],
+      ['39-hardware-admin-login.png','HTML has an admin sign-in page, but its sample credentials are removed in the app.'],
+      ['40-hardware-admin-dashboard.png','HTML admin diagnostics are simulated. Native values come only from supported firmware responses.'],
+      ['03a-teacher-profile-login.png','Role-specific local credential screen; the academic teacher ID is the only accepted profile identity.'],
+      ['03b-student-profile-login.png','Role-specific local credential screen; the academic student ID is the only accepted profile identity.'],
+      ['07a-registration-wizard.png','Four-step native registration; the account and login identity is the academic teacher/student ID. Existing capture predates this correction.'],
+      ['11-teacher-home.png','Implemented compact teacher dashboard with saved sessions, activities and controller events. Current records are not yet synchronized through HTTPS v2.'],
+      ['30-student-home.png','Implemented compact student dashboard with saved work and controller-confirmed results. Current records are not yet synchronized through HTTPS v2; firmware has no separate teacher result-release state.'],
+      ['07b-registration-academic.png','Steps 2-4 of the native wizard are the same screen with real form state; the reference has no school field on this step in the same order. Field values are fixtures, not user data.'],
+      ['07c-registration-account.png','Passcode fields are captured empty by the test harness; passcodes are never persisted in the screenshot fixtures.'],
+      ['07d-registration-review.png','Review step contains the role-specific academic ID and does not collect a separate username. Existing capture predates this correction.'],
+      ['41-student-join.png','Native join flow adds an explicit camera-permission path before scanning; the reference scanner always shows a live preview.'],
+      ['42-student-instructions.png','Native instructions show only conditions the current schema stores (rules and optional time limit) rather than the reference disclosure checklist.'],
+      ['43-student-classroom.png','Native saved-classroom view; the reference equivalent is the returning-student classroom card.'],
+    ]);
+    for (const [file, name] of screens) {
+      const option = document.createElement('option');
+      option.value = file;
+      option.textContent = name;
+      select.append(option);
+    }
+    select.addEventListener('change', () => {
+      const [file, name] = screens.find(([candidate]) => candidate === select.value);
+      image.src = `native-renders/${file}`;
+      image.alt = `Native SNTCH ${name} screen captured by Robolectric`;
+      title.textContent = name;
+      referenceNote.textContent = referenceGap.get(file)
+        ? `${referenceGap.get(file)} Static Robolectric capture; not a live Android session.`
+        : 'Final interactive HTML is the visual reference. Preview controls and simulated states are not native app behavior.';
+    });
+  </script>
+</body>
+</html>

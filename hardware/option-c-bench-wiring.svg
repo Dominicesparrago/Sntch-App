@@ -1,0 +1,364 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1010" role="img" aria-labelledby="title desc">
+<title id="title">SNTCH Option C bench wiring sheet</title>
+<desc id="desc">Labeled pin map, three five-hole breadboard strips, and a direct harness alternative. All breadboard rails are unused.</desc>
+<rect x="0" y="0" width="960" height="1010" rx="0" fill="#fff" stroke="none"/>
+<text x="32" y="48" fill="#152333" font-family="system-ui, sans-serif" font-size="29" font-weight="750" text-anchor="start">SNTCH Option C · Bench wiring sheet</text>
+<text x="32" y="76" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">Top view · Match printed pin labels · Micro-USB powers the ESP32</text>
+<text x="32" y="102" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="700" text-anchor="start">Confirm the exact breakout ratings before connecting either VCC lead.</text>
+<rect x="32" y="117" width="896" height="394" rx="10" fill="#f4f7fa" stroke="#c9d4de"/>
+<text x="60" y="147" fill="#152333" font-family="system-ui, sans-serif" font-size="17" font-weight="750" text-anchor="start">ESP32 header</text>
+<text x="330" y="147" fill="#152333" font-family="system-ui, sans-serif" font-size="17" font-weight="750" text-anchor="start">Jumper</text>
+<text x="540" y="147" fill="#152333" font-family="system-ui, sans-serif" font-size="17" font-weight="750" text-anchor="start">TFT header</text>
+<text x="748" y="147" fill="#152333" font-family="system-ui, sans-serif" font-size="17" font-weight="750" text-anchor="start">microSD header</text>
+<text x="60" y="177" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="710" text-anchor="start">5V</text>
+<path d="M275 172 L312 172" fill="none" stroke="#bc292f" stroke-width="7" stroke-linecap="round"/>
+<text x="330" y="177" fill="#bc292f" font-family="system-ui, sans-serif" font-size="15" font-weight="650" text-anchor="start">Red · direct</text>
+<text x="540" y="177" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">VCC</text>
+<text x="748" y="177" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">—</text>
+<text x="60" y="208" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="710" text-anchor="start">3V3</text>
+<path d="M275 203 L312 203" fill="none" stroke="#b04d12" stroke-width="7" stroke-linecap="round"/>
+<text x="330" y="208" fill="#b04d12" font-family="system-ui, sans-serif" font-size="15" font-weight="650" text-anchor="start">Orange · direct</text>
+<text x="540" y="208" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">—</text>
+<text x="748" y="208" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">VCC</text>
+<text x="60" y="239" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="710" text-anchor="start">GND</text>
+<path d="M275 234 L312 234" fill="none" stroke="#18202c" stroke-width="7" stroke-linecap="round"/>
+<text x="330" y="239" fill="#18202c" font-family="system-ui, sans-serif" font-size="15" font-weight="650" text-anchor="start">Black · shared</text>
+<text x="540" y="239" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">GND</text>
+<text x="748" y="239" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">GND</text>
+<text x="60" y="270" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="710" text-anchor="start">GPIO18</text>
+<path d="M275 265 L312 265" fill="none" stroke="#215db4" stroke-width="7" stroke-linecap="round"/>
+<text x="330" y="270" fill="#215db4" font-family="system-ui, sans-serif" font-size="15" font-weight="650" text-anchor="start">Blue · shared</text>
+<text x="540" y="270" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">SCK / SCL</text>
+<text x="748" y="270" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">SCK / CLK</text>
+<text x="60" y="301" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="710" text-anchor="start">GPIO23</text>
+<path d="M275 296 L312 296" fill="none" stroke="#176c48" stroke-width="7" stroke-linecap="round"/>
+<text x="330" y="301" fill="#176c48" font-family="system-ui, sans-serif" font-size="15" font-weight="650" text-anchor="start">Green · shared</text>
+<text x="540" y="301" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">MOSI / SDA</text>
+<text x="748" y="301" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">MOSI / DI</text>
+<text x="60" y="332" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="710" text-anchor="start">GPIO19</text>
+<path d="M275 327 L312 327" fill="none" stroke="#936400" stroke-width="7" stroke-linecap="round"/>
+<text x="330" y="332" fill="#936400" font-family="system-ui, sans-serif" font-size="15" font-weight="650" text-anchor="start">Yellow · direct</text>
+<text x="540" y="332" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">—</text>
+<text x="748" y="332" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">MISO / DO</text>
+<text x="60" y="363" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="710" text-anchor="start">GPIO22</text>
+<path d="M275 358 L312 358" fill="none" stroke="#723bad" stroke-width="7" stroke-linecap="round"/>
+<text x="330" y="363" fill="#723bad" font-family="system-ui, sans-serif" font-size="15" font-weight="650" text-anchor="start">Purple · direct</text>
+<text x="540" y="363" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">CS</text>
+<text x="748" y="363" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">—</text>
+<text x="60" y="394" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="710" text-anchor="start">GPIO27</text>
+<path d="M275 389 L312 389" fill="none" stroke="#ac3275" stroke-width="7" stroke-linecap="round"/>
+<text x="330" y="394" fill="#ac3275" font-family="system-ui, sans-serif" font-size="15" font-weight="650" text-anchor="start">Pink · direct</text>
+<text x="540" y="394" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">—</text>
+<text x="748" y="394" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">CS</text>
+<text x="60" y="425" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="710" text-anchor="start">GPIO21</text>
+<path d="M275 420 L312 420" fill="none" stroke="#6b7a89" stroke-width="7" stroke-linecap="round"/>
+<path d="M275 420 L312 420" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+<text x="330" y="425" fill="#6b7a89" font-family="system-ui, sans-serif" font-size="15" font-weight="650" text-anchor="start">White · direct</text>
+<text x="540" y="425" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">DC / RS / A0</text>
+<text x="748" y="425" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">—</text>
+<text x="60" y="456" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="710" text-anchor="start">GPIO17</text>
+<path d="M275 451 L312 451" fill="none" stroke="#495867" stroke-width="7" stroke-linecap="round"/>
+<text x="330" y="456" fill="#495867" font-family="system-ui, sans-serif" font-size="15" font-weight="650" text-anchor="start">Gray · direct</text>
+<text x="540" y="456" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">RESET / RST</text>
+<text x="748" y="456" fill="#152333" font-family="system-ui, sans-serif" font-size="16" font-weight="400" text-anchor="start">—</text>
+<text x="60" y="493" fill="#152333" font-family="system-ui, sans-serif" font-size="14" font-weight="400" text-anchor="start">Each row is one circuit.  — means leave that device out of the row.</text>
+<text x="32" y="551" fill="#152333" font-family="system-ui, sans-serif" font-size="23" font-weight="740" text-anchor="start">Main layout · Use three center strips</text>
+<text x="32" y="576" fill="#152333" font-family="system-ui, sans-serif" font-size="15" font-weight="400" text-anchor="start">Keep the modules beside the breadboard. Only GND, SCK and MOSI enter these strips.</text>
+<rect x="32" y="591" width="896" height="250" rx="10" fill="#f4f7fa" stroke="#c9d4de"/>
+<text x="60" y="617" fill="#152333" font-family="system-ui, sans-serif" font-size="14" font-weight="680" text-anchor="start">+ and − rails unused</text>
+<text x="260" y="609" fill="#526274" font-family="system-ui, sans-serif" font-size="12" font-weight="650" text-anchor="start">+</text>
+<path d="M280 605 L528 605" fill="none" stroke="#a7b3bf" stroke-width="1" stroke-linecap="round"/>
+<circle cx="284" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="296" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="308" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="320" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="332" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="344" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="356" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="368" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="380" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="392" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="404" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="416" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="428" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="440" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="452" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="464" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="476" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="488" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="500" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="512" cy="605" r="2.5" fill="#a7b3bf"/>
+<circle cx="524" cy="605" r="2.5" fill="#a7b3bf"/>
+<text x="260" y="623" fill="#526274" font-family="system-ui, sans-serif" font-size="12" font-weight="650" text-anchor="start">−</text>
+<path d="M280 619 L528 619" fill="none" stroke="#a7b3bf" stroke-width="1" stroke-linecap="round"/>
+<circle cx="284" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="296" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="308" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="320" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="332" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="344" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="356" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="368" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="380" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="392" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="404" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="416" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="428" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="440" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="452" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="464" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="476" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="488" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="500" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="512" cy="619" r="2.5" fill="#a7b3bf"/>
+<circle cx="524" cy="619" r="2.5" fill="#a7b3bf"/>
+<text x="590" y="617" fill="#152333" font-family="system-ui, sans-serif" font-size="14" font-weight="660" text-anchor="start">A = ESP32  ·  B = TFT  ·  C = microSD</text>
+<text x="71" y="668" fill="#152333" font-family="system-ui, sans-serif" font-size="12" font-weight="660" text-anchor="start">A</text>
+<text x="71" y="684" fill="#152333" font-family="system-ui, sans-serif" font-size="12" font-weight="660" text-anchor="start">B</text>
+<text x="71" y="700" fill="#152333" font-family="system-ui, sans-serif" font-size="12" font-weight="660" text-anchor="start">C</text>
+<text x="71" y="716" fill="#152333" font-family="system-ui, sans-serif" font-size="12" font-weight="660" text-anchor="start">D</text>
+<text x="71" y="732" fill="#152333" font-family="system-ui, sans-serif" font-size="12" font-weight="660" text-anchor="start">E</text>
+<text x="71" y="754" fill="#152333" font-family="system-ui, sans-serif" font-size="12" font-weight="660" text-anchor="start">F</text>
+<text x="71" y="766" fill="#152333" font-family="system-ui, sans-serif" font-size="12" font-weight="660" text-anchor="start">G</text>
+<text x="71" y="778" fill="#152333" font-family="system-ui, sans-serif" font-size="12" font-weight="660" text-anchor="start">H</text>
+<text x="71" y="790" fill="#152333" font-family="system-ui, sans-serif" font-size="12" font-weight="660" text-anchor="start">I</text>
+<text x="71" y="802" fill="#152333" font-family="system-ui, sans-serif" font-size="12" font-weight="660" text-anchor="start">J</text>
+<rect x="102" y="732" width="785" height="12" rx="3" fill="#d3dce5" stroke="none"/>
+<text x="875" y="741" fill="#152333" font-family="system-ui, sans-serif" font-size="9" font-weight="650" text-anchor="end">CENTER TRENCH</text>
+<text x="110" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">1</text>
+<circle cx="110" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="110" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="110" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="110" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="110" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="110" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="110" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="110" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="110" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="110" cy="798" r="3" fill="#a7b3bf"/>
+<text x="152" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">2</text>
+<circle cx="152" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="152" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="152" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="152" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="152" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="152" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="152" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="152" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="152" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="152" cy="798" r="3" fill="#a7b3bf"/>
+<text x="194" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">3</text>
+<circle cx="194" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="194" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="194" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="194" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="194" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="194" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="194" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="194" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="194" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="194" cy="798" r="3" fill="#a7b3bf"/>
+<text x="236" y="641" fill="#18202c" font-family="system-ui, sans-serif" font-size="14" font-weight="720" text-anchor="middle">GND · 4</text>
+<path d="M236 664 L236 728" fill="none" stroke="#18202c" stroke-width="2" stroke-linecap="round"/>
+<circle cx="236" cy="664" r="5" fill="#18202c"/>
+<circle cx="236" cy="680" r="5" fill="#18202c"/>
+<circle cx="236" cy="696" r="5" fill="#18202c"/>
+<circle cx="236" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="236" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="236" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="236" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="236" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="236" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="236" cy="798" r="3" fill="#a7b3bf"/>
+<text x="278" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">5</text>
+<circle cx="278" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="278" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="278" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="278" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="278" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="278" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="278" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="278" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="278" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="278" cy="798" r="3" fill="#a7b3bf"/>
+<text x="320" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">6</text>
+<circle cx="320" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="320" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="320" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="320" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="320" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="320" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="320" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="320" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="320" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="320" cy="798" r="3" fill="#a7b3bf"/>
+<text x="362" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">7</text>
+<circle cx="362" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="362" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="362" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="362" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="362" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="362" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="362" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="362" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="362" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="362" cy="798" r="3" fill="#a7b3bf"/>
+<text x="404" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">8</text>
+<circle cx="404" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="404" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="404" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="404" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="404" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="404" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="404" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="404" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="404" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="404" cy="798" r="3" fill="#a7b3bf"/>
+<text x="446" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">9</text>
+<circle cx="446" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="446" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="446" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="446" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="446" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="446" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="446" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="446" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="446" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="446" cy="798" r="3" fill="#a7b3bf"/>
+<text x="488" y="641" fill="#215db4" font-family="system-ui, sans-serif" font-size="14" font-weight="720" text-anchor="middle">SCK · 10</text>
+<path d="M488 664 L488 728" fill="none" stroke="#215db4" stroke-width="2" stroke-linecap="round"/>
+<circle cx="488" cy="664" r="5" fill="#215db4"/>
+<circle cx="488" cy="680" r="5" fill="#215db4"/>
+<circle cx="488" cy="696" r="5" fill="#215db4"/>
+<circle cx="488" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="488" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="488" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="488" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="488" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="488" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="488" cy="798" r="3" fill="#a7b3bf"/>
+<text x="530" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">11</text>
+<circle cx="530" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="530" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="530" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="530" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="530" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="530" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="530" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="530" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="530" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="530" cy="798" r="3" fill="#a7b3bf"/>
+<text x="572" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">12</text>
+<circle cx="572" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="572" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="572" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="572" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="572" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="572" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="572" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="572" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="572" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="572" cy="798" r="3" fill="#a7b3bf"/>
+<text x="614" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">13</text>
+<circle cx="614" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="614" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="614" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="614" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="614" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="614" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="614" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="614" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="614" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="614" cy="798" r="3" fill="#a7b3bf"/>
+<text x="656" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">14</text>
+<circle cx="656" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="656" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="656" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="656" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="656" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="656" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="656" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="656" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="656" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="656" cy="798" r="3" fill="#a7b3bf"/>
+<text x="698" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">15</text>
+<circle cx="698" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="698" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="698" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="698" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="698" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="698" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="698" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="698" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="698" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="698" cy="798" r="3" fill="#a7b3bf"/>
+<text x="740" y="641" fill="#176c48" font-family="system-ui, sans-serif" font-size="14" font-weight="720" text-anchor="middle">MOSI · 16</text>
+<path d="M740 664 L740 728" fill="none" stroke="#176c48" stroke-width="2" stroke-linecap="round"/>
+<circle cx="740" cy="664" r="5" fill="#176c48"/>
+<circle cx="740" cy="680" r="5" fill="#176c48"/>
+<circle cx="740" cy="696" r="5" fill="#176c48"/>
+<circle cx="740" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="740" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="740" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="740" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="740" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="740" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="740" cy="798" r="3" fill="#a7b3bf"/>
+<text x="782" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">17</text>
+<circle cx="782" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="782" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="782" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="782" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="782" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="782" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="782" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="782" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="782" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="782" cy="798" r="3" fill="#a7b3bf"/>
+<text x="824" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">18</text>
+<circle cx="824" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="824" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="824" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="824" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="824" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="824" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="824" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="824" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="824" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="824" cy="798" r="3" fill="#a7b3bf"/>
+<text x="866" y="650" fill="#152333" font-family="system-ui, sans-serif" font-size="10" font-weight="400" text-anchor="middle">19</text>
+<circle cx="866" cy="664" r="3" fill="#a7b3bf"/>
+<circle cx="866" cy="680" r="3" fill="#a7b3bf"/>
+<circle cx="866" cy="696" r="3" fill="#a7b3bf"/>
+<circle cx="866" cy="712" r="3" fill="#a7b3bf"/>
+<circle cx="866" cy="728" r="3" fill="#a7b3bf"/>
+<circle cx="866" cy="750" r="3" fill="#a7b3bf"/>
+<circle cx="866" cy="762" r="3" fill="#a7b3bf"/>
+<circle cx="866" cy="774" r="3" fill="#a7b3bf"/>
+<circle cx="866" cy="786" r="3" fill="#a7b3bf"/>
+<circle cx="866" cy="798" r="3" fill="#a7b3bf"/>
+<text x="60" y="824" fill="#152333" font-family="system-ui, sans-serif" font-size="14" font-weight="400" text-anchor="start">Filled holes take jumpers. Keep D/E, the far side of the trench and all rails empty.</text>
+<text x="32" y="879" fill="#152333" font-family="system-ui, sans-serif" font-size="23" font-weight="740" text-anchor="start">Alternative · Skip the breadboard</text>
+<text x="32" y="904" fill="#152333" font-family="system-ui, sans-serif" font-size="15" font-weight="400" text-anchor="start">Use one insulated splitter per shared pin. Everything marked “direct” stays point to point.</text>
+<text x="60" y="955" fill="#18202c" font-family="system-ui, sans-serif" font-size="15" font-weight="700" text-anchor="start">GND</text>
+<path d="M136 950 L170 950" fill="none" stroke="#18202c" stroke-width="3" stroke-linecap="round"/>
+<path d="M170 935 L170 968" fill="none" stroke="#18202c" stroke-width="3" stroke-linecap="round"/>
+<path d="M170 935 L194 935" fill="none" stroke="#18202c" stroke-width="3" stroke-linecap="round"/>
+<path d="M170 968 L194 968" fill="none" stroke="#18202c" stroke-width="3" stroke-linecap="round"/>
+<text x="203" y="941" fill="#152333" font-family="system-ui, sans-serif" font-size="14" font-weight="400" text-anchor="start">TFT GND</text>
+<text x="203" y="974" fill="#152333" font-family="system-ui, sans-serif" font-size="14" font-weight="400" text-anchor="start">SD GND</text>
+<text x="348" y="955" fill="#215db4" font-family="system-ui, sans-serif" font-size="15" font-weight="700" text-anchor="start">GPIO18</text>
+<path d="M424 950 L458 950" fill="none" stroke="#215db4" stroke-width="3" stroke-linecap="round"/>
+<path d="M458 935 L458 968" fill="none" stroke="#215db4" stroke-width="3" stroke-linecap="round"/>
+<path d="M458 935 L482 935" fill="none" stroke="#215db4" stroke-width="3" stroke-linecap="round"/>
+<path d="M458 968 L482 968" fill="none" stroke="#215db4" stroke-width="3" stroke-linecap="round"/>
+<text x="491" y="941" fill="#152333" font-family="system-ui, sans-serif" font-size="14" font-weight="400" text-anchor="start">TFT SCK</text>
+<text x="491" y="974" fill="#152333" font-family="system-ui, sans-serif" font-size="14" font-weight="400" text-anchor="start">SD SCK</text>
+<text x="636" y="955" fill="#176c48" font-family="system-ui, sans-serif" font-size="15" font-weight="700" text-anchor="start">GPIO23</text>
+<path d="M712 950 L746 950" fill="none" stroke="#176c48" stroke-width="3" stroke-linecap="round"/>
+<path d="M746 935 L746 968" fill="none" stroke="#176c48" stroke-width="3" stroke-linecap="round"/>
+<path d="M746 935 L770 935" fill="none" stroke="#176c48" stroke-width="3" stroke-linecap="round"/>
+<path d="M746 968 L770 968" fill="none" stroke="#176c48" stroke-width="3" stroke-linecap="round"/>
+<text x="779" y="941" fill="#152333" font-family="system-ui, sans-serif" font-size="14" font-weight="400" text-anchor="start">TFT MOSI</text>
+<text x="779" y="974" fill="#152333" font-family="system-ui, sans-serif" font-size="14" font-weight="400" text-anchor="start">SD MOSI</text>
+</svg>

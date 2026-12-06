@@ -10,13 +10,17 @@ namespace sntch_fw {
 class AccessPoint {
  public:
   bool begin();
+  void end();
   bool isRunning() const;
   int clientCount() const;
   String ssid() const { return ssid_; }
   String ip() const;
+  void prepareSessionPin();
+  const char* sessionPin() const { return sessionPin_; }
 
  private:
   String ssid_;
+  char sessionPin_[9]{};
 };
 
 }  // namespace sntch_fw

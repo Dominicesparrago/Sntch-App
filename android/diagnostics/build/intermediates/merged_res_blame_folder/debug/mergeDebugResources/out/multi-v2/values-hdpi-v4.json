@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.sntch.diagnostics-mergeDebugResources-41:/values-hdpi-v4/values-hdpi-v4.xml",
+            "map": [
+                {
+                    "source": "/var/home/glitchzph/.gradle/caches/9.5.0/transforms/276e14eba7b095c0e1787d475ad1f7e2/transformed/appcompat-1.1.0/res/values-hdpi-v4/values-hdpi-v4.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "6",
+                        "endColumns": "13",
+                        "endOffsets": "327"
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
-# Builds the portable core, runs its native tests, builds the host simulator and
-# runs the end-to-end HTTP suite (fresh data directory each run).
+# Builds the host simulator and runs the HTTP end-to-end suite against it.
+# The portable core unit suite is compiled separately; see docs/TESTING.md.
+#
+#   bash tools/native_build.sh
+#
+# Works on Linux and on MSYS2/Git-Bash on Windows. The end-to-end suite
+# starts the simulator itself, so nothing has to be running beforehand.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -8,22 +13,30 @@ cd "$ROOT"
 
 # MSYS2's cc1plus needs its DLL directory on PATH; without this g++ fails with
 # exit 127 and no diagnostic.
-export PATH="/c/msys64/mingw64/bin:/c/msys64/usr/bin:$PATH"
+if [ -d /c/msys64/mingw64/bin ]; then
+  export PATH="/c/msys64/mingw64/bin:/c/msys64/usr/bin:$PATH"
+fi
 
 mkdir -p .build
 
-echo "== core tests =="
-g++ -std=c++11 -Wall -Wextra -I firmware/include -I firmware/lib/sntch_core/include \
-  firmware/test/core_tests.cpp firmware/lib/sntch_core/src/*.cpp \
-  -o .build/core_tests.exe
-./.build/core_tests.exe
+EXE_SUFFIX=""
+CXXFLAGS="-std=c++17 -O1 -Wall -Wextra"
+if [ "$(uname -s)" = "MINGW"* ] || [ "$(uname -s)" = "MSYS"* ]; then
+  EXE_SUFFIX=".exe"
+  CXXFLAGS="$CXXFLAGS -lws2_32"
+else
+  CXXFLAGS="$CXXFLAGS -DINVALID_SOCKET='(-1)' -pthread"
+fi
 
-echo
 echo "== host simulator =="
-g++ -std=c++17 -Wall -Wextra -I firmware/lib/sntch_core/include \
+# shellcheck disable=SC2086
+g++ $CXXFLAGS -I firmware/lib/sntch_core/include \
   tools/host_sim/main.cpp firmware/lib/sntch_core/src/*.cpp \
-  -o .build/host_sim.exe -lws2_32
+  -o ".build/host_sim$EXE_SUFFIX"
 
 echo
-echo "== end-to-end =="
-python tools/e2e_test.py
+echo "== end-to-end protocol suite =="
+SNTCH_SIM_EXE="$ROOT/.build/host_sim$EXE_SUFFIX" \
+  SNTCH_E2E_DATA="$ROOT/.build/e2e-data" \
+  SNTCH_E2E_PORT="${SNTCH_E2E_PORT:-8099}" \
+  python3 tools/e2e_test.py

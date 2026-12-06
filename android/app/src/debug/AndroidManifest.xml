@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Screenshot host. Hardware acceleration is off so Robolectric can draw
+         the real Compose tree into a software bitmap. Debug-only. -->
+    <application>
+        <activity
+            android:name=".ShotActivity"
+            android:exported="false"
+            android:hardwareAccelerated="false"
+            android:theme="@style/Theme.Sntch" />
+    </application>
+</manifest>

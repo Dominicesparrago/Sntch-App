@@ -3,105 +3,207 @@ package com.sntch.app.data
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Parses responses captured from the actual firmware core (via tools/host_sim)
- * with the Android models. This is the C++ <-> Kotlin protocol compatibility
- * check: if either side renames a field, these tests fail.
- *
- * Regenerate with: python tools/capture_fixtures.py
+ * Parses payloads captured from the running controller
+ * (docs/PROTOCOL.md, android/app/src/test/resources/controller).
+ * A renamed or retyped field fails here instead of producing an empty screen.
  */
 class WireFixtureTest {
 
-    private fun fixture(name: String): String =
-        javaClass.classLoader!!.getResourceAsStream("controller/$name")!!
-            .bufferedReader()
-            .use { it.readText() }
-
-    private fun json(name: String) = JSONObject(fixture(name))
-
-    @Test
-    fun `health response from the real controller parses`() {
-        val health = json("health.json")
-        assertTrue(health.getBoolean("ok"))
-        assertEquals(2, health.getInt("students"))
-        assertFalse(health.getBoolean("storageError"))
-        assertEquals("0.1.0-host-sim", health.str("firmware"))
-        assertTrue(health.str("deviceName").startsWith("SNTCH-"))
+    private fun fixture(name: String): JSONObject {
+        val stream = javaClass.classLoader?.getResourceAsStream("controller/$name")
+        assertNotNull("missing fixture $name", stream)
+        return JSONObject(stream!!.bufferedReader().use { it.readText() })
     }
 
     @Test
-    fun `teacher snapshot from the real controller parses`() {
-        val state = TeacherState.parse(json("teacher_state.json"))
-        assertEquals(2, state.students.size)
-        assertEquals("Ana Cruz", state.students.first().name)
-        assertEquals(1, state.exams.size)
-        val exam = state.exams.single()
+    fun healthKeepsDeviceIdentityAndCounts() {
+        val health = Health.parse(fixture("health.json"), latencyMs = 12)
+        assertEquals("SNTCH-SIM", health.name)
+        assertEquals("0.1.0-host-sim", health.firmware)
+        assertEquals("SNTCH-EXAM", health.ssid)
+        assertEquals(2, health.students)
+        assertEquals(2, health.activeSessions)
+        assertEquals(200_000L, health.freeHeap)
+        assertEquals(12, health.latencyMs)
+    }
+
+    @Test
+    fun teacherSnapshotParsesRosterItemsSessionsAndResults() {
+        val snapshot = TeacherSnapshot.parse(fixture("teacher_state.json"), latencyMs = 8, nowMs = 1_000)
+
+        assertEquals(2, snapshot.students.size)
+        assertEquals("Ana Cruz", snapshot.students.first().name)
+        assertEquals("001", snapshot.students.first().number)
+
+        // Activities and exams share one list; the kind keeps the endpoints apart.
+        assertEquals(1, snapshot.activities.size)
+        val exam = snapshot.activities.first()
+        assertEquals("exam:1", exam.key)
+        assertTrue(exam.isExam)
+        assertEquals("active", exam.status)
+        assertEquals(10, exam.durationMin)
         assertEquals(2, exam.questions.size)
-        assertEquals(listOf("Light", "Sound"), exam.questions.first().options)
-        assertEquals(0, exam.questions.first().correct)
-        assertEquals("Photosynthesis check", exam.title)
 
-        assertEquals(1, state.sessions.size)
-        val session = state.sessions.single()
+        val mc = exam.questions[0]
+        assertTrue(mc.isMultipleChoice)
+        assertEquals("Multiple choice", mc.label)
+        assertEquals(0, mc.correct)
+        assertEquals(listOf("Light", "Sound"), mc.options)
+
+        val text = exam.questions[1]
+        assertTrue(text.isText)
+        assertEquals("Identification", text.label)
+        assertEquals(listOf("Oxygen", "O2"), text.keys)
+
+        val session = snapshot.sessions.single()
         assertTrue(session.code.startsWith("SNT-"))
-        assertEquals("exam", session.refType)
-        assertTrue(session.joined.isNotEmpty())
+        assertEquals(4, session.code.length - "SNT-".length)
+        assertEquals("live", session.state)
+        assertTrue(session.isOpen)
+        assertTrue(session.isLive)
+        assertEquals(listOf(1), session.joined)
 
-        assertEquals(1, state.submissions.size)
-        assertEquals(100, state.submissions.single().percent)
-        assertEquals("SNTCH-SIM", state.device.name)
+        val submission = snapshot.submissions.single()
+        assertEquals("graded", submission.status)
+        assertEquals(2, submission.score)
+        assertEquals(2, submission.total)
+        assertEquals(100, submission.percent)
+        assertTrue(submission.passed)
+        // Exam submissions stay "graded"; only activities become "reviewed".
+        assertFalse(submission.reviewed)
+
+        assertNotNull(snapshot.device)
+        assertEquals("SNTCH-SIM", snapshot.device!!.name)
+        assertEquals(6, snapshot.events.size)
+
+        assertTrue(snapshot.showCorrect)
     }
 
     @Test
-    fun `teacher submission detail from the real controller has prompts but no keys`() {
-        val raw = json("teacher_submission.json")
-        val detail = SubmissionDetail.parse(raw)
-        assertEquals(2, detail.questions.size)
-        assertEquals("What do chloroplasts capture?", detail.questions[0].prompt)
-        assertEquals(-1, detail.questions[0].correct)
-        assertTrue(detail.questions[0].keys.isEmpty())
+    fun studentSnapshotParsesWorkSessionAndResults() {
+        val snapshot = StudentSnapshot.parse(fixture("student_state.json"))
+
+        assertEquals("Ana Cruz", snapshot.me.name)
+        assertEquals("9-A", snapshot.me.section)
+        assertNull(snapshot.activeAttempt)
+
+        val work = snapshot.availableWork.single()
+        assertEquals("exam:1", work.key)
+        assertEquals("exam", work.kind)
+        assertEquals(2, work.questionCount)
+        assertTrue(work.submitted)
+
+        val session = snapshot.session
+        assertNotNull(session)
+        assertTrue(session!!.code.startsWith("SNT-"))
+        assertTrue(session.isOpen)
+
+        assertEquals(1, snapshot.submissions.size)
+        assertEquals("graded", snapshot.submissions.first().status)
+        assertTrue(snapshot.showCorrect)
+    }
+
+    @Test
+    fun examStartParsesAttemptWithoutAnswerKeys() {
+        val json = fixture("exam_start.json")
+        val attempt = ExamAttempt.parse(json.getJSONObject("attempt"))
+
+        assertEquals(1, attempt.examId)
+        assertEquals("Photosynthesis check", attempt.title)
+        assertEquals(600, attempt.remainingSec)
+        assertEquals(2, attempt.questions.size)
+        assertTrue(attempt.answers.isEmpty())
+        // The controller must not leak the key before submission.
+        assertEquals(-1, attempt.questions[0].correct)
+        assertTrue(attempt.questions[0].keys.isEmpty())
+    }
+
+    @Test
+    fun studentSubmissionDetailParsesAnswersAndVisibleKeys() {
+        val detail = SubmissionDetail.parse(fixture("student_submission.json"))
+
         assertEquals("0", detail.answers["1"])
-        assertEquals(100, detail.summary.percent)
-    }
-
-    @Test
-    fun `student submission detail exposes keys when the policy allows`() {
-        val detail = SubmissionDetail.parse(json("student_submission.json"))
-        assertTrue(detail.answersVisible)
-        assertEquals("What do chloroplasts capture?", detail.questionFor("1")?.prompt)
-        assertEquals(0, detail.questionFor("1")?.correct)
         assertEquals("oxygen", detail.answers["2"])
-        assertTrue(detail.summary.passed)
+        assertEquals("graded", detail.summary.status)
+        assertEquals(2, detail.summary.score)
+        assertTrue(detail.answersVisible)
+        assertEquals(2, detail.questions.size)
+        assertEquals(0, detail.questions[0].correct)
+        assertEquals(listOf("Oxygen", "O2"), detail.questions[1].keys)
     }
 
     @Test
-    fun `student state from the real controller parses`() {
-        val state = StudentState.parse(json("student_state.json"))
-        assertEquals("Ana Cruz", state.me.name)
-        assertEquals("9-A", state.me.section)
-        assertEquals("live", state.session?.state)
-        assertTrue(state.session?.code?.startsWith("SNT-") == true)
-        assertEquals(1, state.mySubmissions.size)
-        assertEquals(100, state.mySubmissions.single().percent)
-        assertNull(state.activeAttempt)
-        assertTrue(state.availableWork.all { it.submitted })
+    fun teacherSubmissionDetailDefaultsKeysToVisible() {
+        val detail = SubmissionDetail.parse(fixture("teacher_submission.json"))
+        assertTrue(detail.answersVisible)
+        assertEquals("oxygen", detail.answers["2"])
+        assertEquals(2, detail.questions.size)
     }
 
     @Test
-    fun `exam start response from the real controller never carries answer keys`() {
-        val attempt = json("exam_start.json").getJSONObject("attempt")
-        val questions = attempt.getJSONArray("questions")
-        assertEquals(2, questions.length())
-        for (index in 0 until questions.length()) {
-            val question = questions.getJSONObject(index)
-            assertFalse(question.has("correct"))
-            assertFalse(question.has("keys"))
-            assertTrue(question.getString("prompt").isNotEmpty())
-        }
-        assertTrue(attempt.getInt("remainingSec") > 0)
+    fun activitySubmissionWaitsForReviewAndThenIsMarkedReviewed() {
+        val pending = SubmissionDetail.parse(fixture("activity_submission_pending.json"))
+        assertEquals("pending", pending.summary.status)
+        // "pending" on the controller means "waiting for the teacher", not
+        // "waiting to sync". Only the local pending-sync flag means that.
+        assertFalse(pending.summary.reviewed)
+        assertEquals("activity", pending.summary.refType)
+        assertEquals(0, pending.summary.total)
+
+        val reviewed = SubmissionDetail.parse(fixture("activity_submission_reviewed.json"))
+        assertEquals("reviewed", reviewed.summary.status)
+        assertTrue(reviewed.summary.reviewed)
+    }
+
+    @Test
+    fun teacherSnapshotAfterReviewKeepsTheReviewedStatus() {
+        val snapshot = TeacherSnapshot.parse(fixture("teacher_state_after_review.json"), latencyMs = 8, nowMs = 1_000)
+        val activity = snapshot.submissions.single { it.refType == "activity" }
+        assertEquals("reviewed", activity.status)
+        assertTrue(activity.reviewed)
+        val exam = snapshot.submissions.single { it.refType == "exam" }
+        assertEquals("graded", exam.status)
+        assertFalse(exam.reviewed)
+    }
+
+    @Test
+    fun missingFieldsFallBackWithoutInventingData() {
+        val empty = JSONObject()
+
+        assertEquals("", Student.parse(empty).name)
+        assertEquals("mc", Question.parse(empty).type)
+        assertEquals(-1, Question.parse(empty).correct)
+
+        val item = Item.parse(empty)
+        assertEquals("activity", item.kind)
+        assertEquals("draft", item.status)
+        assertEquals(0, item.questionCount)
+
+        val session = Session.parse(empty)
+        assertEquals("ready", session.state)
+        // A session without a state is treated as ready, not as live.
+        assertTrue(session.isOpen)
+        assertFalse(session.isLive)
+
+        val detail = SubmissionDetail.parse(empty)
+        assertTrue(detail.answers.isEmpty())
+        assertTrue(detail.questions.isEmpty())
+        assertTrue(detail.answersVisible)
+    }
+
+    @Test
+    fun itemWithoutKindInfersExamFromDuration() {
+        val exam = Item.parse(JSONObject().put("id", 4).put("title", "Quiz").put("durationMin", 15))
+        assertEquals("exam", exam.kind)
+        assertEquals("exam:4", exam.key)
+
+        val activity = Item.parse(JSONObject().put("id", 5).put("title", "Worksheet"))
+        assertEquals("activity", activity.kind)
     }
 }

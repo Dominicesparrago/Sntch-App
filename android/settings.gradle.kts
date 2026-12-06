@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "SNTCH"
-include(":app")
+include(":app", ":diagnostics")

@@ -7,7 +7,7 @@ const SNTCH_BREADBOARDS = (() => {
       top:[46,58,70,82,94].map(d=>y+d), bottom:[141,153,165,177,189].map(d=>y+d),
       gnd:mini?null:y+219, vcc:mini?null:y+237, groundStrip:7};
   };
-  function draw(g,b,buttonColumns=[],markedColumns=buttonColumns) {
+  function draw(g,b,buttonColumns=[],markedColumns=buttonColumns,{groundOnly=false}={}) {
     const {x,y,w,h,col,columns,top,bottom,gnd,vcc,railHoles,railCol}=b, mini=b.kind==='mini';
     const svg=(tag,attrs,label)=>{
       const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -22,7 +22,8 @@ const SNTCH_BREADBOARDS = (() => {
     const bar=(a,c,y,color,type)=>svg('path',{d:`M${a} ${y}H${c}`,fill:'none',stroke:color,'stroke-width':1.5,'data-rail':type});
     rect(x,y,w,h,'#cad9cd',9,'#edf3e6','outline');
     rect(x+10,y+108,w-20,20,'#9caea0',3);
-    text(x+13,y+21,mini?'MINI BREADBOARD · NO RAILS':'HALF-SIZE BREADBOARD · POWER RAILS',mini?12:13);
+    text(x+13,y+21,mini?'MINI BREADBOARD · NO RAILS':
+      groundOnly?'HALF-SIZE BREADBOARD · ONLY GND CONNECTED':'HALF-SIZE BREADBOARD · POWER RAILS',mini?12:13);
     for(const i of buttonColumns) {
       rect(col(i)-4,top[0]-5,8,top[4]-top[0]+10,'#abc995',2);
       rect(col(i)-4,bottom[0]-5,8,bottom[4]-bottom[0]+10,'#b5c4c8',2);
@@ -34,13 +35,15 @@ const SNTCH_BREADBOARDS = (() => {
       rect(gx-5,bottom[0]-6,10,bottom[4]-bottom[0]+12,'#99b5b3',3,'#376972');
       text(x+w/2,y+h-6,'SHADED LOWER STRIP = COMMON GND',9,'#234952','middle');
     } else {
-      for(const [rail,color] of [[gnd,'#30576d'],[vcc,'#b8634b']]) {
+      for(const [rail,color] of [[gnd,'#30576d'],[vcc,groundOnly?'#78857c':'#b8634b']]) {
         bar(railCol(0),railCol(railHoles-1),rail-7,color,'continuous');
         bar(railCol(0),railCol(11),rail-7,color,'split');
         bar(railCol(12),railCol(railHoles-1),rail-7,color,'split');
         for(let i=0;i<railHoles;++i) rect(railCol(i)-2,rail-2,4,4,'#3b5148',1);
       }
-      text(x+7,gnd+3,'− GND',8,'#294954'); text(x+7,vcc+3,'+ 3V3',8,'#84351e');
+      text(x+7,gnd+3,'− GND',8,'#294954');
+      text(x+7,vcc+3,groundOnly?'+':'+ 3V3',8,groundOnly?'#44564a':'#84351e');
+      if(groundOnly) text(x+w-36,vcc+3,'Unused',8,'#44564a','middle');
     }
     for(let i=0;i<columns;++i) {
       const a=col(i);

@@ -85,13 +85,13 @@ std::string Classroom::newToken() {
 }
 
 std::string Classroom::newSessionCode() {
-  static const char* alphabet = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  static const char alphabet[] = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   for (int attempt = 0; attempt < 64; ++attempt) {
-    std::string code = "SNT-";
-    for (int k = 0; k < 4; ++k) code.push_back(alphabet[rand32() % 31]);
+    std::string code = "SNT";
+    for (int k = 0; k < 5; ++k) code.push_back(alphabet[rand32() % (sizeof(alphabet) - 1)]);
     if (!findSessionByCode(code)) return code;
   }
-  return "SNT-" + formatCode(rand32() % 10000);
+  return "";
 }
 
 bool Classroom::validText(const std::string& s, size_t min, size_t max) {
@@ -107,6 +107,30 @@ std::string Classroom::trimLower(const std::string& s) {
     if (out[k] >= 'A' && out[k] <= 'Z') out[k] = static_cast<char>(out[k] - 'A' + 'a');
   }
   return out;
+}
+
+static bool validSchoolEmail(const std::string& s) {
+  if (s.size() > 160) return false;
+  const size_t at = s.find('@');
+  if (at == std::string::npos || at == 0 || s.find('@', at + 1) != std::string::npos) return false;
+  const size_t dot = s.find('.', at + 1);
+  if (dot == std::string::npos || dot == at + 1 || s.back() == '.') return false;
+  for (size_t k = 0; k < s.size(); ++k) {
+    const char c = s[k];
+    const bool letterOrDigit = (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9');
+    if (!letterOrDigit && c != '.' && c != '-' && c != '@' && !(k < at && (c == '+' || c == '_' || c == '\''))) return false;
+  }
+  return true;
+}
+
+Result Classroom::checkStudentRegistration(const std::string& number, const std::string& email) {
+  const std::string normalized = trimLower(email);
+  if (!validText(number, 1, 20) || number.find_first_not_of("0123456789") != std::string::npos || !validSchoolEmail(normalized))
+    return Result::fail(400, "BAD_REQUEST", "Enter a digits-only student number and a valid school email.");
+  const Student* student = findStudentByNumber(number);
+  if (!student || student->email.empty() || student->email != normalized)
+    return Result::fail(404, "ROSTER_MISMATCH", "The details did not match the roster. Ask your teacher to check your student number and email.");
+  return Result::good();
 }
 
 bool Classroom::validSection(const std::string& s) {
@@ -283,6 +307,7 @@ bool Classroom::save() {
     s.set("number", Json::makeString(students_[k].number));
     s.set("name", Json::makeString(students_[k].name));
     s.set("section", Json::makeString(students_[k].section));
+    if (!students_[k].email.empty()) s.set("email", Json::makeString(students_[k].email));
     students.push(s);
   }
   root.set("students", students);
@@ -476,6 +501,7 @@ bool Classroom::load() {
       st.number = s.str("number");
       st.name = s.str("name");
       st.section = s.str("section");
+      st.email = trimLower(s.str("email"));
       if (st.id && !st.name.empty()) students_.push_back(st);
     }
   }
@@ -818,8 +844,8 @@ Json Classroom::teacherSnapshot(Ms now, const DeviceInfo& info) const {
   device.set("firmware", Json::makeString(info.firmware));
   device.set("uptimeMs", Json(static_cast<double>(now)));
   device.set("freeHeap", Json(static_cast<int>(info.freeHeap)));
-  device.set("storageUsed", Json(static_cast<int>(info.storageUsed)));
-  device.set("storageTotal", Json(static_cast<int>(info.storageTotal)));
+  device.set("storageUsed", Json::makeNumber(info.storageUsed));
+  device.set("storageTotal", Json::makeNumber(info.storageTotal));
   device.set("storageError", Json(storageError_));
   device.set("students", Json(static_cast<int>(students_.size())));
   Json open = Json::array();
@@ -837,6 +863,7 @@ Json Classroom::teacherSnapshot(Ms now, const DeviceInfo& info) const {
     s.set("number", Json::makeString(students_[k].number));
     s.set("name", Json::makeString(students_[k].name));
     s.set("section", Json::makeString(students_[k].section));
+    if (!students_[k].email.empty()) s.set("email", Json::makeString(students_[k].email));
     students.push(s);
   }
   root.set("students", students);
@@ -920,6 +947,8 @@ Result Classroom::addStudents(const Json& body, int& added, int& updated) {
   if (!list || !list->isArray()) return Result::fail(400, "BAD_REQUEST", "students[] is required.");
   if (list->items.size() > limits::kStudents)
     return Result::fail(400, "BAD_REQUEST", "At most 50 students per import.");
+  std::vector<Student> staged = students_;
+  unsigned stagedNextStudentId = nextStudentId_;
   added = 0;
   updated = 0;
   for (size_t k = 0; k < list->items.size(); ++k) {
@@ -927,26 +956,45 @@ Result Classroom::addStudents(const Json& body, int& added, int& updated) {
     std::string number = s.str("number");
     std::string name = s.str("name");
     std::string section = s.str("section");
+    const std::string email = trimLower(s.str("email"));
     if (!validText(number, 1, 20) || !validText(name, 1, 60) || !validSection(section))
       return Result::fail(400, "BAD_REQUEST", "Each student needs number (1-20), name (1-60), section.");
-    Student* existing = findStudentByNumber(number);
+    Student* existing = 0;
+    for (size_t j = 0; j < staged.size(); ++j) {
+      if (staged[j].number == number) {
+        existing = &staged[j];
+        break;
+      }
+    }
+    if (s.find("email") && (!validSchoolEmail(email) ||
+        (!existing && number.find_first_not_of("0123456789") != std::string::npos)))
+      return Result::fail(400, "BAD_REQUEST", "New student numbers must use only digits. Enter a valid school email.");
     if (existing) {
       existing->name = name;
       existing->section = section;
+      if (!email.empty()) existing->email = email;
       ++updated;
     } else {
-      if (students_.size() >= limits::kStudents)
+      if (staged.size() >= limits::kStudents)
         return Result::fail(409, "CAPACITY_REACHED", "This controller supports 50 students.");
       Student st;
-      st.id = nextStudentId_++;
+      st.id = stagedNextStudentId++;
       st.number = number;
       st.name = name;
       st.section = section;
-      students_.push_back(st);
+      st.email = email;
+      staged.push_back(st);
       ++added;
     }
   }
-  if (!save()) return Result::fail(500, "STORAGE_FULL", "Could not save the roster.");
+  const unsigned oldNextStudentId = nextStudentId_;
+  students_.swap(staged);
+  nextStudentId_ = stagedNextStudentId;
+  if (!save()) {
+    students_.swap(staged);
+    nextStudentId_ = oldNextStudentId;
+    return Result::fail(500, "STORAGE_FULL", "Could not save the roster.");
+  }
   return Result::good();
 }
 
@@ -1095,8 +1143,9 @@ Result Classroom::createSession(const Json& body, Ms now, unsigned& id) {
     return Result::fail(409, "CAPACITY_REACHED", "At most 4 open sessions at once.");
 
   Session s;
-  s.id = nextSessionId_++;
   s.code = newSessionCode();
+  if (s.code.empty()) return Result::fail(503, "CODE_UNAVAILABLE", "Could not allocate a session code. Try again.");
+  s.id = nextSessionId_++;
   s.refType = refType;
   s.refId = refId;
   s.title = item->title;
@@ -1492,10 +1541,21 @@ Result Classroom::join(const std::string& code, const std::string& number, Ms no
   if (st->section != s->target)
     return Result::fail(403, "SECTION_MISMATCH", "This session is for another section.");
 
+  bool already = false;
+  for (size_t k = 0; k < s->joined.size(); ++k)
+    if (s->joined[k] == st->id) already = true;
+  if (!already && s->joined.size() >= limits::kStudents)
+    return Result::fail(409, "CAPACITY_REACHED", "This session is full.");
+
   // A student belongs to at most one open session. Joining another one moves
   // them, which keeps recovery sane after a restart dropped their RAM token but
   // preserved membership. An examination in progress pins them in place.
+  std::vector<std::vector<unsigned> > oldMemberships;
+  oldMemberships.reserve(sessions_.size());
+  for (size_t k = 0; k < sessions_.size(); ++k) oldMemberships.push_back(sessions_[k].joined);
+  std::vector<Json> oldEvents = events_;
   bool switched = false;
+  bool changed = false;
   for (size_t k = 0; k < sessions_.size(); ++k) {
     Session& other = sessions_[k];
     if (other.id == s->id || !isOpenState(effectiveState(other, now))) continue;
@@ -1512,21 +1572,23 @@ Result Classroom::join(const std::string& code, const std::string& number, Ms no
       if (other.joined[j] == st->id) {
         other.joined.erase(other.joined.begin() + static_cast<long>(j));
         switched = true;
+        changed = true;
         break;
       }
     }
   }
-  if (switched) logEvent(now, "info", st->name + " switched to " + s->code);
-
-  bool already = false;
-  for (size_t k = 0; k < s->joined.size(); ++k)
-    if (s->joined[k] == st->id) already = true;
   if (!already) {
-    if (s->joined.size() >= limits::kStudents)
-      return Result::fail(409, "CAPACITY_REACHED", "This session is full.");
     s->joined.push_back(st->id);
-    logEvent(now, "ok", st->name + " joined " + s->code);
-    if (!save()) return Result::fail(500, "STORAGE_FULL", "Could not record your join.");
+    changed = true;
+  }
+  if (changed) {
+    if (switched) logEvent(now, "info", st->name + " switched to " + s->code);
+    if (!already) logEvent(now, "ok", st->name + " joined " + s->code);
+    if (!save()) {
+      for (size_t k = 0; k < sessions_.size(); ++k) sessions_[k].joined.swap(oldMemberships[k]);
+      events_.swap(oldEvents);
+      return Result::fail(500, "STORAGE_FULL", "Could not record your join.");
+    }
   }
 
   if (studentTokens_.size() >= limits::kTokens) studentTokens_.erase(studentTokens_.begin());
@@ -2032,6 +2094,75 @@ Result Classroom::leave(unsigned studentId, Ms now) {
   return Result::good();
 }
 
+Result Classroom::reportIntegrity(const std::string& token, unsigned examId,
+                                  const std::string& eventType, const std::string& reportId, Ms now) {
+  StudentToken* auth = findStudentToken(token);
+  if (!auth || now >= auth->expiresMs)
+    return Result::fail(401, "UNAUTHORIZED", "Student session expired. Join again to sync this report.");
+
+  if (reportId.empty() || reportId.size() > 64)
+    return Result::fail(400, "BAD_REQUEST", "clientKey must contain 1 to 64 safe characters.");
+  for (size_t k = 0; k < reportId.size(); ++k) {
+    const char c = reportId[k];
+    if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+          (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.'))
+      return Result::fail(400, "BAD_REQUEST", "clientKey contains an invalid character.");
+  }
+
+  const char* label = 0;
+  if (eventType == "app_backgrounded") label = "left the exam screen";
+  else if (eventType == "multi_window") label = "entered split-screen mode";
+  else if (eventType == "navigation_attempt") label = "tried to leave the exam screen";
+  else return Result::fail(400, "BAD_REQUEST", "Unknown integrity event type.");
+
+  const Student* student = findStudent(auth->studentId);
+  const Session* session = findSession(auth->sessionId);
+  const Item* exam = findItem("exam", examId);
+  if (!student || !session || !exam)
+    return Result::fail(404, "NOT_FOUND", "Exam session was not found.");
+  if (session->refType != "exam" || session->refId != examId)
+    return Result::fail(403, "FORBIDDEN", "This report does not match the student's exam session.");
+
+  bool member = false;
+  for (size_t k = 0; k < session->joined.size(); ++k)
+    if (session->joined[k] == student->id) member = true;
+  if (!member) return Result::fail(403, "NOT_IN_SESSION", "Student is no longer in this exam session.");
+
+  // Outbox retries may repeat a report after the controller committed it but
+  // the HTTP response was lost. Keep the event id with the visible log entry
+  // so a retry cannot add a second warning while that event is retained.
+  for (size_t k = 0; k < events_.size(); ++k) {
+    const Json* existingId = events_[k].find("clientKey");
+    if (existingId && existingId->isString() && existingId->text == reportId) return Result::good();
+  }
+
+  bool activeAttempt = findAttempt(student->id, examId) != 0;
+  if (!activeAttempt) {
+    const Submission* timedOut = findSubmissionFor(student->id, "exam", examId);
+    // A report can be queued while offline and arrive after the controller's
+    // clock finalizes the attempt. Accept that delayed report for a short grace
+    // period; the client timestamp is not treated as proof.
+    const Ms kIntegrityReportGraceMs = 10ULL * 60 * 1000;
+    if (!timedOut || !timedOut->timeout || now < timedOut->submittedMs ||
+        now - timedOut->submittedMs > kIntegrityReportGraceMs)
+      return Result::fail(409, "EXAM_NOT_ACTIVE", "There is no active exam attempt to report.");
+  }
+
+  const std::vector<Json> oldEvents = events_;
+  Json event = Json::object();
+  event.set("atMs", Json(static_cast<double>(now)));
+  event.set("tone", Json::makeString("warn"));
+  event.set("text", Json::makeString("Client reported " + student->name + " " + label + " during " + exam->title));
+  event.set("clientKey", Json::makeString(reportId));
+  events_.push_back(event);
+  if (events_.size() > limits::kEvents) events_.erase(events_.begin());
+  if (!save()) {
+    events_ = oldEvents;
+    return Result::fail(500, "STORAGE_FULL", "Could not save the integrity report.");
+  }
+  return Result::good();
+}
+
 Result Classroom::ownSubmission(unsigned studentId, unsigned id, Json& out) const {
   const Submission* s = findSubmission(id);
   if (!s) return Result::fail(404, "NOT_FOUND", "No such submission.");
@@ -2222,4 +2353,3 @@ std::string Classroom::statusLine(Ms now) const {
 }
 
 }  // namespace sntch
-

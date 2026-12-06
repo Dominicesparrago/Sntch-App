@@ -26,6 +26,8 @@ constexpr uint8_t SoloUp=25;
 constexpr uint8_t SoloDown=26;
 constexpr uint8_t SoloMenu=33;
 constexpr uint8_t SoloSelect=32;
+constexpr uint8_t SoloSdMiso=19;
+constexpr uint8_t SoloSdCs=27;
 constexpr uint8_t Width=160, Height=128, Rotation=1;
 }
 #define SNTCH_PANEL_TFT_INIT INITR_BLACKTAB

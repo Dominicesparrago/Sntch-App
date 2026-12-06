@@ -7,6 +7,7 @@
 // connection at a time, no Wi-Fi access point.
 #include <algorithm>
 #include <chrono>
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -32,6 +33,9 @@ typedef int SOCKET;
 #include "sntch/api.hpp"
 #include "sntch/classroom.hpp"
 #include "sntch/storage.hpp"
+#ifdef SNTCH_HARDWARE_SIM
+#include "hardware_bench.h"
+#endif
 
 namespace fs = std::filesystem;
 using namespace sntch;
@@ -108,7 +112,7 @@ class FileStorage : public Storage {
     return out;
   }
 
-  size_t usedBytes() {
+  uint64_t usedBytes() override {
     size_t total = 0;
     std::error_code ec;
     for (fs::recursive_directory_iterator it(path("")), end; it != end; it.increment(ec)) {
@@ -118,7 +122,7 @@ class FileStorage : public Storage {
     return total;
   }
 
-  size_t totalBytes() { return 1024 * 1024; }
+  uint64_t totalBytes() override { return 1024 * 1024; }
 
  private:
   std::string path(const std::string& p) const {
@@ -132,16 +136,21 @@ class FileStorage : public Storage {
 std::string statusText(int status) {
   switch (status) {
     case 200: return "OK";
+    case 201: return "Created";
+    case 202: return "Accepted";
     case 400: return "Bad Request";
     case 401: return "Unauthorized";
     case 403: return "Forbidden";
     case 404: return "Not Found";
     case 405: return "Method Not Allowed";
     case 409: return "Conflict";
+    case 410: return "Gone";
     case 413: return "Payload Too Large";
     case 414: return "URI Too Long";
     case 423: return "Locked";
     case 429: return "Too Many Requests";
+    case 503: return "Service Unavailable";
+    case 507: return "Insufficient Storage";
     default: return "Internal Server Error";
   }
 }
@@ -153,7 +162,7 @@ std::string lower(std::string s) {
 }
 
 bool readRequest(SOCKET client, std::string& method, std::string& path, std::string& auth,
-                 std::string& body) {
+                 std::string& body, std::string& host, std::string& contentType) {
   std::string buffer;
   char chunk[1024];
   size_t headerEnd = std::string::npos;
@@ -188,10 +197,13 @@ bool readRequest(SOCKET client, std::string& method, std::string& path, std::str
         value.erase(value.size() - 1);
       if (name == "content-length") contentLength = static_cast<size_t>(std::strtoul(value.c_str(), 0, 10));
       if (name == "authorization") auth = value;
+      if (name == "host") host = lower(value);
+      if (name == "content-type") contentType = lower(value);
     }
     if (end == std::string::npos) break;
     pos = end + 2;
   }
+  if (contentLength > 64 * 1024) return false;
 
   body = buffer.substr(headerEnd + 4);
   while (body.size() < contentLength) {
@@ -200,7 +212,7 @@ bool readRequest(SOCKET client, std::string& method, std::string& path, std::str
     body.append(chunk, static_cast<size_t>(n));
   }
   if (body.size() > contentLength) body.resize(contentLength);
-  return true;
+  return body.size()==contentLength;
 }
 
 void sendAll(SOCKET client, const std::string& data) {
@@ -224,6 +236,8 @@ int main(int argc, char** argv) {
     std::printf("WSAStartup failed\n");
     return 1;
   }
+#else
+  std::signal(SIGPIPE,SIG_IGN);
 #endif
 
   FileStorage storage(dataDir);
@@ -244,10 +258,19 @@ int main(int argc, char** argv) {
   info.ip = "127.0.0.1";
   info.firmware = "0.1.0-host-sim";
   Api api(&classroom, info);
+#ifdef SNTCH_HARDWARE_SIM
+  if(argc!=4 || port<1 || port>65535) return 2;
+  FileStorage benchTrust(dataDir + "/trust");
+  sntch_sim::HardwareBench bench(storage,benchTrust,argv[3]);
+#endif
 
   SOCKET server = socket(AF_INET, SOCK_STREAM, 0);
   if (server == INVALID_SOCKET) {
-    std::printf("socket() failed\n");
+#ifdef _WIN32
+    std::printf("socket() failed (%d)\n", WSAGetLastError());
+#else
+    std::perror("socket");
+#endif
     return 1;
   }
   int reuse = 1;
@@ -255,7 +278,11 @@ int main(int argc, char** argv) {
   sockaddr_in addr;
   std::memset(&addr, 0, sizeof(addr));
   addr.sin_family = AF_INET;
+#ifdef SNTCH_HARDWARE_SIM
+  addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+#else
   addr.sin_addr.s_addr = htonl(INADDR_ANY);
+#endif
   addr.sin_port = htons(static_cast<unsigned short>(port));
   if (bind(server, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0) {
     std::printf("bind(%d) failed\n", port);
@@ -285,6 +312,9 @@ int main(int argc, char** argv) {
     int ready = select(server + 1, &readSet, 0, 0, &timeout);
 #endif
     classroom.tick(now());
+#ifdef SNTCH_HARDWARE_SIM
+    bench.tick(now());
+#endif
     if (ready <= 0) continue;
 
     sockaddr_in clientAddr;
@@ -294,8 +324,12 @@ int main(int argc, char** argv) {
     char ipBuffer[INET_ADDRSTRLEN] = {0};
     inet_ntop(AF_INET, &clientAddr.sin_addr, ipBuffer, sizeof(ipBuffer));
 
-    std::string method, path, auth, body;
-    if (readRequest(client, method, path, auth, body)) {
+    std::string method, path, auth, body, host, contentType;
+#ifdef SNTCH_HARDWARE_SIM
+    const timeval receiveTimeout{2,0};
+    setsockopt(client,SOL_SOCKET,SO_RCVTIMEO,&receiveTimeout,sizeof receiveTimeout);
+#endif
+    if (readRequest(client, method, path, auth, body, host, contentType)) {
       Request request;
       request.method = method;
       request.path = path;
@@ -304,16 +338,27 @@ int main(int argc, char** argv) {
       request.ip = ipBuffer;
       request.nowMs = now();
 
-      std::error_code ec;
+#ifdef SNTCH_HARDWARE_SIM
+      const auto suffix = ":" + std::to_string(port);
+      Response response;
+      if (host != "127.0.0.1" + suffix && host != "localhost" + suffix)
+        response = hardwareError(403, "LOOPBACK_ONLY", "Use the simulator's local address.");
+      else if ((method == "POST" || method == "PUT") && contentType != "application/json")
+        response = hardwareError(400, "JSON_REQUIRED", "Use application/json for simulation requests.");
+      else
+        response = bench.handle(request);
+#else
       info.storageUsed = storage.usedBytes();
       info.storageTotal = storage.totalBytes();
       info.freeHeap = 200000;
       api.setDeviceInfo(info);
 
       Response response = api.handle(request);
+#endif
       std::string head = "HTTP/1.1 " + std::to_string(response.status) + " " +
                          statusText(response.status) + "\r\nContent-Type: " + response.contentType +
                          "\r\nContent-Length: " + std::to_string(response.body.size()) +
+                         "\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff"
                          "\r\nConnection: close\r\n\r\n";
       sendAll(client, head + response.body);
     }

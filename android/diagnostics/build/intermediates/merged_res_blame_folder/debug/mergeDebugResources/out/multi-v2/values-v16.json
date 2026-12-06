@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.sntch.diagnostics-mergeDebugResources-41:/values-v16/values-v16.xml",
+            "map": [
+                {
+                    "source": "/var/home/glitchzph/.gradle/caches/9.5.0/transforms/276e14eba7b095c0e1787d475ad1f7e2/transformed/appcompat-1.1.0/res/values-v16/values-v16.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "5",
+                        "endColumns": "12",
+                        "endOffsets": "223"
+                    }
+                }
+            ]
+        }
+    ]
+}

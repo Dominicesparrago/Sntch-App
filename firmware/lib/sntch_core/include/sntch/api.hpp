@@ -38,7 +38,7 @@ class Api {
   Response handle(const Request& request);
 
   // Test/diagnostic helpers.
-  void resetRateLimits() { windows_.clear(); }
+  void resetRateLimits() { windows_.clear(); loginFailures_.clear(); }
 
  private:
   Classroom* classroom_;
@@ -51,8 +51,12 @@ class Api {
     Window() : startMs(0), count(0) {}
   };
   std::vector<Window> windows_;
+  std::vector<Window> loginFailures_;
 
   bool rateLimited(const Request& request);
+  bool loginRateLimited(const Request& request);
+  void recordLoginFailure(const Request& request);
+  void clearLoginFailures(const Request& request);
 
   Response dispatch(const Request& request, const std::vector<std::string>& parts, bool& handled);
   Response json(int status, const Json& body);

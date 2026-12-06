@@ -1,0 +1,36 @@
+
+model = "nvidia/nemotron-3-ultra-550b-a55b:free"
+model_provider = "openrouter"
+model_reasoning_effort = "high"
+
+# OpenRouter provider
+[model_providers.openrouter]
+name = "OpenRouter"
+base_url = "https://openrouter.ai/api/v1"
+wire_api = "responses"
+requires_openai_auth = false
+
+[model_providers.openrouter.auth]
+command = "sh"
+args = ["-c", "echo $OPENROUTER_API_KEY"]
+
+# Terminal UI
+[tui]
+screen_reader_detection_done = true
+sidebar_width_percent = 27
+
+[tui.model_availability_nux]
+"gpt-6.1-sol" = 4
+
+# Trusted projects
+[projects."/var/home/glitchzph/Desktop/Sntch-App"]
+trust_level = "trusted"
+
+# Plugin marketplace
+[marketplaces.googlechrome]
+source_type = "git"
+source = "https://github.com/GoogleChrome/modern-web-guidance.git"
+
+# Installed plugins
+[plugins."modern-web-guidance@googlechrome"]
+enabled = true

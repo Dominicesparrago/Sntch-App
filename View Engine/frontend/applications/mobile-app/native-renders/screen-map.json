@@ -1,0 +1,656 @@
+{
+  "01-splash": {
+    "name": "Splash",
+    "reference": "splash",
+    "status": "Prior comparison 2026-12-02; final-reference comparison pending"
+  },
+  "02-intro": {
+    "name": "Onboarding",
+    "reference": "onboard",
+    "status": "Comparison pending"
+  },
+  "03-access": {
+    "name": "Role selection",
+    "reference": "role",
+    "status": "Comparison pending"
+  },
+  "03a-teacher-profile-login": {
+    "name": "Teacher local profile sign-in",
+    "reference": "login/teacher",
+    "status": "Comparison pending"
+  },
+  "03b-student-profile-login": {
+    "name": "Student local profile sign-in",
+    "reference": "login/student/error",
+    "status": "Comparison pending"
+  },
+  "04-teacher-login": {
+    "name": "Teacher sign-in",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "05-student-login": {
+    "name": "Student sign-in",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "06-student-login-offline": {
+    "name": "Student sign-in \u2014 offline",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "07-register": {
+    "name": "Legacy registration",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "07a-registration-wizard": {
+    "name": "Four-step registration",
+    "reference": "register/student/0",
+    "status": "Prior comparison 2026-12-02; final-reference comparison pending"
+  },
+  "08-account-help": {
+    "name": "Account help",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "09-pairing": {
+    "name": "Controller pairing",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "10-offline-banner": {
+    "name": "Offline banner",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "11-teacher-home": {
+    "name": "Teacher dashboard",
+    "reference": "dash/teacher/home",
+    "status": "Side-by-side reviewed 2026-12-03; fixture aligned; no automated pixel diff"
+  },
+  "12-classroom": {
+    "name": "Classroom",
+    "reference": "classroom",
+    "status": "Side-by-side reviewed 2026-12-03; no automated pixel diff"
+  },
+  "13-student-profile": {
+    "name": "Student profile",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "14-import-roster": {
+    "name": "Import roster",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "15-add-student": {
+    "name": "Add student",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "16-attendance": {
+    "name": "Attendance",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "17-learning": {
+    "name": "Learning library",
+    "reference": "dash/teacher/activities",
+    "status": "Prior comparison 2026-12-02; final-reference comparison pending"
+  },
+  "18-create-activity": {
+    "name": "Create activity",
+    "reference": "dash/teacher/activities/activity",
+    "status": "Side-by-side reviewed 2026-12-03; no automated pixel diff"
+  },
+  "19-create-exam": {
+    "name": "Create exam",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "20-item-detail": {
+    "name": "Activity detail",
+    "reference": "editor",
+    "status": "No equivalent reference capture; native-only state is captured separately",
+    "native": false
+  },
+  "21-question-editor": {
+    "name": "Question editor",
+    "reference": "editor///question",
+    "status": "Reference composer is not equivalent to native authoring; the native question list and composer are captured separately as native-only",
+    "native": false
+  },
+  "22-question-preview": {
+    "name": "Question preview",
+    "reference": "preview",
+    "status": "Comparison pending"
+  },
+  "23-submissions": {
+    "name": "Submissions",
+    "reference": "dash/teacher/results",
+    "status": "No equivalent reference capture; native-only state is captured separately",
+    "native": false
+  },
+  "24-grade": {
+    "name": "Grading",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "25-sessions": {
+    "name": "Sessions",
+    "reference": "dash/teacher/sessions",
+    "status": "Side-by-side reviewed 2026-12-03; no automated pixel diff"
+  },
+  "26-create-session": {
+    "name": "Create session",
+    "reference": "dash/teacher/sessions/classroom",
+    "status": "Comparison pending"
+  },
+  "27-records": {
+    "name": "Records",
+    "reference": "dash/teacher/results",
+    "status": "Comparison pending"
+  },
+  "28-device": {
+    "name": "Device settings",
+    "reference": "hardware",
+    "status": "Comparison pending"
+  },
+  "29-teacher-account": {
+    "name": "Teacher account",
+    "reference": "dash/teacher/profile",
+    "status": "Native controller/account adaptation; local teacher profile is captured separately"
+  },
+  "30-student-home": {
+    "name": "Student dashboard",
+    "reference": "dash/student/home",
+    "status": "Side-by-side reviewed 2026-12-03; fixture aligned; no automated pixel diff"
+  },
+  "31-my-work": {
+    "name": "Student work",
+    "reference": "dash/student/activities",
+    "status": "Comparison pending"
+  },
+  "32-question": {
+    "name": "Student question",
+    "reference": "answer",
+    "status": "Prior comparison 2026-12-02; final-reference comparison pending"
+  },
+  "33-review": {
+    "name": "Answer review",
+    "reference": "review",
+    "status": "Comparison pending"
+  },
+  "34-receipt": {
+    "name": "Submission receipt",
+    "reference": "receipt",
+    "status": "Comparison pending"
+  },
+  "35-results": {
+    "name": "Student results",
+    "reference": "dash/student/results",
+    "status": "Prior comparison 2026-12-02; final-reference comparison pending"
+  },
+  "36-student-profile": {
+    "name": "Student profile",
+    "reference": "dash/student/profile",
+    "status": "Prior comparison 2026-12-02; final-reference comparison pending"
+  },
+  "37-student-result": {
+    "name": "Student result detail",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "38-controller-trust": {
+    "name": "Secure controller setup",
+    "reference": null,
+    "status": "Native adaptation required"
+  },
+  "39-hardware-admin-login": {
+    "name": "Hardware administrator sign-in",
+    "reference": null,
+    "status": "Native adaptation required; controller-key sign-in differs from built-in admin login"
+  },
+  "39-admin-login": {
+    "name": "Built-in administrator sign-in",
+    "reference": "adminLogin",
+    "status": "Captured; visual comparison pending"
+  },
+  "40-hardware-admin-dashboard": {
+    "name": "Hardware administrator dashboard",
+    "reference": "dash/admin/home",
+    "status": "No routed native counterpart; synthetic admin overview is a preview-only capture",
+    "native": false
+  },
+  "41-student-join": {
+    "name": "Join classroom",
+    "reference": "dash/student/join",
+    "status": "Comparison pending"
+  },
+  "42-student-instructions": {
+    "name": "Activity instructions",
+    "reference": "instr",
+    "native": false,
+    "status": "HTML readiness rows are not represented by legacy work state; routed native adaptation is captured separately"
+  },
+  "07b-registration-academic": {
+    "name": "Registration \u00b7 academic",
+    "reference": "register/student/1",
+    "status": "Comparison pending"
+  },
+  "07c-registration-account": {
+    "name": "Registration \u00b7 account",
+    "reference": "register/student/2",
+    "status": "Comparison pending"
+  },
+  "07d-registration-review": {
+    "name": "Registration \u00b7 review",
+    "reference": "register/student/3",
+    "status": "Comparison pending"
+  },
+  "ref-teacher-register": {
+    "name": "Teacher register",
+    "reference": "register/teacher/1",
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped",
+    "native": false
+  },
+  "ref-login-empty": {
+    "name": "Login empty",
+    "reference": "login/student/empty",
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped",
+    "native": false
+  },
+  "ref-terms": {
+    "name": "Terms",
+    "reference": "register/student/2/terms",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-student-scan": {
+    "name": "Student scan",
+    "reference": "scan/student",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-teacher-scan": {
+    "name": "Teacher scan",
+    "reference": "scan/teacher",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-setup-loading": {
+    "name": "Setup loading",
+    "reference": "loading",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-ai": {
+    "name": "Ai",
+    "reference": "ai",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-notifications": {
+    "name": "Notifications",
+    "reference": "notes",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-student-classroom": {
+    "name": "Student classroom",
+    "reference": "myclass",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-admin-devices": {
+    "name": "Admin devices",
+    "reference": "dash/admin/devices",
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped",
+    "native": false
+  },
+  "ref-admin-diagnostics": {
+    "name": "Admin diagnostics",
+    "reference": "dash/admin/diagnostics",
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped",
+    "native": false
+  },
+  "ref-admin-settings": {
+    "name": "Admin settings",
+    "reference": "dash/admin/settings",
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped",
+    "native": false
+  },
+  "ref-admin-device": {
+    "name": "Admin device",
+    "reference": "device",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-admin-config": {
+    "name": "Admin config",
+    "reference": "config",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-admin-logs": {
+    "name": "Admin logs",
+    "reference": "logs",
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped",
+    "native": false
+  },
+  "ref-passcode": {
+    "name": "Passcode",
+    "reference": "dash/student/profile/passcode",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-assign": {
+    "name": "Assign",
+    "reference": "editor///assign",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-details": {
+    "name": "Details",
+    "reference": "editor///details",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-delete": {
+    "name": "Delete",
+    "reference": "editor///delete",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-more": {
+    "name": "More",
+    "reference": "editor///more",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-regen": {
+    "name": "Regen",
+    "reference": "hardware///regen",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-restart": {
+    "name": "Restart",
+    "reference": "hardware///restart",
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped",
+    "native": false
+  },
+  "ref-shutdown": {
+    "name": "Shutdown",
+    "reference": "hardware///shutdown",
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped",
+    "native": false
+  },
+  "ref-connect": {
+    "name": "Connect",
+    "reference": "dash/teacher/home/connect",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-teacher-empty": {
+    "name": "Teacher empty",
+    "reference": "dash/teacher/home//empty",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-student-empty": {
+    "name": "Student empty",
+    "reference": "dash/student/home//empty",
+    "native": false,
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped"
+  },
+  "ref-admin-disconnected": {
+    "name": "Admin disconnected",
+    "reference": "dash/admin/home//empty",
+    "status": "HTML reference state; no equivalent native screenshot capture is mapped",
+    "native": false
+  },
+  "43-student-classroom": {
+    "name": "Student classroom",
+    "reference": "classroom/student",
+    "native": false,
+    "status": "Routed student classroom; native-only capture because the reference classroom maps to teacher details"
+  },
+  "44-notifications": {
+    "name": "Notification centre",
+    "reference": "notes",
+    "status": "Prior comparison 2026-12-02; final-reference comparison pending"
+  },
+  "45-notifications-empty": {
+    "name": "Notification centre \u2014 empty",
+    "reference": "notes/empty",
+    "status": "Prior comparison 2026-12-02; final-reference comparison pending"
+  },
+  "46-ai-assistant": {
+    "name": "AI Activity Assistant",
+    "reference": "ai",
+    "status": "Prior comparison 2026-12-02; final-reference comparison pending"
+  },
+  "80-teacher-hardware-v2": {
+    "name": "Teacher classroom hardware (HTTPS v2)",
+    "reference": null,
+    "status": "Not captured \u2014 requires a live controller; functional screen only"
+  },
+  "81-student-hardware-v2": {
+    "name": "Student admission (HTTPS v2)",
+    "reference": null,
+    "status": "Not captured \u2014 requires a live controller; functional screen only"
+  },
+  "q-mc": {
+    "name": "Question editor \u00b7 Multiple choice",
+    "reference": "q-mc",
+    "status": "HTML reference state; native question composer differs and is captured separately as native-only-q-mc",
+    "native": false
+  },
+  "q-tf": {
+    "name": "Question editor \u00b7 True or false",
+    "reference": "q-tf",
+    "status": "HTML reference state; native question composer differs and is captured separately as native-only-q-tf",
+    "native": false
+  },
+  "q-ident": {
+    "name": "Question editor \u00b7 Identification",
+    "reference": "q-ident",
+    "status": "HTML reference state; native question composer differs and is captured separately as native-only-q-ident",
+    "native": false
+  },
+  "q-enum": {
+    "name": "Question editor \u00b7 Enumeration",
+    "reference": "q-enum",
+    "status": "HTML reference state; native question composer differs and is captured separately as native-only-q-enum",
+    "native": false
+  },
+  "q-essay": {
+    "name": "Question editor \u00b7 Essay",
+    "reference": "q-essay",
+    "status": "HTML reference state; native question composer differs and is captured separately as native-only-q-essay",
+    "native": false
+  },
+  "q-fill": {
+    "name": "Question editor \u00b7 Fill in the blanks",
+    "reference": "q-fill",
+    "status": "HTML reference state; native question composer differs and is captured separately as native-only-q-fill",
+    "native": false
+  },
+  "q-match": {
+    "name": "Question editor \u00b7 Matching",
+    "reference": "q-match",
+    "status": "HTML reference state; native question composer differs and is captured separately as native-only-q-match",
+    "native": false
+  },
+  "q-order": {
+    "name": "Question editor \u00b7 Ordering",
+    "reference": "q-order",
+    "status": "HTML reference state; native question composer differs and is captured separately as native-only-q-order",
+    "native": false
+  },
+  "q-img": {
+    "name": "Question editor \u00b7 Image-based",
+    "reference": "q-img",
+    "status": "HTML reference state; native question composer differs and is captured separately as native-only-q-img",
+    "native": false
+  },
+  "q-4pics": {
+    "name": "Question editor \u00b7 4 Pics One Word",
+    "reference": "q-4pics",
+    "status": "HTML reference state; native question composer differs and is captured separately as native-only-q-4pics",
+    "native": false
+  },
+  "q-questionnaire": {
+    "name": "Question editor \u00b7 Questionnaire",
+    "reference": "q-questionnaire",
+    "status": "HTML reference state; native question composer differs and is captured separately as native-only-q-questionnaire",
+    "native": false
+  },
+  "29-teacher-local-profile": {
+    "name": "Teacher local profile",
+    "reference": "dash/teacher/profile",
+    "status": "Side-by-side reviewed 2026-12-03; no automated pixel diff"
+  },
+  "native-only-12-classroom-roster": {
+    "name": "Teacher classroom roster",
+    "reference": null,
+    "status": "Native-only capture; roster is not represented by the approved classroom reference"
+  },
+  "native-only-18-activity-editor": {
+    "name": "Full activity editor",
+    "reference": null,
+    "status": "Native-only capture; distinct from the reference New activity sheet"
+  },
+  "native-only-20-item-detail": {
+    "name": "Activity detail",
+    "reference": null,
+    "status": "Native-only capture; not equivalent to the reference activity editor"
+  },
+  "native-only-21-question-list": {
+    "name": "Question list",
+    "reference": null,
+    "status": "Native-only capture; not equivalent to the reference question composer"
+  },
+  "native-only-23-submissions": {
+    "name": "Submissions",
+    "reference": null,
+    "status": "Native-only capture; not equivalent to the reference empty Results screen"
+  },
+  "native-only-47-student-classroom": {
+    "name": "Student classroom",
+    "reference": null,
+    "status": "Native-only routed student classroom; the approved classroom reference is teacher-facing"
+  },
+  "preview-admin-overview": {
+    "name": "Administrator overview preview",
+    "reference": "dash/admin/home",
+    "status": "Synthetic test preview only; not evidence of authenticated hardware state"
+  },
+  "preview-admin-devices": {
+    "name": "Administrator devices preview",
+    "reference": "dash/admin/devices",
+    "status": "Synthetic test preview only; unsupported device values are not fabricated"
+  },
+  "preview-admin-diagnostics": {
+    "name": "Administrator diagnostics preview",
+    "reference": "dash/admin/diagnostics",
+    "status": "Synthetic test preview only"
+  },
+  "preview-admin-settings": {
+    "name": "Administrator settings preview",
+    "reference": "dash/admin/settings",
+    "status": "Synthetic test preview only"
+  },
+  "preview-admin-technical-logs": {
+    "name": "Administrator technical logs preview",
+    "reference": "logs",
+    "status": "Synthetic test preview only"
+  },
+  "preview-admin-restart-confirmation": {
+    "name": "Restart confirmation preview",
+    "reference": "hardware///restart",
+    "status": "Synthetic screenshot-only confirmation preview"
+  },
+  "preview-admin-shutdown-confirmation": {
+    "name": "Shutdown confirmation preview",
+    "reference": "hardware///shutdown",
+    "status": "Synthetic screenshot-only confirmation preview"
+  },
+  "preview-admin-disconnected": {
+    "name": "Administrator disconnected preview",
+    "reference": "dash/admin/home//empty",
+    "status": "Synthetic test preview only"
+  },
+  "preview-admin-loading": {
+    "name": "Administrator loading preview",
+    "reference": null,
+    "status": "Synthetic loading preview only"
+  },
+  "preview-admin-error": {
+    "name": "Administrator error preview",
+    "reference": null,
+    "status": "Synthetic error preview only"
+  },
+  "native-only-q-mc": {
+    "name": "Native question composer \u00b7 Multiple choice",
+    "reference": null,
+    "status": "Native-only capture; not equivalent to the HTML question-editor state"
+  },
+  "native-only-q-tf": {
+    "name": "Native question composer \u00b7 True or false",
+    "reference": null,
+    "status": "Native-only capture; not equivalent to the HTML question-editor state"
+  },
+  "native-only-q-ident": {
+    "name": "Native question composer \u00b7 Identification",
+    "reference": null,
+    "status": "Native-only capture; not equivalent to the HTML question-editor state"
+  },
+  "native-only-q-enum": {
+    "name": "Native question composer \u00b7 Enumeration",
+    "reference": null,
+    "status": "Native-only capture; not equivalent to the HTML question-editor state"
+  },
+  "native-only-q-essay": {
+    "name": "Native question composer \u00b7 Essay",
+    "reference": null,
+    "status": "Native-only capture; not equivalent to the HTML question-editor state"
+  },
+  "native-only-q-fill": {
+    "name": "Native question composer \u00b7 Fill in the blanks",
+    "reference": null,
+    "status": "Native-only capture; not equivalent to the HTML question-editor state"
+  },
+  "native-only-q-match": {
+    "name": "Native question composer \u00b7 Matching",
+    "reference": null,
+    "status": "Native-only capture; not equivalent to the HTML question-editor state"
+  },
+  "native-only-q-order": {
+    "name": "Native question composer \u00b7 Ordering",
+    "reference": null,
+    "status": "Native-only capture; not equivalent to the HTML question-editor state"
+  },
+  "native-only-q-img": {
+    "name": "Native question composer \u00b7 Image-based",
+    "reference": null,
+    "status": "Native-only capture; not equivalent to the HTML question-editor state"
+  },
+  "native-only-q-4pics": {
+    "name": "Native question composer \u00b7 4 Pics One Word",
+    "reference": null,
+    "status": "Native-only capture; not equivalent to the HTML question-editor state"
+  },
+  "native-only-q-questionnaire": {
+    "name": "Native question composer \u00b7 Questionnaire",
+    "reference": null,
+    "status": "Native-only capture; not equivalent to the HTML question-editor state"
+  },
+  "native-only-42-student-instructions": {
+    "name": "Student activity instructions",
+    "reference": null,
+    "status": "Native-only legacy instructions; package verification, classroom access, and transfer readiness are not exposed by this route"
+  }
+}

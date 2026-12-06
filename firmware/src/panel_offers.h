@@ -44,7 +44,7 @@ class PanelOffers {
       }
       if(!r.ok) return r.code=="MULTIPLE_LIVE"?Ambiguous:r.status==404?NoSession:r.status==500?Store:Invalid;
       std::snprintf(newLabel,sizeof newLabel,"%s",code.c_str());
-      std::snprintf(payload,sizeof payload,"%s",newLabel);
+      std::snprintf(payload,sizeof payload,"SNTCHA|%s",newLabel);
     } else {
       if(!ip || !*ip) return Offline;
       if(rotate) pairingCode=pairingCode==newCode?newCode^0x80000000UL:newCode;

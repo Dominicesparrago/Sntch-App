@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.sntch.diagnostics.ui.DiagnosticScreenshotsTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-04T05:10:20.597Z" hostname="bazzite.local" time="8.74">
+  <properties/>
+  <testcase name="captureNormalCameraAndFailureLayouts" classname="com.sntch.diagnostics.ui.DiagnosticScreenshotsTest" time="7.902"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

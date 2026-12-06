@@ -15,28 +15,43 @@
   <header class="mast">
     <div class="brand"><i></i> SNTCH / HARDWARE LAB</div>
     <div class="intro"><div><p class="overline">REFERENCE WORKSPACE</p><h1>SNTCH hardware wiring</h1>
-      <p>Version B is the ESP-32U-only build. Version A preserves the original UNO + ESP-32U wiring.</p></div>
+      <p>Option C is the maintained build: ESP32, TFT, and an external SPI microSD module. Options A and B remain as wiring references; their firmware source is archived outside this checkout.</p></div>
       <a href="SNTCH_Hardware_Faces_UI_Preview.html">Original TFT reference ↗</a>
     </div>
   </header>
   <main>
     <nav class="build-choice" aria-label="Wiring versions">
-      <button type="button" id="choose-solo" aria-controls="solo-build" aria-pressed="true"><b>B · ESP32-only</b><span>Primary build · no UNO or level shifters</span></button>
-      <button type="button" id="choose-dual" aria-controls="dual-build" aria-pressed="false"><b>A · Dual-controller</b><span>Original UNO + ESP-32U · level shifting required</span></button>
+      <button type="button" id="choose-dual" aria-controls="dual-build" aria-pressed="false"><b>A · UNO + ESP-32U</b><span>Wiring reference only · firmware archived · level shifting required</span></button>
+      <button type="button" id="choose-solo" aria-controls="solo-build" aria-pressed="false"><b>B · ESP32-only + buttons</b><span>Wiring reference only · firmware archived</span></button>
+      <button type="button" id="choose-phone" aria-controls="solo-build" aria-pressed="true"><b>C · ESP32 + phone admin</b><span>Default build · external microSD module required</span></button>
     </nav>
     <div id="dual-build" hidden>
-    <aside class="notice"><strong>Before you power up</strong><span>The drawing uses a bare ESP32-WROOM-32U as a reference for the ESP-32U marking. Verify whether yours is bare or on a USB development board, and check the TFT header and supply. Never connect 5 V to ESP32 GPIO or its 3V3 supply.</span></aside>
+     <aside class="notice"><strong>Photo-based identification</strong><span>The photos show an ESP-32U-marked module on a 38-pin development board with micro-USB, EN/BOOT buttons and an IPEX/U.FL-style antenna socket. A USB-UART bridge and 3V3 regulator are visible, but their markings/current rating are unreadable. The full board SKU and header order are unverified; the GPIO drawing is a logical map, not a physical pin-location template. Confirm GPIO16/17, power and ground labels on your actual board before wiring. Never connect 5 V to ESP32 GPIO or 3V3.</span></aside>
     <section class="inventory" aria-label="Parts inventory">
-      <div><span class="badge owned">Parts used · As marked</span><p>Arduino Board Model UNO R3 · ESP-32U · 1.8 TFT SPI 128x160 v1.1 · 4× buttons</p></div>
-      <div><span class="badge extra">Bench layout</span><p>Use the half-size breadboard for UP, DOWN and power rails; use the mini for MENU and SELECT. Join their grounds. The dual build also needs level shifting and the power parts shown for your ESP-32U form.</p></div>
-      <div><span class="badge extra">LittleFS storage</span><p>Leave the microSD adapter disconnected. Classroom data stays in the ESP32’s internal flash filesystem.</p></div>
+      <div><span class="badge owned">Controller responsibilities</span><p>UNO R3: four buttons, TFT rendering, menus, expressions/animations and QR actions. ESP-32U board: Wi-Fi, HTTP/API, session state and QR data. Existing framed UART protocol is unchanged.</p></div>
+      <div><span class="badge extra">Power arrangement</span><p>Power the UNO and ESP-32U board through their own USB inputs. Share GND. Do not tie the USB 5 V rails or UNO 5 V to ESP32 GPIO/3V3.</p></div>
+      <div><span class="badge extra">Storage / antenna</span><p>LittleFS remains on ESP32 flash; no microSD. Connect a compatible 2.4 GHz antenna to the board’s IPEX/U.FL-style socket before enabling Wi-Fi.</p></div>
+    </section>
+    <section class="card secondary bom" aria-labelledby="bom-heading">
+      <p class="overline">VERSION A · SHOPPING AND STATUS</p><h2 id="bom-heading">Bill of materials</h2>
+      <div class="table-scroll"><table><thead><tr><th>Status</th><th>Part</th><th>Qty</th><th>Notes</th></tr></thead><tbody>
+        <tr><td><span class="badge owned">Required</span></td><td>Arduino UNO R3; ESP-32U 38-pin development board</td><td>1 each</td><td>Use the board shown in the photos. Its USB connector is micro-USB; bridge/regulator chip numbers remain unreadable.</td></tr>
+        <tr><td><span class="badge extra">Required</span></td><td>2.4 GHz Wi-Fi antenna with matching IPEX/U.FL plug</td><td>1</td><td>50 Ω Wi-Fi antenna. Confirm the exact connector series/gender before purchase; do not force it onto the socket.</td></tr>
+        <tr><td><span class="badge extra">Required</span></td><td>USB data cables and USB 5 V sources for UNO and ESP32 board</td><td>1 each</td><td>UNO USB-B and ESP32 micro-USB are separate power/programming inputs. Never join their positive rails.</td></tr>
+        <tr><td><span class="badge owned">Required</span></td><td>1.8-inch SPI TFT, four normally-open buttons, jumper wires, half-size and mini breadboards</td><td>1, 4, as needed</td><td>Verify TFT controller, supply, backlight circuit and actual header before wiring. Existing UNO pin map is retained.</td></tr>
+        <tr><td><span class="badge extra">Required</span></td><td>U1: 74LVC245 octal bus transceiver, SOIC-20 (listing 550742459); U2: 74HCT125D quad buffer, SOIC-14 (listing 550741254)</td><td>1 each</td><td>U1: power at verified 3.3 V, DIR high for A→B, /OE low; six required 5 V → 3.3 V channels, with a seventh optional D6 backlight channel. Exact LVC245 datasheet must confirm 5 V-tolerant inputs at 3.3 V VCC. U2: power at UNO 5 V, use A→Y with /OE low; HCT TTL thresholds accept ESP32 3.3 V TX. Confirm exact manufacturer datasheets; do not substitute HC for HCT.</td></tr>
+        <tr><td><span class="badge extra">Required</span></td><td>100 nF ceramic bypass capacitors</td><td>2</td><td>One from U1 VCC to GND and one from U2 VCC to GND. Place close to each IC.</td></tr>
+        <tr><td><span class="badge extra">Required for listed packages</span></td><td>SOIC-20-to-breadboard adapter for U1; SOIC-14-to-breadboard adapter for U2</td><td>1 each</td><td>Match the adapter footprint, pitch and body width to the exact SOIC packages. Not needed if using a suitable soldered breakout instead.</td></tr>
+        <tr><td><span class="badge extra">Conditional</span></td><td>Separate regulated 3.3 V peripheral supply</td><td>As needed</td><td>Only if the ESP32 board’s 3V3 output cannot safely power U1/TFT. Share GND, but never parallel this supply with the board’s 3V3 output.</td></tr>
+        <tr><td><span class="badge eliminated">Eliminated</span></td><td>Bare-module carrier/boot network, external EN/BOOT buttons, separate USB-UART adapter, ESP32-only 3.3 V regulator</td><td>0</td><td>The pictured development board visibly integrates EN/BOOT buttons, USB-UART and 3V3 regulation. Its onboard parts still need their ratings verified.</td></tr>
+      </tbody></table></div>
     </section>
     <nav id="modes" aria-label="Workspace views"></nav>
     <section class="work" id="diagram-view">
       <div class="canvas">
         <div class="canvas-top"><strong id="view-name">Full wiring diagram</strong><span id="baud"></span><button id="reset-view">Show all</button></div>
         <div class="canvas-scroll"><svg id="diagram" viewBox="0 0 1390 846" aria-labelledby="board-title"><title id="board-title">Selectable top view of SNTCH hardware and jumper wires</title></svg></div>
-        <div class="legend"><span><i class="p5"></i>5 V</span><span><i class="p3"></i>3.3 V</span><span><i class="pg"></i>Ground</span><span><i class="pt"></i>SPI</span><span><i class="pu"></i>UART</span><span>Dashed · optional or carrier-local</span></div>
+        <div class="legend"><span><i class="p5"></i>5 V</span><span><i class="p3"></i>3.3 V</span><span><i class="pg"></i>Ground</span><span><i class="pt"></i>SPI</span><span><i class="pu"></i>UART</span><span><i class="rf"></i>RF coax · antenna only</span><span>USB · board power/programming</span><span>Dashed · optional or unverified</span></div>
       </div>
       <aside class="side">
         <section class="card inspector"><p class="overline">SIGNAL INSPECTOR</p><h2 id="inspect-title">Explore the assembly</h2><div id="inspect-info">Pick a board, pin, cable, or table row to show its endpoint details.</div></section>
@@ -61,10 +76,9 @@
       <section class="card validator">
         <p class="overline">BLUEPRINT CONSISTENCY · NO ELECTRICAL MEASUREMENTS</p><h2>Connection validator</h2>
         <p>Choose the details you have verified. Optionally edit a jumper in the sandbox to check a proposed change. Edits are not firmware changes and are not saved.</p>
-        <label>ESP-32U form <select id="carrier"><option value="">Not identified</option><option value="bare">Confirmed bare ESP32-WROOM-32U on matching interposer</option><option value="dev">Development board (needs its own pin and power map)</option></select></label>
-        <label>TFT controller <select id="driver"><option value="">Not identified</option><option value="ST7735">ST7735/ST7735S · tested with BLACKTAB profile</option><option value="other">Different driver or tab geometry</option></select></label>
-        <label>TFT supply <select id="tft-power"><option value="">Not verified</option><option value="3.3">Breakout specified for 3.3 V input</option><option value="5">Breakout requires 5 V input</option></select></label>
-        <label class="check"><input type="checkbox" id="regulator"> Verified 3.3 V supply: ≥500 mA to the ESP32, plus TFT and translators</label>
+          <label>TFT controller <select id="driver"><option value="">Not identified</option><option value="ST7735">ST7735/ST7735S · tested with BLACKTAB profile</option><option value="other">Different driver or tab geometry</option></select></label>
+          <label>TFT supply <select id="tft-power"><option value="">Not verified</option><option value="3.3">Breakout specified for 3.3 V input</option><option value="5">Breakout requires 5 V input</option></select></label>
+          <label class="check"><input type="checkbox" id="regulator"> Measured board 3V3 current headroom for attached translators / display</label>
         <label class="check"><input type="checkbox" id="peripheral"> Another peripheral needs these SPI pins / CS or UART2</label>
         <label class="check"><input type="checkbox" id="bl-confirmed"> Active-high 3.3 V backlight EN and firmware option verified</label>
         <details><summary>Try a wiring change</summary>
@@ -78,25 +92,126 @@
     </div>
     </div>
     <section id="solo-build" aria-labelledby="solo-heading">
-      <aside class="notice"><strong>Before you wire Version B</strong><span>Avoids 5 V signal conversion, not power regulation. An ESP-32U development board can use its supported USB supply; a bare module still needs a 3.3 V supply, carrier, boot circuit, and external antenna. Verify the TFT’s ratings before connecting it.</span></aside>
-      <section class="inventory" aria-label="ESP32-only parts inventory">
+      <aside class="notice"><strong id="solo-notice-title">Alternate profile only</strong><span id="solo-notice-copy">Version B moves the TFT and buttons to ESP32 GPIO and is not the selected UNO architecture. It still needs the external antenna and verified board/TFT power. The same photo-identified board pin labels apply only where the required GPIOs are exposed.</span></aside>
+      <section class="inventory" id="solo-buttons-inventory" aria-label="ESP32-only parts inventory">
         <div><span class="badge owned">One breadboard</span><p>Mount all four pin-style buttons on your half-size breadboard. Use its power rails for the verified 3.3 V peripherals. The mini breadboard is not used in Version B.</p></div>
-        <div><span class="badge extra">ESP32-only firmware</span><p><code>esp32_solo</code> runs the classroom server, TFT, buttons, QR and standby.</p></div>
+        <div><span class="badge extra">Legacy firmware reference</span><p>The former <code>esp32_solo</code> profile ran the classroom server, TFT, buttons, QR and standby; its source is in the Desktop archive.</p></div>
         <div><span class="badge extra">LittleFS storage</span><p>No microSD wiring or firmware support is included. Session data stays in the ESP32’s internal flash filesystem.</p></div>
       </section>
+      <section class="inventory" id="solo-phone-inventory" aria-label="Phone-administered parts" hidden>
+        <div><span class="badge owned">Automatic startup</span><p>Power the ESP-32U development board by USB. It starts the local controller; no user-facing power or menu buttons are needed.</p></div>
+        <div><span class="badge extra">Phone as the menu</span><p>The TFT shows a connection QR and status automatically. A teacher uses the app’s PIN-protected administration screens; students use the student flow.</p></div>
+        <div><span class="badge extra">microSD storage</span><p><code>esp32_phone_admin</code> saves classroom records to a prepared FAT32 card. See the <a href="../firmware/phone_admin/README.md">Option C setup and flash guide</a>.</p></div>
+      </section>
+      <aside class="notice option-c-note" id="phone-admin-note" hidden>
+        <strong>Use the printable sheet for breadboard holes.</strong>
+        <span>The interactive canvas maps electrical connections, but its breadboard is schematic. The printable sheet below gives the recommended row layout. It uses strip 4 for GND, strip 10 for shared SCK, and strip 16 for shared MOSI. Leave both power rails unused. Current capacity and exact TFT/SD power ratings are unverified, so keep the two VCC jumpers disconnected until a supervisor checks the module markings and carrier power budget. Stop if the microSD supply reads about 2 V.</span>
+      </aside>
       <nav id="solo-modes" aria-label="ESP32-only wiring views"></nav>
-      <p class="placement-jump"><a href="#breadboard-placement">Go to exact breadboard holes ↓</a></p>
+      <p class="placement-jump" id="solo-placement-jump"><a href="#breadboard-placement">Go to exact breadboard holes ↓</a></p>
       <div class="work">
         <div class="canvas">
           <div class="canvas-top"><strong id="solo-heading">ESP32-only wiring</strong><span>3.3 V LOGIC · GPIO NUMBERS</span></div>
-          <div class="canvas-scroll"><svg id="solo-diagram" viewBox="0 0 1080 779" aria-labelledby="solo-diagram-title"><title id="solo-diagram-title">ESP32-only wiring and button placement on one half-size breadboard</title></svg></div>
-          <div class="legend"><span><i class="p3"></i>Regulated 3.3 V</span><span><i class="pg"></i>Common GND</span><span><i class="pt"></i>SPI</span><span>Dashed · conditional</span></div>
+          <div class="canvas-scroll"><svg id="solo-diagram" viewBox="0 0 1080 779" aria-labelledby="solo-diagram-title"><title id="solo-diagram-title">ESP32-only wiring; select either physical buttons or microSD connections</title></svg></div>
+          <div class="legend"><span id="solo-5v-legend"><i class="p5"></i>Reported 5 V</span><span><i class="p3"></i>3.3 V supply</span><span><i class="pg"></i>Common GND</span><span><i class="pt"></i>3.3 V SPI</span><span>Dashed · reported or conditional</span></div>
         </div>
         <aside class="side">
           <section class="card inspector"><p class="overline">SIGNAL INSPECTOR</p><h2 id="solo-inspect-title">Pick a part or wire</h2><p id="solo-inspect-info">The ESP32 pin positions are schematic. Match GPIO numbers against the documentation for your board.</p></section>
           <section class="card"><p class="overline">ASSEMBLY ORDER · POWER OFF</p><h2>Wiring guide</h2><ol id="solo-steps"></ol><p id="solo-step-info" aria-live="polite">Start with the power source and ground, then connect the TFT and buttons.</p></section>
         </aside>
       </div>
+      <section class="card phone-admin-guide" id="phone-admin-guide" hidden>
+        <p class="overline">OPTION C · AUTOMATIC START · PHONE-BASED ADMIN</p>
+        <h2>Reported power configuration</h2>
+        <p>Micro-USB powers the ESP32. The reported wiring supplies TFT VCC from ESP32 5V and
+          microSD VCC from ESP32 3V3. These are separate positive connections. The interactive
+          drawing above routes ground through the − rail. The printable layout below uses center
+          strips 4, 10, and 16 instead. Choose one layout and leave the + rail unused in either.
+          The wiring is reported, not electrically approved. The carrier regulator, TFT and SD
+          breakout models are still unidentified. Review the <a href="../docs/HARDWARE_POWER.md">power
+          capacity audit</a> and supervisor checklist before connecting either VCC lead.</p>
+        <details class="option-c-power-audit">
+          <summary>Power capacity, current estimate, and the reported 2 V SD reading</summary>
+          <p><strong>Status: BLOCKED; this assembly is not electrically cleared.</strong> Existing
+            compatibility notes describe earlier photos of the 38-pin ESP-32U carrier, but its SKU
+            and regulator markings are unreadable there. The photo files and matching TFT/SD/card
+            datasheets are not present in the inspected workspace. ESP32-D0WD-V3 revision 3.1 was
+            identified, but that does not identify the carrier or its 3V3 regulator.</p>
+          <div class="table-scroll"><table class="solo-table option-c-table">
+            <caption>Published references for planning only; these are not confirmed ratings for the installed parts.</caption>
+            <thead><tr><th scope="col">Load</th><th scope="col">Reference</th><th scope="col">Still unknown</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">ESP32</th><td>About 200–300 mA peak per <a href="https://documentation.espressif.com/projects/esptool/en/latest/esp32/troubleshooting.html">Espressif</a>. Espressif recommends a 3.3 V source capable of at least 500 mA.</td><td>Actual carrier regulator rating, topology, and thermal headroom.</td></tr>
+              <tr><th scope="row">microSD</th><td>Example cards specify 100–150 mA in conventional-speed tables. Card VDD must be 2.7–3.6 V per the <a href="https://www.sdcard.org/developers/sd-standard-overview/">SD Association</a>. These are not guaranteed transient peaks.</td><td>Installed card current, breakout circuitry, and card-side voltage.</td></tr>
+              <tr><th scope="row">TFT/backlight</th><td>A different <a href="https://www.adafruit.com/product/358">1.8-inch breakout</a> lists about 50 mA at full backlight.</td><td>Installed TFT VCC rating, backlight current, and regulator.</td></tr>
+            </tbody>
+          </table></div>
+          <p>That example gives about 300–450 mA on the 3.3 V branch, plus SD-breakout overhead,
+            and roughly 50 mA on the separate 5 V TFT branch. A preliminary 3.3 V regulator review
+            starts around 650 mA capacity (500 mA ESP32 supply design target plus 150 mA example
+            card allowance), before margin and breakout overhead. Actual demand and available
+            headroom are unknown. These figures are estimates, not permission to change wiring.</p>
+          <p>A confirmed 2 V reading at the card is below the conventional card VDD range. Stop
+            card writes. With power disconnected, check the breadboard row/rail, jumper contact,
+            ground continuity, and polarity. Then have the supervisor measure carrier 3V3, SD
+            breakout VCC, and card-side VDD in one run against the same ESP32 GND. A regulator,
+            diode, or damaged/high-load breakout may cause a drop. The reported TFT value
+            (4.9–5 V) also needs a same-run check against its reported 4.5–4.6 V source; a wire
+            cannot passively raise voltage.</p>
+          <p><strong>Supervisor gate:</strong> identify the carrier and regulator, TFT/backlight,
+            SD breakout and card; check their exact datasheets; record USB current and regulator
+            temperature at boot, full backlight, sustained card writes, and concurrent Wi-Fi,
+            TFT, and SD activity. Keep physical acceptance blocked until the ratings and measured
+            rail minima are reviewed. See the full <a href="../docs/OPTION_C_WIRING_GUIDE.md">printable
+            bench checklist</a>.</p>
+        </details>
+        <figure class="option-c-figure">
+          <a href="option-c-bench-wiring.svg" download="sntch-option-c-wiring.svg">
+            <img class="option-c-diagram" src="option-c-bench-wiring.svg" width="960" height="1010"
+              alt="Option C color-coded wiring map. GPIO18 clock uses breadboard strip 10, GPIO23 MOSI uses strip 16, and common ground uses strip 4. The positive rails are unused. A direct-wire alternative is shown below." />
+          </a>
+          <figcaption>Select the diagram to download a printable copy. Jumper colors are suggestions.</figcaption>
+        </figure>
+        <h2>Complete pin-to-pin connections</h2>
+        <div class="table-scroll"><table class="solo-table option-c-table"><thead><tr><th>ESP32 pin</th><th>TFT pin</th><th>microSD pin</th><th>Suggested wire / route</th></tr></thead><tbody>
+          <tr><td><strong>5V</strong></td><td>VCC</td><td>—</td><td>Red · direct only to TFT VCC</td></tr>
+          <tr><td><strong>3V3</strong></td><td>—</td><td>VCC</td><td>Orange · direct only to microSD VCC</td></tr>
+          <tr><td><strong>GND</strong></td><td>GND</td><td>GND</td><td>Black · shared ground · strip 4 in the printable layout</td></tr>
+          <tr><td><strong>GPIO18</strong></td><td>SCK / SCL</td><td>SCK / CLK</td><td>Blue · shared SPI clock · strip 10</td></tr>
+          <tr><td><strong>GPIO23</strong></td><td>MOSI / SDA</td><td>MOSI / DI</td><td>Green · shared SPI data from ESP32 · strip 16</td></tr>
+          <tr><td><strong>GPIO19</strong></td><td>—</td><td>MISO / DO</td><td>Yellow · direct return to ESP32</td></tr>
+          <tr><td><strong>GPIO22</strong></td><td>CS</td><td>—</td><td>Purple · TFT chip select</td></tr>
+          <tr><td><strong>GPIO27</strong></td><td>—</td><td>CS</td><td>Pink · microSD chip select</td></tr>
+          <tr><td><strong>GPIO21</strong></td><td>DC / RS / A0</td><td>—</td><td>White · TFT data/command</td></tr>
+          <tr><td><strong>GPIO17</strong></td><td>RESET / RST</td><td>—</td><td>Gray · TFT reset</td></tr>
+        </tbody></table></div>
+        <p>Match the silkscreen labels on the actual boards. TFT labels SCL and SDA can mean SPI clock and MOSI on some modules. Confirm their function from the breakout documentation. The BL/LED connection is intentionally unspecified until its circuit and current requirements are identified.</p>
+        <h2>Wire in this order</h2>
+        <ol>
+          <li>Unplug USB. Identify the ESP32 5V, 3V3, and GND pins, then identify each module pin and confirm its voltage rating.</li>
+          <li>Place the TFT and microSD modules beside the breadboard. For the printable layout, use A4/B4/C4 for GND, A10/B10/C10 for SCK, and A16/B16/C16 for MOSI. Keep the modules’ other pins out of the breadboard strips.</li>
+          <li>Connect the separate control wires: GPIO19 to SD MISO, GPIO22 to TFT CS, GPIO27 to SD CS, GPIO21 to TFT DC, and GPIO17 to TFT RESET.</li>
+          <li>Connect red from ESP32 5V to TFT VCC and orange from ESP32 3V3 to microSD VCC. Do not put either lead into a breadboard power rail.</li>
+          <li>Complete the unpowered continuity checks below before the supervisor's first power measurement.</li>
+        </ol>
+        <h2>Before power</h2>
+        <ul class="option-c-checks">
+          <li>With USB unplugged, confirm each used A/B/C numbered strip is connected internally, and the three strips are isolated from one another and from all power rails.</li>
+          <li>Trace GND, GPIO18, and GPIO23 to the intended three devices. Check that GPIO22 and GPIO27 remain separate chip-select lines.</li>
+          <li>Confirm red reaches only TFT VCC and orange reaches only microSD VCC. Check for shorts between 5V, 3V3, GND, and signal wires.</li>
+          <li>Have the supervisor measure ESP32 5V, ESP32 3V3, TFT VCC, and microSD VCC relative to the same ESP32 GND. If microSD VCC reads about 2V, stop and trace that supply before writing to the card.</li>
+        </ul>
+        <h2>Startup and classroom access</h2>
+        <ol>
+          <li>When USB power is connected, the ESP32 boots, loads classroom records from microSD, and starts its local SNTCH Wi-Fi network.</li>
+          <li>The TFT displays a pairing invitation or classroom locator when the corresponding QR is available.</li>
+          <li>The future app connects over the controller’s local Wi-Fi and verifies the provisioned HTTPS identity before pairing or approving student access.</li>
+          <li>There are no user-facing panel buttons. The app is the menu; the board’s EN/BOOT controls are for recovery and programming, not normal classroom use.</li>
+        </ol>
+        <p><strong>Access control:</strong> Pairing requires provisioned trust and teacher authorization. The QR does not contain credentials. See the <a href="../docs/APP_INTEGRATION_HANDOFF.md">application integration handoff</a>.</p>
+        <h2>microSD storage</h2>
+        <p>Use the connection table above and insert a prepared FAT32 card. The classroom service will not start if it cannot mount the card. Options A and B use internal LittleFS.</p>
+      </section>
       <section class="card placement" id="breadboard-placement">
         <p class="overline">VERSION B · PHYSICAL PLACEMENT</p><h2>Exact breadboard holes</h2>
         <p>Use just the half-size breadboard. Orient it so <strong>A–E</strong> is above the center gap and <strong>F–J</strong> below. Count columns from the left. Holes A–E in one numbered column are connected; F–J is a separate strip. On the same side of the gap, put the two switch contacts in <strong>different numbered columns</strong>.</p>
@@ -118,24 +233,26 @@
       </section>
       <div class="lower">
         <section class="card">
-          <p class="overline">ESP32-ONLY PIN REGISTER</p><h2>Connections <small id="solo-wire-count"></small></h2>
-          <p>The TFT uses write-only SPI. Leave MISO and any microSD pins disconnected.</p>
+          <p class="overline" id="solo-connections-label">ESP32-ONLY PIN REGISTER</p><h2>Connections <small id="solo-wire-count"></small></h2>
+          <p id="solo-connection-note">The TFT uses write-only SPI. Leave MISO and any microSD pins disconnected.</p>
           <div class="table-scroll"><table class="solo-table"><thead><tr><th>Source</th><th>Destination</th><th>Signal</th><th>Level</th><th>Status</th></tr></thead><tbody id="solo-connections"></tbody></table></div>
         </section>
         <section class="card validator">
-          <p class="overline">REFERENCE CHECKLIST · NO ELECTRICAL MEASUREMENTS</p><h2>Can I wire this version?</h2>
-          <label>ESP-32U form <select id="solo-form"><option value="">Not identified</option><option value="dev">USB dev board; these GPIOs are exposed</option><option value="bare">Bare module + verified carrier and supply</option><option value="blocked">Bare without support parts, or missing GPIOs</option></select></label>
+          <p class="overline">REFERENCE CHECKLIST · NO ELECTRICAL MEASUREMENTS</p><h2>What needs verification?</h2>
+          <div id="solo-legacy-checks">
+          <label>ESP-32U board <select id="solo-form"><option value="dev">Photo-identified 38-pin USB development board</option></select></label>
           <label>TFT <select id="solo-tft"><option value="">VCC / logic / LED not verified</option><option value="ok">Verified 3.3 V VCC and SPI; LED requirements known</option><option value="blocked">Different voltage or incompatible interface</option></select></label>
-          <label class="check"><input type="checkbox" id="solo-rail"> Verified regulator can supply the ESP32 and TFT</label>
+          <label class="check"><input type="checkbox" id="solo-rail"> Measured 3V3 output headroom for the TFT and other peripherals</label>
           <label class="check"><input type="checkbox" id="solo-split"> Show split rail bridges (only if a midpoint split is measured)</label>
           <label class="check"><input type="checkbox" id="solo-led"> Show separate TFT LED power only if rated for direct 3.3 V with onboard current limiting</label>
+          </div>
           <ul id="solo-checks" aria-live="polite"></ul>
         </section>
       </div>
     </section>
     <footer>
       <span>Reference drawings are top view, not scale templates. Open <a href="../docs/DUAL_HARDWARE.md">build and bench-test notes</a>.</span>
-      <span><a href="https://docs.arduino.cc/hardware/uno-rev3/">UNO R3</a> · <a href="https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32d_esp32-wroom-32u_datasheet_en.pdf">WROOM-32U datasheet</a> · <a href="https://www.ti.com/lit/ds/symlink/sn74lvc244a.pdf">LVC244A</a> · <a href="https://www.ti.com/lit/ds/symlink/sn74lvc1t45.pdf">LVC1T45</a></span>
+      <span><a href="https://docs.arduino.cc/hardware/uno-rev3/">UNO R3</a> · <a href="https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf">74LVC245A reference datasheet</a> · <a href="https://www.ti.com/lit/ds/symlink/sn74hct125.pdf">74HCT125 reference datasheet</a></span>
     </footer>
   </main>
 </body></html>

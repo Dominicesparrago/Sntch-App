@@ -32,7 +32,7 @@
       "status": "graded",
       "studentId": 1,
       "studentName": "Ana Cruz",
-      "submittedMs": 290,
+      "submittedMs": 26,
       "timeout": false,
       "title": "Photosynthesis check",
       "total": 2
@@ -43,8 +43,8 @@
     "showCorrect": true
   },
   "session": {
-    "code": "SNT-VDU8",
-    "createdMs": 219,
+    "code": "SNT-254H",
+    "createdMs": 25,
     "endedMs": 0,
     "expiresInSec": 1799,
     "id": 1,
@@ -54,7 +54,7 @@
     ],
     "refId": 1,
     "refType": "exam",
-    "startedMs": 225,
+    "startedMs": 25,
     "state": "live",
     "target": "9-A",
     "title": "Photosynthesis check"

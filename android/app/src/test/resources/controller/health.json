@@ -1,5 +1,5 @@
 {
-  "activeSessions": 1,
+  "activeSessions": 2,
   "deviceName": "SNTCH-SIM",
   "firmware": "0.1.0-host-sim",
   "freeHeap": 200000,
@@ -8,7 +8,7 @@
   "ssid": "SNTCH-EXAM",
   "storageError": false,
   "storageTotal": 1048576,
-  "storageUsed": 1612,
+  "storageUsed": 2550,
   "students": 2,
-  "uptimeMs": 340
+  "uptimeMs": 31
 }

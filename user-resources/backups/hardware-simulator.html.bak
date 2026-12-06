@@ -1,0 +1,3537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNTCH Hardware Simulator — 128 × 160 Firmware Face</title>
+<style>
+  :root{
+    --bg:#E6EEE8; --bg-deep:#D9E5DD; --chassis:#2B3B33; --ink:#14291E; --mut:#5C7265;
+    --line:#D5E4DA; --line-soft:#E4EFE8; --forest:#14532D; --em:#2F7C5B; --mint:#34D399;
+    --amber:#FBBF24; --red:#E5484D; --tft:#050B14; --pale:#F4F9F5; --card:#FFFFFF;
+    --shadow:0 26px 60px rgba(15,38,27,.18); --shadow-sm:0 8px 20px rgba(15,38,27,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  html,body{margin:0}
+  body{
+    min-height:100vh;color:var(--ink);background:var(--bg);
+    background-image:
+      radial-gradient(1100px 620px at 50% -12%,#F7FCF8 0%,rgba(247,252,248,0) 62%),
+      radial-gradient(900px 600px at 92% 18%,rgba(95,147,116,.12),transparent 60%),
+      linear-gradient(180deg,#EAF1EC 0%,#E3ECE6 46%,#DCE8E1 100%);
+    font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  main{width:100%;max-width:1180px;margin:0 auto;box-sizing:border-box}
+  h1,h2,h3,p{margin:0}
+  a{color:inherit}
+  button{font-family:inherit}
+  ::selection{background:#BFE5CC;color:#0D2A1B}
+
+  /* ---------- masthead ---------- */
+  .masthead{position:sticky;top:0;z-index:30;background:rgba(244,249,245,.86);
+    border-bottom:1px solid rgba(180,203,189,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .mast-inner{max-width:1180px;margin:0 auto;padding:11px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .logo{display:flex;align-items:baseline;gap:11px;text-decoration:none;line-height:1}
+  .logo b{font-size:14px;letter-spacing:.24em;color:#12331F;font-weight:800}
+  .logo span{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#78907F;font-weight:700}
+  .nav{display:flex;align-items:center;gap:20px;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+  .nav a{color:#4C6656;text-decoration:none;padding:6px 0;border-bottom:1px solid transparent;transition:color .18s,border-color .18s}
+  .nav a:hover{color:var(--forest);border-color:#9FC9B0}
+  .nav button.navlink{border:0;background:none;padding:6px 0;color:#4C6656;font-size:10.5px;letter-spacing:.12em;
+    text-transform:uppercase;font-weight:700;cursor:pointer;border-bottom:1px solid transparent}
+  .nav button.navlink:hover{color:var(--forest);border-color:#9FC9B0}
+
+  /* ---------- hero ---------- */
+  .hero{width:100%;max-width:1180px;margin:0 auto;padding:46px 20px 34px;display:grid;
+    grid-template-columns:minmax(280px,392px) minmax(0,1fr);gap:36px;align-items:center;box-sizing:border-box}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:9.5px;letter-spacing:.2em;
+    text-transform:uppercase;font-weight:800;color:#3E7A57}
+  .eyebrow::before{content:"";width:22px;height:1px;background:#8FBBA3}
+  .hero h1{font-size:clamp(30px,3.6vw,44px);line-height:1.04;letter-spacing:-.032em;font-weight:800;
+    color:#10281C;margin:14px 0 16px;text-wrap:balance}
+  .lede{font-size:14.5px;line-height:1.68;color:#4E6658;max-width:390px}
+  .facts{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:9px 16px}
+  .facts li{font-size:11px;line-height:1.45;color:#617A6B;display:flex;flex-direction:column;gap:2px;
+    padding-left:11px;border-left:2px solid #C9DED1}
+  .facts b{font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#214B34;font-weight:800}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;
+    border-radius:11px;border:1px solid #CFE0D5;background:#fff;color:#1C3B2B;font-size:11.5px;
+    letter-spacing:.05em;font-weight:800;text-transform:uppercase;text-decoration:none;cursor:pointer;
+    transition:background .18s,border-color .18s,transform .12s,box-shadow .18s;box-shadow:0 1px 0 #ffffffcc inset}
+  .btn:hover{background:#F7FBF8;border-color:#A9C9B6;box-shadow:var(--shadow-sm)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,#1D6A43,#14532D);border-color:#0F4324;color:#F4FFF8;
+    box-shadow:inset 0 1px 0 #ffffff26,0 8px 18px rgba(20,83,45,.22)}
+  .btn.primary:hover{background:linear-gradient(180deg,#21774C,#165B32)}
+  .btn.ghost{background:transparent}
+  .btn small{font-size:9px;letter-spacing:.1em;opacity:.7;font-weight:700}
+
+  .stage-wrap{display:flex;flex-direction:column;align-items:center;min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+  .stage{position:relative;display:flex;justify-content:center;align-items:center;width:100%;max-width:100%;padding:8px 0 4px;box-sizing:border-box}
+  .stage::before{content:"";position:absolute;z-index:0;left:50%;top:54%;width:112%;height:78%;
+    transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(ellipse at center,rgba(84,132,105,.20) 0%,rgba(84,132,105,.06) 46%,transparent 70%);
+    filter:blur(4px);pointer-events:none}
+  .stage::after{content:"";position:absolute;z-index:0;left:50%;bottom:-10px;width:82%;height:26px;
+    transform:translateX(-50%);border-radius:50%;background:rgba(20,45,31,.20);filter:blur(13px);pointer-events:none}
+
+  /* ---------- hardware enclosure ---------- */
+  .unit{position:relative;z-index:1;display:flex;align-items:center;gap:18px;padding:22px 18px 17px;
+    border-radius:38px;max-width:100%;box-sizing:border-box;
+    background:
+      radial-gradient(130% 90% at 32% -10%,rgba(255,255,255,.14),transparent 52%),
+      linear-gradient(158deg,#40564A 0%,#31443A 34%,#24342C 72%,#1E2D26 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.22),
+      inset 0 -7px 0 rgba(0,0,0,.24),
+      inset 0 0 0 1px rgba(0,0,0,.28),
+      0 2px 0 #17241E,
+      0 18px 36px rgba(15,38,27,.28),
+      0 42px 90px rgba(15,38,27,.22);
+  }
+  .unit::before{content:"";position:absolute;inset:7px;border-radius:35px;pointer-events:none;
+    border:1px solid rgba(255,255,255,.075);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -2px 0 rgba(0,0,0,.18)}
+  .unit::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:
+      radial-gradient(80% 55% at 26% 8%,rgba(255,255,255,.09),transparent 58%),
+      repeating-linear-gradient(112deg,rgba(255,255,255,.016) 0 2px,transparent 2px 5px);
+    mix-blend-mode:screen;opacity:.7}
+  .screw{position:absolute;width:8px;height:8px;border-radius:50%;z-index:3;pointer-events:none;
+    background:radial-gradient(circle at 34% 30%,#5A7064,#31443A 62%,#1B2922);
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.12)}
+  .screw::after{content:"";position:absolute;left:1.5px;right:1.5px;top:3.5px;height:1px;background:#101B15;transform:rotate(26deg)}
+  .screw.s1{left:13px;top:13px}.screw.s2{right:13px;top:13px}
+  .screw.s3{left:13px;bottom:13px}.screw.s4{right:13px;bottom:13px}
+
+  .side{display:flex;flex-direction:column;gap:26px;position:relative;z-index:2}
+  .center{display:flex;flex-direction:column;gap:10px;min-width:0;position:relative;z-index:2}
+
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 2px}
+  .brand{font-size:11px;letter-spacing:4px;font-weight:800;color:#D6E9DC;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+  .led{width:9px;height:9px;border-radius:50%;background:var(--mint);
+    box-shadow:0 0 0 3px rgba(52,211,153,.18),0 0 10px #34D399,inset 0 0 2px #B9FFDF;
+    transition:background .22s,box-shadow .22s}
+  .led.warn{background:var(--amber);box-shadow:0 0 0 3px rgba(251,191,36,.18),0 0 10px #FBBF24}
+  .led.bad{background:var(--red);box-shadow:0 0 0 3px rgba(229,72,77,.2),0 0 10px #E5484D}
+  .led.off{background:#18241D;box-shadow:inset 0 1px 1px rgba(0,0,0,.8)}
+  .linkflags{display:flex;gap:5px;align-items:center}
+  .lf{font-size:8px;font-weight:800;letter-spacing:.05em;color:#8AA396;border:1px solid rgba(255,255,255,.13);
+    border-radius:4px;padding:3px 4px;line-height:1;text-transform:uppercase}
+  .lf.ok{color:#A9F0C6;border-color:rgba(95,211,141,.42);background:rgba(95,211,141,.08)}
+  .lf.bad{color:#FFB2B4;border-color:rgba(229,72,77,.45);background:rgba(229,72,77,.1)}
+  .lf.warn{color:#F7D58F;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1)}
+
+  .bezel{position:relative;background:linear-gradient(180deg,#080D12,#03060B);border-radius:17px;padding:12px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:
+      inset 0 0 0 1px #000,
+      0 0 0 1px rgba(110,140,120,.55),
+      0 0 0 3px rgba(21,33,27,.9),
+      0 4px 10px rgba(0,0,0,.5),
+      inset 0 3px 9px rgba(0,0,0,.85)}
+  .bezel::after{content:"";position:absolute;inset:4px;border-radius:13px;pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.035)}
+  .cw{position:relative;line-height:0;border-radius:4px;overflow:hidden;background:#050B14;max-width:100%;
+    box-shadow:0 0 24px rgba(95,211,141,.05)}
+  .cw::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:linear-gradient(136deg,rgba(255,255,255,.11) 0%,rgba(255,255,255,.028) 26%,transparent 48%)}
+  .cw.grid::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+    background-image:linear-gradient(to right,rgba(0,0,0,.24) 1px,transparent 1px),
+                     linear-gradient(to bottom,rgba(0,0,0,.24) 1px,transparent 1px);
+    background-size:var(--z,1px) var(--z,1px)}
+  canvas#tft{display:block;width:256px;height:320px;image-rendering:pixelated;image-rendering:crisp-edges;
+    max-width:100%;height:auto!important}
+
+  .foot{display:flex;justify-content:space-between;gap:8px;font-size:8px;letter-spacing:.09em;
+    color:#8FA99B;text-transform:uppercase;font-weight:700;padding:0 1px}
+  .silkscreen{font-size:8px;letter-spacing:.1em;color:#9FB8AA;text-transform:uppercase;text-align:center;
+    display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+  .silkscreen b{color:#CDE8D8;font-weight:800;letter-spacing:.12em}
+  .silkscreen::before,.silkscreen::after{content:"";width:16px;height:1px;background:rgba(255,255,255,.13)}
+  .silkscreen::after{width:9px}
+
+  /* ---------- tactile buttons ---------- */
+  .key{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;width:66px}
+  .capwrap{position:relative;width:58px;height:58px;display:grid;place-items:center}
+  .cap{width:54px;height:54px;border-radius:50%;border:0;padding:0;cursor:pointer;position:relative;
+    background:radial-gradient(circle at 50% 30%,#52685B,#3D5045 58%,#35473D 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255,255,255,.20),
+      inset 0 -5px 0 rgba(0,0,0,.34),
+      inset 0 0 0 1px rgba(0,0,0,.18),
+      0 5px 0 #17241D,
+      0 8px 14px rgba(0,0,0,.28);
+    transition:transform .06s ease,box-shadow .06s ease,background .2s ease;
+    touch-action:none;-webkit-user-select:none;user-select:none;
+  }
+  .cap::after{content:"";position:absolute;inset:9px;border-radius:50%;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.16);
+    pointer-events:none}
+  .cap:focus-visible{outline:2px solid var(--mint);outline-offset:4px}
+  .cap.down{transform:translateY(4px);box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.34),
+    0 1px 0 #17241D,0 3px 8px rgba(0,0,0,.25)}
+  .cap.sel{background:radial-gradient(circle at 50% 30%,#44A67C,#2F7C5B 58%,#27694D 100%)}
+  .cap.sel.down{background:radial-gradient(circle at 50% 30%,#3C9A71,#2A7052 58%,#235D45 100%)}
+  .ring{position:absolute;inset:-3px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .12s;
+    background:conic-gradient(#7BEBA9 calc(var(--p,0) * 1turn),rgba(0,0,0,0) 0);
+    -webkit-mask:radial-gradient(farthest-side,rgba(0,0,0,0) calc(100% - 4px),#000 calc(100% - 3px));
+    mask:radial-gradient(farthest-side,rgba(0,0,0,0) calc(100% - 4px),#000 calc(100% - 3px));
+    filter:drop-shadow(0 0 5px rgba(123,235,169,.65))}
+  .key.holding .ring{opacity:1}
+  .klabel{font-size:9px;letter-spacing:.15em;color:#B2CAB9;text-transform:uppercase;font-weight:700;
+    -webkit-user-select:none;user-select:none;line-height:1}
+  .krole{font-size:7px;letter-spacing:.08em;text-transform:uppercase;color:#799484;font-weight:800;
+    min-height:15px;line-height:1;display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid rgba(255,255,255,.09);border-radius:999px;padding:3px 6px;white-space:nowrap;
+    background:rgba(0,0,0,.12);-webkit-user-select:none;user-select:none}
+  .krole.on{color:#C7F4D9;border-color:rgba(123,235,169,.35);background:rgba(123,235,169,.10)}
+
+  /* ---------- live caption under the device ---------- */
+  .livecap{display:flex;gap:10px;align-items:flex-start;width:100%;max-width:560px;margin:16px auto 0;
+    padding:11px 14px;border:1px solid rgba(202,220,209,.8);border-radius:13px;
+    background:rgba(255,255,255,.62);text-align:left;backdrop-filter:blur(6px)}
+  .livecap .dot{flex:none;width:8px;height:8px;border-radius:50%;margin-top:5px;background:var(--mint);
+    box-shadow:0 0 0 3px rgba(52,211,153,.14)}
+  .livecap .dot.warn{background:var(--amber);box-shadow:0 0 0 3px rgba(251,191,36,.14)}
+  .livecap .dot.bad{background:var(--red);box-shadow:0 0 0 3px rgba(229,72,77,.14)}
+  .livecap .dot.off{background:#B9C8BF;box-shadow:none}
+  .livecap b{display:block;font-size:11.5px;letter-spacing:.015em;color:#1B3828;font-weight:800}
+  .livecap span{display:block;font-size:11px;line-height:1.5;color:#5C7265;margin-top:2px}
+
+  /* ---------- section shells ---------- */
+  .section{max-width:1180px;margin:0 auto;padding:52px 20px 0}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px;flex-wrap:wrap}
+  .sec-head h2{font-size:clamp(21px,2.2vw,28px);letter-spacing:-.024em;line-height:1.15;margin-top:9px;font-weight:800;color:#12291D}
+  .sec-head p.sec-sub{font-size:12.5px;line-height:1.6;color:#5C7265;max-width:430px;margin-top:7px}
+  .sec-tag{font-size:9px;letter-spacing:.17em;text-transform:uppercase;font-weight:800;color:#6D8877;
+    border:1px solid #CFE0D5;border-radius:999px;padding:5px 9px;background:rgba(255,255,255,.6);white-space:nowrap}
+
+  /* ---------- twelve states ---------- */
+  .state-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+  .state{appearance:none;text-align:left;border:1px solid rgba(208,224,214,.95);background:rgba(255,255,255,.72);
+    border-radius:15px;padding:9px 9px 11px;cursor:pointer;display:flex;flex-direction:column;gap:7px;
+    transition:border-color .16s,background .16s,transform .16s,box-shadow .16s;position:relative}
+  .state:hover{background:#fff;border-color:#AFCDBB;transform:translateY(-2px);box-shadow:0 10px 22px rgba(20,45,31,.09)}
+  .state.on{background:#fff;border-color:#2F7C5B;box-shadow:0 0 0 2px rgba(47,124,91,.16),0 10px 22px rgba(20,45,31,.10)}
+  .state.on::after{content:"";position:absolute;top:9px;right:9px;width:6px;height:6px;border-radius:50%;
+    background:var(--mint);box-shadow:0 0 0 2px rgba(52,211,153,.18)}
+  .state .mini{display:flex;justify-content:center;border-radius:8px;padding:5px;background:#0A0F14;
+    box-shadow:inset 0 0 0 1px #000,0 0 0 1px rgba(83,110,93,.35),inset 0 2px 7px rgba(0,0,0,.8)}
+  .state canvas{display:block;width:100%;max-width:96px;height:auto;image-rendering:pixelated;
+    image-rendering:crisp-edges;border-radius:2px}
+  .state .num{font-size:8px;font-weight:800;letter-spacing:.14em;color:#8FA598}
+  .state .sname{font-size:11px;font-weight:800;letter-spacing:.01em;color:#193829;line-height:1.25}
+  .state .sdesc{font-size:9.5px;line-height:1.45;color:#6B8173}
+  .state .numrow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+
+  /* ---------- embedded screens ---------- */
+  .screen-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .screen{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:17px;
+    border:1px solid rgba(208,224,214,.95);background:rgba(255,255,255,.68)}
+  .screen .mini{display:flex;justify-content:center;border-radius:12px;padding:9px;background:
+      linear-gradient(180deg,#111A14,#080D0B);box-shadow:inset 0 0 0 1px #000,0 0 0 1px #26352C}
+  .screen canvas{display:block;width:100%;max-width:168px;height:auto;image-rendering:pixelated;
+    image-rendering:crisp-edges;border-radius:3px}
+  .screen figcaption{display:flex;flex-direction:column;gap:4px;padding:0 2px}
+  .screen figcaption b{font-size:11.5px;color:#183528;letter-spacing:.01em}
+  .screen figcaption span{font-size:10px;line-height:1.5;color:#6B8173}
+
+  /* ---------- developer drawer ---------- */
+  .drawer{max-width:1180px;margin:0 20px;background:rgba(255,255,255,.74);border:1px solid rgba(203,221,210,.95);
+    border-radius:20px;overflow:hidden;box-shadow:0 12px 30px rgba(20,45,31,.05)}
+  .drawer>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+    gap:18px;padding:19px 22px;transition:background .16s}
+  .drawer>summary::-webkit-details-marker{display:none}
+  .drawer>summary:hover{background:rgba(255,255,255,.7)}
+  .drawer[open]>summary{border-bottom:1px solid var(--line-soft);background:rgba(255,255,255,.8)}
+  .sum-main{display:flex;align-items:center;gap:14px;min-width:0}
+  .sum-icon{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+    background:#EAF4ED;border:1px solid #CFE4D7;color:#2F7C5B}
+  .sum-title{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .sum-title b{font-size:13px;color:#173427;letter-spacing:.01em}
+  .sum-title span{font-size:10.5px;color:#6B8173;line-height:1.4}
+  .chev{flex:none;font-size:9px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#6D8877;
+    border:1px solid #CFE0D5;border-radius:999px;padding:6px 10px;background:#F7FBF8}
+  .chev::after{content:"Open tools"}
+  .drawer[open] .chev::after{content:"Hide tools"}
+  .drawer[open] .chev{color:#2F7C5B;border-color:#B9D8C7}
+
+  /* ---------- workbench panels ---------- */
+  .bench{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+  .pnl{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 15px;min-width:0}
+  .pnl.wide{grid-column:1 / -1}
+  .pnl h2{font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:#6D8877;margin:0 0 10px;font-weight:800}
+  .pnl .hint{font-size:10px;color:#7C9183;line-height:1.45;margin:-4px 0 9px}
+  .btnrow{display:flex;flex-wrap:wrap;gap:6px}
+  button.b{font:700 11px/1 Roboto,system-ui,sans-serif;height:32px;padding:0 9px;border-radius:9px;
+    border:1px solid var(--line);background:var(--pale);color:var(--ink);cursor:pointer;white-space:nowrap;
+    transition:background .16s,border-color .16s,transform .1s}
+  button.b:hover{background:#E8F3EC;border-color:#C6DCCF}
+  button.b:active{transform:scale(.97)}
+  button.b.on{background:var(--forest);border-color:var(--forest);color:#fff}
+  button.b.on:hover{background:#0F3F23}
+  button.b.danger.on{background:#8C1D22;border-color:#8C1D22}
+  button.b.mini{height:28px;font-size:10px;padding:0 7px}
+  button.b.mini.wrap{height:auto;min-height:28px;padding:5px 7px;white-space:normal;text-align:left;line-height:1.2}
+
+  .readout{display:flex;align-items:center;gap:8px;margin-bottom:9px;font-size:12px;font-weight:800}
+  .readout .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 6px #34D399}
+  .readout .dot.warn{background:var(--amber);box-shadow:0 0 6px #FBBF24}
+  .readout .dot.bad{background:var(--red);box-shadow:0 0 6px #E5484D}
+  .readout .dot.off{background:#B9C8BF;box-shadow:none}
+
+  .grid12{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  .grid16{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+
+  .field{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+  .field label{display:flex;flex-direction:column;gap:4px;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#6D8877;font-weight:800}
+  select{height:32px;border-radius:8px;border:1px solid var(--line);background:var(--pale);color:var(--ink);
+    font:700 11px Roboto,system-ui,sans-serif;padding:0 6px;min-width:0}
+  .slider{display:flex;align-items:center;gap:9px;font-size:10.5px;color:#6D8877;font-weight:700}
+  .slider input[type=range]{flex:1;accent-color:#2F7C5B;min-width:0}
+  .slider b{color:var(--ink);min-width:56px;text-align:right;font-variant-numeric:tabular-nums;font-size:10.5px}
+
+  .log{font:10.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#0D1713;color:#A5DDBD;
+    border-radius:9px;padding:9px 10px;height:138px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+  .log .ts{color:#5E8270}
+  .log .warn{color:#F6CE73}
+  .log .err{color:#FF9EA0}
+  .log .dim{color:#7A9486}
+
+  /* ---------- boundary table ---------- */
+  .tablewrap{padding:14px 18px;overflow:auto}
+  table.bounds{width:100%;max-width:1080px;border-collapse:separate;border-spacing:0;background:#fff;
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:11.5px;overflow-wrap:anywhere}
+  table.bounds th,table.bounds td{padding:9px 11px;text-align:left;border-bottom:1px solid #EDF4F0;vertical-align:top;line-height:1.5}
+  table.bounds th{background:#F2F8F4;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#6D8877}
+  table.bounds tr:last-child td{border-bottom:0}
+  table.bounds td:first-child{font-weight:800;color:var(--forest);width:190px}
+  .note{font-size:11px;color:#6D8877;line-height:1.65;margin:12px 2px 0}
+
+  /* ---------- footer ---------- */
+  .pagefoot{max-width:1180px;margin:0 auto;padding:40px 20px 52px}
+  .foot-inner{border-top:1px solid rgba(190,211,198,.8);padding-top:20px;display:flex;justify-content:space-between;
+    gap:20px;flex-wrap:wrap;align-items:flex-start}
+  .foot-brand{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:#5E7969}
+  .foot-note{font-size:10.5px;line-height:1.6;color:#7A9182;max-width:640px}
+  .foot-note b{color:#4E6A59}
+
+  @media (max-width:1080px){
+    .state-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .screen-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:980px){
+    .hero{grid-template-columns:1fr;gap:26px;padding-top:38px;text-align:center}
+    .hero-copy{max-width:560px;margin:0 auto}
+    .eyebrow{justify-content:center}
+    .lede{margin-left:auto;margin-right:auto}
+    .facts{text-align:left;max-width:430px;margin-left:auto;margin-right:auto}
+    .hero-actions{justify-content:center}
+    .sec-head{justify-content:flex-start}
+  }
+  @media (max-width:760px){
+    .mast-inner{padding:11px 16px}
+    .nav{gap:12px;font-size:9.5px}
+    .nav a.hide-sm{display:none}
+    .hero{padding:30px 16px 28px}
+    .section{padding:44px 16px 0}
+    .state-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+    .state .sdesc{display:none}
+    .state .sname{font-size:10.5px}
+    .bench{grid-template-columns:1fr;padding:12px}
+    .pagefoot{padding:34px 16px 44px}
+    .drawer{margin:0 16px;border-radius:16px}
+    .drawer>summary{padding:15px 16px}
+  }
+  @media (max-width:560px){
+    .unit{flex-wrap:wrap;justify-content:center;gap:12px;padding:18px 14px 15px;border-radius:32px}
+    .unit::before{border-radius:26px}
+    .center{order:-1;width:100%;align-items:center}
+    .side{flex-direction:row;gap:16px}
+    .key{width:58px}
+    .screw{display:none}
+    .nav a{display:none}
+    .nav button.navlink{border:1px solid #CFE0D5;border-radius:999px;padding:6px 10px;background:#fff}
+    .state-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .screen-grid{grid-template-columns:1fr}
+    .facts{grid-template-columns:1fr 1fr;gap:8px 12px}
+    .livecap{margin-top:13px}
+    table.bounds{table-layout:fixed}
+    table.bounds th,table.bounds td{padding:7px 8px}
+    table.bounds td:first-child,.bounds th:first-child{width:86px}
+  }
+
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="mast-inner">
+    <a class="logo" href="#hardware" aria-label="SNTCH hardware preview">
+      <b>SNTCH</b><span>Classroom controller</span>
+    </a>
+    <nav class="nav" aria-label="Page sections">
+      <a href="#hardware" class="hide-sm">Hardware</a>
+      <a href="#states">Twelve faces</a>
+      <a href="#screens">Screens</a>
+      <a href="#boundary" class="hide-sm">Notes</a>
+      <button class="navlink" id="openDev" type="button">Dev tools</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= HERO / HARDWARE ================= -->
+  <section class="hero" id="hardware">
+    <div class="hero-copy">
+      <span class="eyebrow">Hardware preview · V1</span>
+      <h1>A classroom that runs without the cloud.</h1>
+      <p class="lede">SNTCH is the desk-side face of an offline-first classroom: a 1.8-inch TFT, four tactile buttons, and an ESP32 that keeps pairing, activities and submissions entirely on-device.</p>
+      <ul class="facts">
+        <li><b>ESP32-WROOM-32D</b>Sole classroom authority</li>
+        <li><b>1.8&quot; TFT</b>128 × 160 portrait</li>
+        <li><b>LittleFS</b>Primary · MicroSD backup</li>
+        <li><b>Four buttons</b>Arduino Uno peripheral</li>
+      </ul>
+      <div class="hero-actions">
+        <a class="btn primary" href="#states">Explore the twelve faces</a>
+        <button class="btn ghost" id="heroDemo" type="button">Pause demo</button>
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="stage">
+        <!-- ============ HARDWARE ENCLOSURE ============ -->
+        <div class="unit" id="unit">
+          <i class="screw s1"></i><i class="screw s2"></i><i class="screw s3"></i><i class="screw s4"></i>
+
+          <div class="side">
+            <div class="key" data-key="UP">
+              <div class="capwrap"><div class="ring"></div><button class="cap" data-btn="UP" aria-label="Up button"></button></div>
+              <span class="klabel">Up</span><span class="krole" id="roleUP"></span>
+            </div>
+            <div class="key" data-key="DOWN">
+              <div class="capwrap"><div class="ring"></div><button class="cap" data-btn="DOWN" aria-label="Down button"></button></div>
+              <span class="klabel">Down</span><span class="krole" id="roleDOWN"></span>
+            </div>
+          </div>
+
+          <div class="center">
+            <div class="top">
+              <span class="led" id="led" title="Hardware status LED"></span>
+              <span class="brand">SNTCH</span>
+              <span class="linkflags">
+                <span class="lf" id="lfWifi" title="Local Wi-Fi AP / teacher link">AP</span>
+                <span class="lf" id="lfUno" title="Arduino Uno UART link">UNO</span>
+                <span class="lf" id="lfSd" title="MicroSD backup media">SD</span>
+              </span>
+            </div>
+            <div class="bezel">
+              <div class="cw" id="cw"><canvas id="tft" width="128" height="160" aria-label="SNTCH 128 by 160 TFT display"></canvas></div>
+            </div>
+            <div class="foot"><span>ESP32-WROOM-32D</span><span>1.8in TFT · 128×160</span></div>
+            <div class="silkscreen" id="silk">Hold <b id="silkBtn">BACK</b> for power</div>
+          </div>
+
+          <div class="side">
+            <div class="key" data-key="BACK">
+              <div class="capwrap"><div class="ring"></div><button class="cap" data-btn="BACK" aria-label="Back button"></button></div>
+              <span class="klabel">Back</span><span class="krole" id="roleBACK"></span>
+            </div>
+            <div class="key" data-key="SELECT">
+              <div class="capwrap"><div class="ring"></div><button class="cap sel" data-btn="SELECT" aria-label="Select button"></button></div>
+              <span class="klabel">Select</span><span class="krole" id="roleSELECT"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="livecap" aria-live="polite">
+        <span class="dot" id="roDot"></span>
+        <div><b id="roNow">1. Booting</b><span id="roEv">ESP32 startup: LittleFS mount, Wi-Fi AP, TFT SPI init.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TWELVE FACES ================= -->
+  <section class="section" id="states">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">Firmware states</span>
+        <h2>The twelve faces of SNTCH</h2>
+        <p class="sec-sub">Every state is a real frame from the same 128 × 160 TFT. Choose a frame to load it on the device above — the mascot makes the same row-by-row eyelid transition.</p>
+      </div>
+      <span class="sec-tag">48 × 50 sprite · 2× upscale</span>
+    </div>
+    <div class="state-grid" id="stateGrid"></div>
+  </section>
+
+  <!-- ================= EMBEDDED SCREENS ================= -->
+  <section class="section" id="screens">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">On-device interface</span>
+        <h2>Menus, pairing, power</h2>
+        <p class="sec-sub">The four buttons are the only input. Short presses navigate; two configurable long presses own power and QR sessions.</p>
+      </div>
+      <span class="sec-tag">No touch · no fifth switch</span>
+    </div>
+    <div class="screen-grid" id="screenGrid"></div>
+  </section>
+
+  <!-- ================= DEVELOPER TOOLS ================= -->
+  <section class="section" id="tools">
+    <details class="drawer" id="devtools">
+      <summary>
+        <span class="sum-main">
+          <span class="sum-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <path d="M6 3.5 2.5 7 6 10.5M10 3.5 13.5 7 10 10.5M9.3 2.2 6.7 13.8"/>
+            </svg>
+          </span>
+          <span class="sum-title">
+            <b>Developer &amp; test tools</b>
+            <span>Expression control, timing, fault injection, conditions and the UART monitor. Not part of the device face.</span>
+          </span>
+        </span>
+        <span class="chev" aria-hidden="true"></span>
+      </summary>
+
+      <div class="bench">
+        <section class="pnl">
+          <h2>Expression selector</h2>
+          <p class="hint">Forces a face and pauses the demo. The state sheet above stays in sync.</p>
+          <div class="grid12" id="exprGrid"></div>
+        </section>
+
+        <section class="pnl">
+          <h2>Demo &amp; animation</h2>
+          <div class="btnrow" style="margin-bottom:6px">
+            <button class="b" id="bPlay">Pause demo</button>
+            <button class="b" id="bBoot">Replay boot</button>
+            <button class="b" id="bBlink">Blink now</button>
+            <button class="b" id="bMenu">Open menu</button>
+          </div>
+          <div class="btnrow" style="margin-bottom:6px">
+            <button class="b" id="bConnQr">Conn QR</button>
+            <button class="b" id="bActQr">Activity QR</button>
+            <button class="b on" id="bIdle">Idle motion: on</button>
+            <button class="b" id="bGrid">Pixel grid: off</button>
+          </div>
+          <div class="btnrow" style="margin-bottom:8px" aria-label="TFT zoom">
+            <button class="b" data-z="1">1×</button>
+            <button class="b on" data-z="2">2×</button>
+            <button class="b" data-z="3">3×</button>
+          </div>
+          <div class="slider">Transition <input id="tr" type="range" min="250" max="450" step="10" value="340" aria-label="Expression transition speed"><b id="trv">340 ms</b></div>
+        </section>
+
+        <section class="pnl">
+          <h2>4-button long-press configurator</h2>
+          <div class="field">
+            <label>Power long-press
+              <select id="selPower"><option>UP</option><option>DOWN</option><option>BACK</option><option>SELECT</option></select>
+            </label>
+            <label>QR long-press
+              <select id="selQr"><option>UP</option><option>DOWN</option><option>BACK</option><option>SELECT</option></select>
+            </label>
+          </div>
+          <div class="field">
+            <label>QR reset scope
+              <select id="selScope">
+                <option value="CONTEXT">Context-aware</option>
+                <option value="CONNECTION_QR">Connection QR only</option>
+                <option value="ACTIVITY_QR">Activity QR only</option>
+              </select>
+            </label>
+            <label>Uno peripheral
+              <select id="selUno"><option value="on">UART connected</option><option value="off">UART disconnected</option></select>
+            </label>
+          </div>
+          <div class="slider">Long-press threshold
+            <input id="holdMs" type="range" min="800" max="2500" step="50" value="1200" aria-label="Long-press threshold"><b id="holdMsv">1200 ms</b>
+          </div>
+        </section>
+
+        <section class="pnl">
+          <h2>Hardware fault injection</h2>
+          <div class="btnrow" id="faultRow">
+            <button class="b danger" data-fault="unoDown">Uno disconnected</button>
+            <button class="b danger" data-fault="sdMissing">MicroSD missing</button>
+            <button class="b danger" data-fault="storageFull">Storage full</button>
+            <button class="b danger" data-fault="backupFailed">Backup failed</button>
+            <button class="b danger" data-fault="qrExpired">QR session expired</button>
+            <button class="b danger" data-fault="recoveryFailed">Recovery failed</button>
+          </div>
+          <div class="slider" style="margin-top:9px">LittleFS used
+            <input id="fsFill" type="range" min="10" max="100" step="1" value="42" aria-label="LittleFS used percent"><b id="fsFillv">42%</b>
+          </div>
+        </section>
+
+        <section class="pnl wide">
+          <h2>16 hardware &amp; classroom conditions</h2>
+          <div class="grid16" id="condGrid"></div>
+        </section>
+
+        <section class="pnl wide">
+          <h2>Arduino Uno → ESP32 UART</h2>
+          <div class="log" id="uartLog"></div>
+        </section>
+      </div>
+    </details>
+  </section>
+
+  <!-- ================= BOUNDARIES ================= -->
+  <section class="section" id="boundary">
+    <details class="drawer" id="boundaries">
+      <summary>
+        <span class="sum-main">
+          <span class="sum-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+              <path d="M3 4.2h10M3 8h10M3 11.8h6"/>
+            </svg>
+          </span>
+          <span class="sum-title">
+            <b>Hardware &amp; firmware boundaries</b>
+            <span>What this browser preview proves, and what only the real ESP32 / Uno pair can prove.</span>
+          </span>
+        </span>
+        <span class="chev" aria-hidden="true"></span>
+      </summary>
+
+      <div class="tablewrap">
+        <table class="bounds">
+          <thead>
+            <tr><th>Layer</th><th>Owns</th><th>Must never</th><th>Boundary proof in this simulator</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Simulated browser behavior</td>
+              <td>Pointer/keyboard capture, canvas painting, workbench controls, fake wall-clock timing.</td>
+              <td>Be treated as firmware timing guarantees.</td>
+              <td>All animation runs from <code>requestAnimationFrame</code>; nothing here proves MCU jitter, I²C/SPI bus timing, or flash wear.</td>
+            </tr>
+            <tr>
+              <td>ESP32-WROOM-32D firmware</td>
+              <td>Classroom authority, local Wi-Fi AP, HTTP/WebSocket API, LittleFS, MicroSD backup coordination, QR sessions, SPI TFT animation, and system recovery.</td>
+              <td>Depend on the cloud, or require the Uno to keep classroom logic alive.</td>
+              <td>Disconnect the Uno: every classroom, QR, storage and animation path still runs; only button events stop.</td>
+            </tr>
+            <tr>
+              <td>Arduino Uno peripheral firmware</td>
+              <td>Reading the four buttons, hardware debounce, short vs. long press timing, and emitting <code>BTN_DOWN / BTN_HOLD / BTN_LONG / BTN_UP</code> over UART.</td>
+              <td>Host Wi-Fi, storage, TFT rendering, mascot animation, or classroom state.</td>
+              <td>The UART log shows only button events leaving the Uno; all decisions happen on the ESP32 side.</td>
+            </tr>
+            <tr>
+              <td>External electrical circuitry</td>
+              <td>Power latching / wake circuit, and the <b>5 V → 3.3 V level shifter</b> on <code>Uno TX → ESP32 RX</code>.</td>
+              <td>Be faked by firmware. A powered-off ESP32 cannot read a button through code.</td>
+              <td>“Wake” here is a simulation of the latch pulling the ESP32 enable pin high; real hardware needs that circuit plus a 3.3 V-safe divider/shifter.</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note">The 21 × 21 “Version 1” QR matrix is a deterministic visual simulation of the controller payload — it is not a standards-compliant QR encoder, and no real pairing token leaves the page.</p>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="pagefoot">
+  <div class="foot-inner">
+    <div>
+      <div class="foot-brand">SNTCH · Hardware preview</div>
+      <p class="foot-note" style="margin-top:7px">Offline-first V1. One self-contained HTML file — no CDNs, no external libraries, no network calls.</p>
+    </div>
+    <p class="foot-note" style="max-width:520px"><b>Transparency:</b> every frame is painted by the same software that runs this preview, not a screenshot. The QR matrix is a deterministic visual simulation; the wake path models the external power latch rather than firmware reading a button in the dark.</p>
+  </div>
+</footer>
+
+<script>
+
+"use strict";
+
+/* =========================================================================
+   SNTCH — single-file hardware simulator
+   Roles enforced in this file:
+     ESP32-WROOM-32D : classroom authority, storage, QR sessions, TFT SPI output
+     Arduino Uno     : four-button scanner + UART event emitter (emulated below)
+   ========================================================================= */
+
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeSmooth = p => p * p * (3 - 2 * p);
+const rgbCss = c => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
+
+/* ------------------------------------------------------------------ */
+/* Top-level input configuration — the two long-press roles stay       */
+/* configurable because the final enclosure mapping is not frozen.     */
+/* ------------------------------------------------------------------ */
+const INPUT_CONFIG = {
+  longPressMs: 1200,
+  powerButton: 'BACK',
+  qrButton: 'SELECT',
+  qrResetScope: 'CONTEXT'
+};
+
+const DEBOUNCE_MS = 25;
+const HOLD_INDICATOR_MS = 180;
+const BUTTONS = ['UP', 'DOWN', 'BACK', 'SELECT'];
+
+/* ------------------------------------------------------------------ */
+/* Exact 48 × 50 mascot sprite                                        */
+/* ------------------------------------------------------------------ */
+const SPR = [
+  ".................ooo............................",
+  "...............ooommoo.....ooooo................",
+  "..............oommmmmooo.ooommmoo...............",
+  "..............ommmoommooommmmmmmho..............",
+  ".............ommmmmoooommmmmmmmmho..............",
+  "............oommmmmmmmmmmmmmmmmmmho.............",
+  "............ommmmmmmmmmmmmmmmmmmmho.............",
+  "............ommmmmmmmmmmmmmmmmmmmhho............",
+  "...........ommmmmmmmmmmmmmmmmmmmmhhh............",
+  "...........ommmmmmmmmmmmmmmmmmmmhhho............",
+  "...........ommmmmmmmmmmmmmmmmmmmhhhho...........",
+  ".........ooommmmmmmmmmmmmmmmmmmmhhhhoo..........",
+  "......oooooooommmmmmmmmmmmmmmmmhhhhooohoo.......",
+  "....ooommmobbbooooommmmmmmmmmobLLLLLohhhhoo.....",
+  "...oommmmmobbbbbbbbooooooooooooLoooLohhhhhho....",
+  "..oommmmmmoobbbbbbbbbbbbbbbbbbbLoWoLohhhhhhho...",
+  "..ommmmmmmmoobbbbbbbbbbbbbbbbbbLoooLohhhhhhho...",
+  "..oommmmmmmmmooobbbnnnnnnnnnnnnLLLLLhhhhhhhho...",
+  "...oommmmmmmmmmmoohoooooooooooooohhhhhhhhhho....",
+  "....oommmmmmmmmmmmmmmmmmmmmmhhhhhhhhhhhhhoo.....",
+  "......ooommmmmmmmmmmmmmmmmmmmhhhhhhhhhhooo......",
+  "......oooooommmmmmmmmmmmmmmmmhhhhhhoooooo.......",
+  "......onnnnooooommmmmmmmmmmmhhhoooooonnno.......",
+  "......onnnnnnnnooooooooooooooooonnnnnnnnho......",
+  "......onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno......",
+  ".....onnnnnnnnllnnnnnnnnnnnnnnnnnnnnnnnnno......",
+  ".....onnnnnnnnlnnnnnnnnnnnnnnnnnnnnnnnnnno......",
+  ".....onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno......",
+  ".....onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno......",
+  ".....onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno......",
+  ".....onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno......",
+  ".....onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno......",
+  ".....onnnnnnn.s.s.nnnnnnnnnnnnn.s.s.nnnnno......",
+  ".....onnnnnnns.s.snnnnnnnnnnnnns.s.snnnnno......",
+  "......onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno.......",
+  "......onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno.......",
+  ".......onnnnnnnnnnnnnnnnnnnnnnnnnnnnnnno........",
+  "........onnnnnnnnnnnnnnnnnnnnnnnnnnnnno.........",
+  "........osssnnnnnnnnnnnnnnnnnnnnnnnnmmoo........",
+  "........oosssnnnnnnnnnnnnnnnnnnnnnnssoo.........",
+  ".........oosssnnnnnnnnnnnnnnnnnnnsssoo..........",
+  ".......ooooossssnnnnnnnnnnnnnnnnsssooooo........",
+  ".....ooohhhoossssnnnnnnnnnnnnHssssoohhhooo......",
+  "....oohhhhhhooossssssnnnnnnssssssoohhhhhhoo.....",
+  "....ohhhhhhhhhooosssssssssssssoooohhhhhhhhho....",
+  "...ohhhhhhhhhhhhooosssssssssoooohhhhhhhhhhho....",
+  "...ohhhhhhhhhhhhhhooooooooooohhhhhhhhhhhhhho....",
+  "....ohhhhhhhhhhhhhhhoo...oohhhhhhhhhhhhhhhoo....",
+  "....oohhhhhhhhhhhhho.......oohhhhhhhhhhhhoo.....",
+  "......oooooooooooo...........oooooooooooo......."
+];
+
+const SPC = {
+  o: '#090D19', h: '#222A39', m: '#3E4754', H: '#586474',
+  b: '#7B838E', L: '#C5CBD4', l: '#929AA3', n: '#7C848D',
+  s: '#586169', W: '#FFFFFF'
+};
+
+const FC = {
+  k: '#05091A', w: '#FFFFFF', d: '#1A2440', e: '#566A8C',
+  y: '#F2B02C', r: '#E5484D', g: '#5FD38D', b: '#6CB6F2',
+  p: '#F27BAA', o: '#F59E42'
+};
+
+/* Facial feature bitmaps */
+const EYE = {
+  small: ['.kk.', 'kwwk', 'kwwk', 'kddk', 'keek', '.kk.'],
+  line: ['kkkk'],
+  half: ['kkkk', 'kddk'],
+  narrow: ['kkkk', 'kwdk', '.kk.'],
+  happy: ['.kk.', 'k..k'],
+  droop: ['kkkk', 'kwwk', 'kddk', 'keek', '.kk.'],
+  star: ['..kkk..', '.kkwkk.', 'kkwwwkk', 'kwwwwwk', 'kkwwwkk', '.kkwkk.', '..kkk..']
+};
+
+const BROW = {
+  angryL: ['kk..', '.kkk'],
+  angryR: ['..kk', 'kkk.'],
+  sadL: ['..kk', 'kkk.'],
+  sadR: ['kk..', '.kkk']
+};
+
+const MOUTH = {
+  dot: ['k'],
+  smile: ['k...k', '.kkk.'],
+  gentle: ['k.k', '.k.'],
+  flat: ['kkk'],
+  frown: ['.kkk.', 'k...k'],
+  open: ['kkkkk', 'kkkkk', '.kkk.'],
+  big: ['k.....k', '.kkkkk.']
+};
+
+const TAG = ['kkkkkk', 'kkyykk', 'kkyykk', 'kkyykk', 'kkkkkk', 'kkyykk', 'kkkkkk'];
+const PLUS = ['.w.', 'www', '.w.'];
+
+/* 5 × 7 bitmap font (A–Z, 0–9, punctuation) */
+const FONT = {
+  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
+  C: ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
+  D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
+  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
+  F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
+  G: ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.###.'],
+  H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
+  I: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '#####'],
+  J: ['..###', '...#.', '...#.', '...#.', '#..#.', '#..#.', '.##..'],
+  K: ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
+  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
+  M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
+  N: ['#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#', '#...#'],
+  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
+  Q: ['.###.', '#...#', '#...#', '#...#', '#.#.#', '#..#.', '.##.#'],
+  R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
+  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
+  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
+  U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
+  V: ['#...#', '#...#', '#...#', '#...#', '#...#', '.#.#.', '..#..'],
+  W: ['#...#', '#...#', '#...#', '#.#.#', '#.#.#', '##.##', '#...#'],
+  X: ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'],
+  Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
+  Z: ['#####', '....#', '...#.', '..#..', '.#...', '#....', '#####'],
+  '0': ['.###.', '#..##', '#.#.#', '##..#', '#...#', '#...#', '.###.'],
+  '1': ['..#..', '.##..', '..#..', '..#..', '..#..', '..#..', '.###.'],
+  '2': ['.###.', '#...#', '....#', '..##.', '.#...', '#....', '#####'],
+  '3': ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'],
+  '4': ['#...#', '#...#', '#...#', '#####', '....#', '....#', '....#'],
+  '5': ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
+  '6': ['.###.', '#....', '#....', '####.', '#...#', '#...#', '.###.'],
+  '7': ['#####', '....#', '...#.', '..#..', '..#..', '..#..', '..#..'],
+  '8': ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
+  '9': ['.###.', '#...#', '#...#', '.####', '....#', '....#', '.###.'],
+  '!': ['#', '#', '#', '#', '#', '.', '#'],
+  '.': ['.', '.', '.', '.', '.', '.', '#'],
+  ':': ['.', '.', '#', '.', '#', '.', '.'],
+  '-': ['...', '...', '...', '###', '...', '...', '...'],
+  '/': ['....#', '....#', '...#.', '..#..', '.#...', '#....', '#....'],
+  '?': ['.###.', '#...#', '....#', '..##.', '..#..', '.....', '..#..'],
+  "'": ['#', '#', '.', '.', '.', '.', '.'],
+  '>': ['#....', '##...', '###..', '##...', '#....', '.....', '.....'],
+  '<': ['....#', '...##', '..###', '...##', '....#', '.....', '.....'],
+  '(': ['..#', '.#.', '#..', '#..', '#..', '.#.', '..#'],
+  ')': ['#..', '.#.', '..#', '..#', '..#', '.#.', '#..'],
+  ',': ['..', '..', '..', '..', '..', '.#', '#.'],
+  '#': ['.#.#.', '.#.#.', '#####', '.#.#.', '#####', '.#.#.', '.#.#.'],
+  '%': ['##..#', '##.#.', '..#..', '.#...', '#..##', '...##', '.....'],
+  '&': ['.##..', '#..#.', '#.#..', '.#...', '#.#.#', '#..#.', '.##.#'],
+  '=': ['...', '...', '###', '...', '###', '...', '...'],
+  '+': ['.....', '..#..', '..#..', '#####', '..#..', '..#..', '.....'],
+  '·': ['...', '...', '.', '...', '...', '...', '...'],
+  ' ': ['...', '...', '...', '...', '...', '...', '...']
+};
+const FALLBACK_GLYPH = ['#####', '#...#', '#...#', '#...#', '#...#', '#...#', '#####'];
+
+const ICON = {
+  check: ['......#', '.....##', '#...##.', '##.##..', '.###...', '..#....'],
+  cross: ['#...#', '.#.#.', '..#..', '.#.#.', '#...#'],
+  up: ['..#..', '.###.', '#.#.#', '..#..', '..#..'],
+  down: ['..#..', '..#..', '#.#.#', '.###.', '..#..'],
+  right: ['#....', '##...', '###..', '##...', '#....']
+};
+
+/* ------------------------------------------------------------------ */
+/* The 12 mascot expressions                                          */
+/* ------------------------------------------------------------------ */
+const EXPR = {
+  boot:      { n: 'Booting',            eye: 'boot',   mouth: null,     label: 'BOOTING...',   plate: 'BOOTING',          sub: 'LITTLEFS · AP · TFT',      lc: '#F1F5F9', bg: [148, 158, 171], ev: 'ESP32 startup: LittleFS mount, Wi-Fi AP, TFT SPI init.' },
+  standby:   { n: 'Standby',            eye: 'small',  mouth: 'dot',    label: 'STANDBY',      plate: 'STANDBY',          sub: 'AWAITING TEACHER',       lc: '#DCE7F2', bg: [173, 180, 189], ev: 'Idle. Waiting for a teacher connection.' },
+  search:    { n: 'Pairing / Searching',eye: 'open', look: 'sweep', mouth: null, fx: 'wifi', label: 'PAIRING...', plate: 'PAIRING', sub: 'SCAN CONN QR',       lc: '#BFD8F0', bg: [164, 186, 206], ev: 'Controller pairing started; advertising the SNTCH local AP.' },
+  ready:     { n: 'Ready',              eye: 'small',  mouth: 'smile',  label: 'READY',        plate: 'READY',            sub: 'AWAITING TEACHER',        lc: '#5FD38D', bg: [168, 198, 184], ev: 'Teacher connection verified. Classroom authority is idle.' },
+  active:    { n: 'Activity Active',    eye: 'open',   mouth: 'smile',  label: 'ACTIVE',       plate: 'ACTIVITY ACTIVE',  sub: '',                         lc: '#5FD38D', bg: [158, 196, 174], ev: 'Activity published and accepting student submissions.' },
+  focused:   { n: 'Focused / Working',  eye: 'narrow', brow: 'angry', mouth: 'flat', label: 'WORKING...', plate: 'WORKING', sub: 'STUDENTS WORKING',       lc: '#E6EEF7', bg: [166, 176, 194], ev: 'Students are working; the controller is not interrupted.' },
+  attention: { n: 'Needs Attention',    eye: 'small', dy: 2, brow: 'sad', mouth: 'frown', fx: 'alert', label: 'HELP NEEDED', plate: 'NEEDS ATTENTION', sub: 'HELP REQUEST',       lc: '#F2B02C', bg: [214, 192, 146], ev: 'A validated student help request needs the teacher.' },
+  teacher:   { n: 'Teacher Responding', eye: 'small',  mouth: 'gentle', label: 'TEACHER',      plate: 'TEACHER LINK',     sub: 'RESPONDING NOW',           lc: '#6CB6F2', bg: [178, 194, 212], ev: 'Teacher acknowledged the help request.' },
+  submitted: { n: 'Submission Received',eye: 'star',  mouth: 'open', fx: 'sparkle', label: 'SAVED', icon: 'check', plate: 'SUBMISSION SAVED', sub: 'WRITTEN TO LITTLEFS', lc: '#5FD38D', bg: [172, 204, 184], ev: 'Submission validated and saved to LittleFS.' },
+  completed: { n: 'Completed',          eye: 'happy',  mouth: 'big',  fx: 'party', label: 'COMPLETED', icon: 'check', plate: 'ACTIVITY DONE',     sub: 'SESSION ARCHIVED', lc: '#7CC4F7', bg: [174, 198, 222], ev: 'Activity or classroom session completed.' },
+  lost:      { n: 'Connection Lost',    eye: 'droop', dy: 2, brow: 'sad', mouth: 'frown', icon: 'cross', label: 'CONN LOST', plate: 'CONNECTION LOST', sub: 'RETRYING LINK',      lc: '#EF5B5B', bg: [206, 162, 166], ev: 'Controller or local link failure detected.' },
+  recovery:  { n: 'Recovery',           eye: 'small',  mouth: null, fx: 'spin', label: 'RECOVERING...', plate: 'RECOVERY', sub: 'RESTORING LAST STATE', lc: '#F1F5F9', bg: [188, 180, 204], ev: 'Restoring the last crash-safe LittleFS state.' }
+};
+
+const EXPR_ORDER = ['boot', 'standby', 'search', 'ready', 'active', 'focused', 'attention', 'teacher', 'submitted', 'completed', 'lost', 'recovery'];
+const SHORT_NAME = ['Booting', 'Standby', 'Pairing', 'Ready', 'Active', 'Working', 'Attention', 'Teacher', 'Received', 'Completed', 'Lost', 'Recovery'];
+
+/* Cheek blush pixels + tint endpoints */
+const BLUSH_PIXELS = [
+  [14, 32], [16, 32], [13, 33], [15, 33], [17, 33],
+  [32, 32], [34, 32], [31, 33], [33, 33], [35, 33]
+];
+const BLUSH_SLATE = [88, 97, 105];
+const BLUSH_WARM = [201, 109, 130];
+const BLUSH_VIVID = [232, 106, 136];
+
+/* Articulated 11 × 9 hands */
+const HAND_BMP = {
+  rest: [
+    '...ooooo...', '..olllllo..', '.onnnnnnbo.', 'onnnnnnnnoo',
+    'onnnnnnnmo.', 'onnnnnnnno.', '.onnnnnnmo.', '..ommmmho..', '...ooooo...'
+  ],
+  wave: [
+    '..oo.oo....', '.ollnlloo..', 'onnnnnnnbo.', 'onnnnnnnnoo',
+    'onnnnnnnmo.', '.onnnnnnno.', '.onnnnnnmo.', '..ommmmho..', '...ooooo...'
+  ],
+  tuck: [
+    '...oooo...', '..ollllo..', '.onnnnnbo.', 'onnnnnnnoo',
+    'onnnnnnmo.', 'onnnnnnno.', '.onnnnnmo.', '..ommmho..', '...oooo...'
+  ]
+};
+const HAND_BMP_R = {};
+for (const k in HAND_BMP) HAND_BMP_R[k] = HAND_BMP[k].map(r => r.split('').reverse().join(''));
+
+/* ------------------------------------------------------------------ */
+/* Screen geometry                                                    */
+/* ------------------------------------------------------------------ */
+const W = 128, H = 160;          // full TFT resolution
+const AW = 64, AH = 80;          // 64 × 80 art buffer, upscaled 2×
+const OX = 8, OY = 12;           // mascot origin inside the buffer
+const SW = 48, SH = 50;
+
+const CARD = { x0: 4, y0: 14, x1: 124, y1: 146 };
+const ROW_H = 12;                // menu + section row pitch
+const ROW_Y = CARD.y0 + 16;      // first row baseline box
+const FOOT_Y = 131;              // in-card button legend strip
+const PILL_Y = 123;
+const PILL_H = 24;
+
+/* 4 × 4 ordered-dither permutation used for fx cross-fades */
+const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const dither = (X, Y) => (BY[((Y & 3) << 2) + (X & 3)] + 0.5) / 16;
+
+/* ================================================================== */
+/* QR matrix — deterministic decorative Version-1 style pattern       */
+/* Seeded by the temporary token so every session looks different.    */
+/* ================================================================== */
+const QR_SIZE = 21;
+function buildQrMatrix(seedText) {
+  let seed = 0x534E5443;
+  for (let i = 0; i < seedText.length; i++) seed = (seed * 131 + seedText.charCodeAt(i)) >>> 0;
+
+  const m = Array.from({ length: QR_SIZE }, () => Array(QR_SIZE).fill(null));
+  const order = Array.from({ length: QR_SIZE }, () => Array(QR_SIZE).fill(0));
+
+  const placeFinder = (ox, oy) => {
+    for (let dy = -1; dy <= 7; dy++) {
+      for (let dx = -1; dx <= 7; dx++) {
+        const x0 = ox + dx, y0 = oy + dy;
+        if (x0 < 0 || x0 >= QR_SIZE || y0 < 0 || y0 >= QR_SIZE) continue;
+        if (dx === -1 || dx === 7 || dy === -1 || dy === 7) m[y0][x0] = 0;
+        else if (dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4)) m[y0][x0] = 1;
+        else m[y0][x0] = 0;
+        order[y0][x0] = 1;
+      }
+    }
+  };
+  placeFinder(0, 0);
+  placeFinder(QR_SIZE - 7, 0);
+  placeFinder(0, QR_SIZE - 7);
+
+  for (let i = 8; i < QR_SIZE - 8; i++) {
+    m[6][i] = i % 2 === 0 ? 1 : 0;
+    m[i][6] = i % 2 === 0 ? 1 : 0;
+    order[6][i] = 2;
+    order[i][6] = 2;
+  }
+
+  const fmt = [1, 0, 1, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1];
+  for (let i = 0; i <= 5; i++) {
+    m[8][i] = fmt[i]; m[i][8] = fmt[14 - i];
+    order[8][i] = 3; order[i][8] = 3;
+  }
+  m[8][7] = fmt[6]; m[8][8] = fmt[7]; m[7][8] = fmt[8];
+  order[8][7] = order[8][8] = order[7][8] = 3;
+  for (let i = 0; i < 7; i++) {
+    m[QR_SIZE - 1 - i][8] = fmt[i];
+    m[8][QR_SIZE - 8 + i] = fmt[7 + i];
+    order[QR_SIZE - 1 - i][8] = 3;
+    order[8][QR_SIZE - 8 + i] = 3;
+  }
+  m[8][QR_SIZE - 1] = fmt[14];
+  order[8][QR_SIZE - 1] = 3;
+  m[QR_SIZE - 8][8] = 1;
+  order[QR_SIZE - 8][8] = 2;
+
+  let maxStep = 4;
+  for (let y = 0; y < QR_SIZE; y++) {
+    for (let x0 = 0; x0 < QR_SIZE; x0++) {
+      if (m[y][x0] !== null) continue;
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      m[y][x0] = (seed >>> 18) & 1;
+      const step = 4 + Math.floor((y * QR_SIZE + x0) / 14);
+      order[y][x0] = step;
+      if (step > maxStep) maxStep = step;
+    }
+  }
+  return { matrix: m, order, maxStep };
+}
+
+/* ================================================================== */
+/* Runtime state                                                      */
+/* ================================================================== */
+let T = 0;                       // animation clock (s)
+
+const sim = {
+  power: true,
+  boot: { active: true, t0: 0, dur: 2.9, stage: 0 },
+  uptime: 0,
+
+  expr: 'boot',
+  prevExpr: null,
+  exprT0: 0,
+  transMs: 340,
+
+  demo: true,
+  demoHold: 0,
+
+  idleMotion: true,
+  blinkStart: -1,
+  blinkNext: 3.2,
+  gaze: 0,
+  gazeNext: 2.4,
+
+  grid: false,
+  zoom: 2,
+
+  screen: 'face',                // face | menu | section | qr
+  menuIdx: 0,
+  sectionIdx: 2,                  // default: QR / Pairing section
+  rowIdx: 0,
+  modal: null,
+  screenT0: -10,
+
+  qr: null,                       // { type, token, seed, t0, expiresAt, expired }
+  toast: null,                    // { title, body, t0, ttl, level }
+  badge: null,                    // { text, color, t0, ttl }
+  pillW: 0,
+  pillAlpha: 0,
+
+  shutdown: null,                 // { t0 }
+
+  hold: { btn: null, phase: 'IDLE', t0: 0, triggered: false },
+
+  fsFill: 42,
+  fsSize: 1440 * 1024,
+
+  teacher: { paired: false, connected: false, name: 'TEACHER-01' },
+  activity: { id: null, name: 'NONE', state: 'idle', submissions: 0, openedAt: 0, roster: 12 },
+  wifi: { ssid: 'SNTCH-A7F2', channel: 6, clients: 0 },
+  ctrl: { id: 'SNTCH-A7F2', proto: '1.4', fw: 'v1.0.4' },
+  uno: { ok: 0, drop: 0, drops: 0, lastSeen: 0 },
+  sd: { present: true, snapshots: 3, lastBackup: -1 },
+  flags: {
+    unoDown: false, sdMissing: false, storageFull: false,
+    backupFailed: false, qrExpired: false, recoveryFailed: false
+  },
+  backup: null,
+  recovery: null,
+  seq: null,
+  logLines: []
+};
+
+const EXPR_START = () => performance.now();
+
+/* ================================================================== */
+/* Canvas plumbing                                                    */
+/* ================================================================== */
+const CV = $('tft');
+const x = CV.getContext('2d');
+x.imageSmoothingEnabled = false;
+
+const art = document.createElement('canvas');
+art.width = AW;
+art.height = AH;
+const a = art.getContext('2d');
+a.imageSmoothingEnabled = false;
+
+const spr = document.createElement('canvas');
+spr.width = SW;
+spr.height = SH;
+(function bakeSprite() {
+  const s = spr.getContext('2d');
+  SPR.forEach((row, y) => {
+    for (let i = 0; i < row.length; i++) {
+      const ch = row[i];
+      if (ch === '.') continue;
+      s.fillStyle = SPC[ch];
+      s.fillRect(i, y, 1, 1);
+    }
+  });
+})();
+
+/* Art-buffer pixel helpers (sprite-relative coordinates) */
+function PX(X, Y, col) {
+  a.fillStyle = col;
+  a.fillRect(X + OX, Y + OY, 1, 1);
+}
+function B(bm, l, t, keep, col) {
+  for (let j = 0; j < bm.length; j++) {
+    const row = bm[j];
+    for (let i = 0; i < row.length; i++) {
+      const ch = row[i];
+      if (ch === '.') continue;
+      if (keep && !keep(l + i, t + j)) continue;
+      PX(l + i, t + j, col || FC[ch]);
+    }
+  }
+}
+
+/* TFT-resolution text */
+function glyphOf(c) { return FONT[c] || FONT[c.toUpperCase()] || FALLBACK_GLYPH; }
+function textW(s) {
+  if (!s) return 0;
+  let w = 0;
+  for (const c of s) w += (c === '.' ? 3 : glyphOf(c)[0].length + 1);
+  return Math.max(0, w - 1);
+}
+function drawText(s, X, Y, col) {
+  x.fillStyle = col;
+  for (const c of s) {
+    const gl = glyphOf(c);
+    for (let j = 0; j < gl.length; j++) {
+      for (let i = 0; i < gl[j].length; i++) {
+        if (gl[j][i] === '#') x.fillRect(X + i, Y + j, 1, 1);
+      }
+    }
+    X += (c === '.' ? 3 : gl[0].length + 1);
+  }
+}
+function drawTextC(s, cx, Y, col) { drawText(s, Math.round(cx - textW(s) / 2), Y, col); }
+function drawTextR(s, rx, Y, col) { drawText(s, Math.round(rx - textW(s)), Y, col); }
+function truncate(s, maxW) {
+  let out = '';
+  for (const c of s) {
+    if (textW(out + c) > maxW) break;
+    out += c;
+  }
+  return out;
+}
+function wrap(s, maxW) {
+  const words = String(s).split(' ');
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const test = cur ? cur + ' ' + w : w;
+    if (textW(test) > maxW && cur) { lines.push(cur); cur = w; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function drawParagraph(s, X, Y, maxW, col, lineH) {
+  const lines = wrap(s, maxW);
+  lines.forEach((ln, i) => drawText(ln, X, Y + i * (lineH || 9), col));
+  return lines.length;
+}
+
+function fillRectPx(X, Y, w, h, col) {
+  x.fillStyle = col;
+  x.fillRect(Math.round(X), Math.round(Y), Math.round(w), Math.round(h));
+}
+function strokeRectPx(X, Y, w, h, col) {
+  x.fillStyle = col;
+  X = Math.round(X); Y = Math.round(Y); w = Math.round(w); h = Math.round(h);
+  x.fillRect(X + 1, Y, w - 2, 1);
+  x.fillRect(X + 1, Y + h - 1, w - 2, 1);
+  x.fillRect(X, Y + 1, 1, h - 2);
+  x.fillRect(X + w - 1, Y + 1, 1, h - 2);
+}
+function roundCard(X, Y, w, h, fill, border) {
+  X = Math.round(X); Y = Math.round(Y); w = Math.round(w); h = Math.round(h);
+  x.fillStyle = border;
+  x.fillRect(X + 1, Y, w - 2, h);
+  x.fillRect(X, Y + 1, w, h - 2);
+  if (fill) {
+    x.fillStyle = fill;
+    x.fillRect(X + 1, Y + 1, w - 2, h - 2);
+  }
+}
+
+/* ================================================================== */
+/* Expression choreography                                            */
+/* ================================================================== */
+function getHandPose(k, prog, settled) {
+  const anim = sim.idleMotion && settled;
+  if (k === 'boot') {
+    const wake = prog > 0.72 ? easeSmooth((prog - 0.72) / 0.28) : 0;
+    const dy = Math.round(lerp(2, 0, wake));
+    return { lx: 0, ly: dy, rx: 0, ry: dy, lPose: 'rest', rPose: 'rest' };
+  }
+  if (k === 'search') {
+    const scan = anim ? Math.sin(T * 2.4) : 0;
+    return {
+      lx: 0, ly: anim ? Math.round(Math.max(0, -scan)) : 0,
+      rx: 1, ry: -2 + (anim ? Math.round(Math.min(0, -scan)) : 0),
+      lPose: 'rest', rPose: 'wave'
+    };
+  }
+  if (k === 'ready') {
+    const w = anim ? Math.sin(T * 6.5) : 0;
+    return {
+      lx: 0, ly: anim && Math.sin(T * 2.1) > 0.3 ? 1 : 0,
+      rx: 1 + (anim ? Math.round(w * 0.8) : 0),
+      ry: -5 + (anim ? Math.round(Math.cos(T * 6.5) * 0.8) : 0),
+      lPose: 'rest', rPose: 'wave'
+    };
+  }
+  if (k === 'active') {
+    const b = anim ? Math.round(Math.sin(T * 4.2) * 0.8) : 0;
+    return { lx: 0, ly: -1 + b, rx: 0, ry: -1 - b, lPose: 'rest', rPose: 'rest' };
+  }
+  if (k === 'focused') return { lx: 2, ly: -2, rx: -2, ry: -2, lPose: 'tuck', rPose: 'tuck' };
+  if (k === 'attention') {
+    const j = anim ? Math.round(Math.sin(T * 14) * 0.6) : 0;
+    return { lx: 1, ly: -3 + j, rx: -1, ry: -3 - j, lPose: 'tuck', rPose: 'tuck' };
+  }
+  if (k === 'teacher') {
+    const w = anim ? Math.sin(T * 5.8) : 0;
+    return {
+      lx: -1 + (anim ? Math.round(w * 0.8) : 0),
+      ly: -4 + (anim ? Math.round(Math.cos(T * 5.8) * 0.7) : 0),
+      rx: 0, ry: 0, lPose: 'wave', rPose: 'rest'
+    };
+  }
+  if (k === 'submitted') {
+    const c = anim ? Math.round(Math.sin(T * 7.2) * 1.1) : 0;
+    return { lx: -1, ly: -5 + c, rx: 1, ry: -5 - c, lPose: 'wave', rPose: 'wave' };
+  }
+  if (k === 'completed') {
+    const p = anim ? Math.round(Math.sin(T * 7.6) * 1.3) : 0;
+    return { lx: -1, ly: -6 + p, rx: 1, ry: -6 - p, lPose: 'wave', rPose: 'wave' };
+  }
+  if (k === 'lost') return { lx: 0, ly: 3, rx: 0, ry: 3, lPose: 'rest', rPose: 'rest' };
+  if (k === 'recovery') {
+    const s = anim ? Math.round(Math.sin(T * 4.8) * 0.9) : 0;
+    return { lx: 0, ly: s, rx: 0, ry: -s, lPose: 'rest', rPose: 'rest' };
+  }
+  const breath = anim && Math.sin(T * 2.1 + 0.8) > 0.35 ? 1 : 0;
+  return { lx: 0, ly: breath, rx: 0, ry: breath, lPose: 'rest', rPose: 'rest' };
+}
+
+function drawHands(hands) {
+  const lx = Math.round(hands.lx);
+  const ly = 29 + Math.round(hands.ly);
+  const rx = 37 + Math.round(hands.rx);
+  const ry = 29 + Math.round(hands.ry);
+  const bmpL = HAND_BMP[hands.lPose] || HAND_BMP.rest;
+  const bmpR = HAND_BMP_R[hands.rPose] || HAND_BMP_R.rest;
+
+  for (let j = 0; j < bmpL.length; j++) {
+    for (let i = 0; i < bmpL[j].length; i++) {
+      if (bmpL[j][i] !== '.') PX(lx + i, ly + j, SPC[bmpL[j][i]]);
+    }
+  }
+  for (let j = 0; j < bmpR.length; j++) {
+    for (let i = 0; i < bmpR[j].length; i++) {
+      if (bmpR[j][i] !== '.') PX(rx + i, ry + j, SPC[bmpR[j][i]]);
+    }
+  }
+}
+
+function blushFor(k) {
+  if (k === 'submitted' || k === 'completed') return BLUSH_VIVID;
+  if (k === 'ready' || k === 'active' || k === 'teacher') return BLUSH_WARM;
+  return BLUSH_SLATE;
+}
+function bgFor(k) { return (EXPR[k] && EXPR[k].bg) || [173, 180, 189]; }
+
+/* Animated overlays */
+function fxWifi(keep) {
+  const n = 1 + Math.floor(T * 2.5) % 3;
+  const c = '#3A4352';
+  PX(38, 9, c);
+  for (let k = 0; k < n; k++) {
+    const r = 3 + k * 2.2;
+    for (let ang = -88; ang <= -2; ang += 5) {
+      const q = ang * Math.PI / 180;
+      PX(Math.round(38 + Math.cos(q) * r), Math.round(9 + Math.sin(q) * r), c);
+    }
+  }
+}
+function fxSpin() {
+  const head = Math.floor(T * 9) % 10;
+  for (let i = 0; i < 10; i++) {
+    const ang = i * Math.PI / 5 - Math.PI / 2;
+    const d = (head - i + 10) % 10;
+    const col = d === 0 ? '#FFFFFF' : d === 1 ? '#E3E8EE' : d === 2 ? '#C9D0D9' : '#A6AEB9';
+    PX(Math.round(23 + Math.cos(ang) * 4), Math.round(37 + Math.sin(ang) * 4), col);
+  }
+}
+const PARTY = [[4, 4, 'y'], [9, 0, 'g'], [39, 1, 'b'], [44, 6, 'p'], [1, 12, 'o'], [45, 14, 'y'], [13, -2, 'p'], [33, -2, 'g']];
+function fxParty(keep) {
+  PARTY.forEach(([X, Y, c], i) => {
+    const col = FC[c];
+    const ph = (T * 2 + i * 0.7) % 3;
+    if (ph < 1.5) B(PLUS, X - 1, Y - 1, keep, col);
+    else PX(X, Y, col);
+  });
+}
+function fxSpark(keep) {
+  [[12, 22], [34, 21]].forEach(([X, Y], i) => {
+    const tw = sim.idleMotion && Math.floor(T * 4 + i) % 2 === 1;
+    B(PLUS, X - 1, Y - 1, keep, tw ? '#E2E8F0' : '#FFFFFF');
+  });
+}
+function drawFx(fx, keep) {
+  if (fx === 'wifi') fxWifi(keep);
+  else if (fx === 'alert') B(TAG, 40, 2, keep);
+  else if (fx === 'spin') fxSpin();
+  else if (fx === 'party') fxParty(keep);
+  else if (fx === 'sparkle') fxSpark(keep);
+}
+
+/* Progressive row-by-row eyelids */
+function openEye(cx, top, sx) {
+  const bm = ['..kkk..', '.kwwwk.', 'kwwwwwk', 'kwwwwwk', 'kwwwwwk', '.kwwwk.', '..kkk..'].map(r => r.split(''));
+  for (let j = 2; j <= 4; j++) for (let i = 1 + sx; i <= 3 + sx; i++) bm[j][i] = 'k';
+  bm[2][2 + sx] = 'w';
+  B(bm.map(r => r.join('')), cx - 3, top);
+}
+
+function renderSingleEye(kind, cx, dy, g, openAmt) {
+  const creaseY = 28 + dy;
+  const o = clamp(openAmt, 0, 1);
+
+  if (kind === 'line') { B(['kkkk'], cx - 2, creaseY); return; }
+
+  if (kind === 'half') {
+    if (o < 0.5) B(['kkkk'], cx - 2, creaseY);
+    else B(EYE.half, cx - 2, creaseY - 1);
+    return;
+  }
+
+  if (kind === 'small' || kind === 'droop') {
+    if (o >= 0.94) B(EYE[kind], cx - 2 + g, 25 + dy);
+    else if (o <= 0.14) B(['kkkk'], cx - 2 + g, creaseY);
+    else if (o <= 0.34) B(['kkkk', 'kddk'], cx - 2 + g, 27 + dy);
+    else if (o <= 0.56) B(['kkkk', 'kddk', 'keek'], cx - 2 + g, 27 + dy);
+    else if (o <= 0.78) B(['kkkk', 'kwwk', 'kddk', 'keek'], cx - 2 + g, 26 + dy);
+    else B(['.kk.', 'kwwk', 'kddk', 'keek', '.kk.'], cx - 2 + g, 26 + dy);
+    return;
+  }
+
+  if (kind === 'narrow') {
+    if (o >= 0.72) B(EYE.narrow, cx - 2 + g, 27 + dy);
+    else if (o <= 0.28) B(['kkkk'], cx - 2 + g, creaseY);
+    else B(['kkkk', 'kwdk'], cx - 2 + g, 27 + dy);
+    return;
+  }
+
+  if (kind === 'happy') {
+    if (o <= 0.24) B(['kkkk'], cx - 2, creaseY);
+    else if (o <= 0.58) B(['.kk.', 'k..k'], cx - 2, 27 + dy);
+    else B(EYE.happy, cx - 2, 26 + dy);
+    return;
+  }
+
+  if (kind === 'open') {
+    const sx = clamp(1 + g, 0, 2);
+    if (o <= 0.14) B(['kkkk'], cx - 2, creaseY);
+    else if (o <= 0.32) B(['.kkkk.', 'kwwwwk'], cx - 3, 27 + dy);
+    else if (o <= 0.52) {
+      const mid = ['kwwwwk', 'kwwwwk', '.kkkk.'].map(r => r.split(''));
+      for (let i = 1 + sx; i <= 3 + sx; i++) { mid[0][i] = 'k'; mid[1][i] = 'k'; }
+      mid[0][2 + sx] = 'w';
+      B(mid.map(r => r.join('')), cx - 3, 27 + dy);
+    } else if (o <= 0.72) {
+      const oval = ['..kkk..', 'kwwwwwk', 'kwwwwwk', '.kwwwk.', '..kkk..'].map(r => r.split(''));
+      for (let j = 1; j <= 2; j++) for (let i = 1 + sx; i <= 3 + sx; i++) oval[j][i] = 'k';
+      oval[1][2 + sx] = 'w';
+      B(oval.map(r => r.join('')), cx - 3, 25 + dy);
+    } else {
+      openEye(cx, 24 + dy, sx);
+    }
+    return;
+  }
+
+  if (kind === 'star') {
+    if (o >= 0.68) B(EYE.star, cx - 3, 24 + dy);
+    else if (o <= 0.14) B(['kkkk'], cx - 2, creaseY);
+    else if (o <= 0.36) B(['.kkkkk.', 'kkwwwkk', '.kkkkk.'], cx - 3, 26 + dy);
+    else B(['..kkk..', 'kkwwwkk', 'kwwwwwk', 'kkwwwkk', '..kkk..'], cx - 3, 25 + dy);
+  }
+}
+
+function drawEyePair(kind, dy, g, openAmt) {
+  for (const cx of [18, 28]) renderSingleEye(kind, cx, dy, g, openAmt);
+}
+
+/* ================================================================== */
+/* Expression transition metrics                                      */
+/* ================================================================== */
+function resolveEyeState(st, pr, rawP, prog, g) {
+  let toKind = st.eye;
+  if (toKind === 'boot') toKind = prog < 0.72 ? 'line' : 'half';
+
+  if (rawP >= 1 || !pr) {
+    const canBlink = toKind === 'small' || toKind === 'open' || toKind === 'droop';
+    let openAmt = 1;
+    if (canBlink && sim.blinkStart >= 0) {
+      const bt = clamp((T - sim.blinkStart) / 0.18, 0, 1);
+      if (bt < 0.42) openAmt = 1 - easeSmooth(bt / 0.42);
+      else if (bt <= 0.58) openAmt = 0;
+      else openAmt = easeSmooth((bt - 0.58) / 0.42);
+    }
+    return { kind: toKind, openAmt, g };
+  }
+
+  const startKind = sim.snap ? sim.snap.eyeKind : (pr.eye === 'boot' ? 'half' : pr.eye);
+  const startOpen = sim.snap ? sim.snap.eyeOpen : 1;
+
+  if (startKind === toKind) {
+    return { kind: toKind, openAmt: startOpen + (1 - startOpen) * easeSmooth(rawP), g };
+  }
+
+  const split = 0.44;
+  if (rawP < split) {
+    return { kind: startKind, openAmt: startOpen * (1 - easeSmooth(rawP / split)), g };
+  }
+  return { kind: toKind, openAmt: easeSmooth((rawP - split) / (1 - split)), g };
+}
+
+function composeFace(st, pr, rawP, e, prog, curDy, curGaze) {
+  const dy = Math.round(curDy);
+  const transitioning = rawP < 1 && Boolean(pr);
+  const eyeState = resolveEyeState(st, pr, rawP, prog, curGaze);
+  sim.lastEye = { kind: eyeState.kind, openAmt: eyeState.openAmt };
+  drawEyePair(eyeState.kind, dy, eyeState.g, eyeState.openAmt);
+
+  const mouthY = m => (m === 'dot' || m === 'flat') ? 35 + dy : (m === 'open' ? 33 + dy : 34 + dy);
+  const mouthX = m => 23 - (MOUTH[m][0].length >> 1);
+
+  if (!transitioning) {
+    if (st.brow) {
+      const by = Math.round(24 + curDy * 0.5);
+      B(BROW[st.brow + 'L'], 16, by);
+      B(BROW[st.brow + 'R'], 26, by);
+    }
+    if (st.mouth) B(MOUTH[st.mouth], mouthX(st.mouth), mouthY(st.mouth));
+    drawFx(st.fx);
+    return;
+  }
+
+  const by = Math.round(24 + curDy * 0.5 + (1 - e));
+  if (pr.brow === st.brow) {
+    if (st.brow) { B(BROW[st.brow + 'L'], 16, by); B(BROW[st.brow + 'R'], 26, by); }
+  } else if (rawP < 0.44) {
+    if (pr.brow) { B(BROW[pr.brow + 'L'], 16, by); B(BROW[pr.brow + 'R'], 26, by); }
+  } else if (st.brow) {
+    B(BROW[st.brow + 'L'], 16, by);
+    B(BROW[st.brow + 'R'], 26, by);
+  }
+
+  if (pr.mouth === st.mouth) {
+    if (st.mouth) B(MOUTH[st.mouth], mouthX(st.mouth), mouthY(st.mouth));
+  } else if (rawP < 0.44) {
+    if (pr.mouth) {
+      if (rawP < 0.24) B(MOUTH[pr.mouth], mouthX(pr.mouth), mouthY(pr.mouth));
+      else B(['kk'], 22, 35 + dy);
+    }
+  } else if (st.mouth) {
+    if (rawP < 0.64) B(['kk'], 22, 35 + dy);
+    else B(MOUTH[st.mouth], mouthX(st.mouth), mouthY(st.mouth));
+  }
+
+  if (pr.fx === st.fx) {
+    drawFx(st.fx);
+  } else {
+    drawFx(pr.fx, (X, Y) => dither(X, Y) >= e);
+    drawFx(st.fx, (X, Y) => dither(X, Y) < e);
+  }
+}
+
+/* ================================================================== */
+/* Metrics                                                            */
+/* ================================================================== */
+function getMetrics() {
+  const st = EXPR[sim.expr];
+  const pr = sim.prevExpr ? EXPR[sim.prevExpr] : null;
+  const dur = Math.max(0.05, sim.transMs / 1000);
+  const rawP = clamp((T - sim.exprT0) / dur, 0, 1);
+  const e = easeSmooth(rawP);
+  const settled = rawP >= 1 || !pr;
+
+  const prog = sim.expr === 'boot' ? clamp((T - sim.exprT0) / sim.boot.dur, 0, 1) : 0;
+
+  const toDy = st.dy || 0;
+  const fromDy = sim.snap ? sim.snap.dy : (pr ? (pr.dy || 0) : toDy);
+  const curDy = settled ? toDy : lerp(fromDy, toDy, e);
+
+  const toBlush = blushFor(sim.expr);
+  const fromBlush = sim.snap ? sim.snap.blush : (pr ? blushFor(sim.prevExpr) : toBlush);
+  const curBlush = settled ? toBlush : [
+    lerp(fromBlush[0], toBlush[0], e),
+    lerp(fromBlush[1], toBlush[1], e),
+    lerp(fromBlush[2], toBlush[2], e)
+  ];
+
+  const toBg = bgFor(sim.expr);
+  const fromBg = sim.snap ? sim.snap.bg : (pr ? bgFor(sim.prevExpr) : toBg);
+  const curBg = settled ? toBg : [
+    lerp(fromBg[0], toBg[0], e),
+    lerp(fromBg[1], toBg[1], e),
+    lerp(fromBg[2], toBg[2], e)
+  ];
+
+  const noGaze = st.eye === 'star' || st.eye === 'happy' || st.eye === 'droop' || st.eye === 'boot';
+  const rawGaze = noGaze ? 0 : sim.gaze;
+  const curGaze = settled ? rawGaze : Math.round(rawGaze * e);
+
+  const settledHands = getHandPose(sim.expr, prog, settled);
+  const hands = settled ? settledHands : (() => {
+    const fh = sim.snap ? sim.snap.hands : getHandPose(sim.prevExpr, 1, false);
+    return {
+      lx: lerp(fh.lx, settledHands.lx, e),
+      ly: lerp(fh.ly, settledHands.ly, e),
+      rx: lerp(fh.rx, settledHands.rx, e),
+      ry: lerp(fh.ry, settledHands.ry, e),
+      lPose: rawP >= 0.44 ? settledHands.lPose : fh.lPose,
+      rPose: rawP >= 0.44 ? settledHands.rPose : fh.rPose
+    };
+  })();
+
+  return { st, pr, rawP, e, settled, prog, curDy, curBlush, curBg, curGaze, hands };
+}
+
+/* Active badge override (condition tests / events) */
+function activeBadge() {
+  if (!sim.badge) return null;
+  if (T > sim.badge.t0 + sim.badge.ttl) { sim.badge = null; return null; }
+  return sim.badge;
+}
+
+/* ================================================================== */
+/* Status chrome on the face                                          */
+/* ================================================================== */
+function drawTopBar() {
+  fillRectPx(0, 0, W, 12, 'rgba(9,14,22,0.90)');
+  drawText('SNTCH', 5, 3, '#9FE7BE');
+
+  const unoOk = !sim.flags.unoDown;
+  const sdOk = sim.sd.present && !sim.flags.sdMissing;
+  const apOk = sim.power;
+  const cOk = '#6FE3A4', cWarn = '#F2C25B', cBad = '#FF8B8D';
+
+  drawText('AP', 84, 3, apOk ? cOk : cBad);
+  drawText('U', 100, 3, unoOk ? cOk : cBad);
+  drawText('SD', 112, 3, sdOk ? cOk : cWarn);
+
+  if (sim.recovery) {
+    drawText('!', 76, 3, '#F2C25B');
+  }
+}
+
+function drawFaceFooter() {
+  /* Overlay screens carry their own in-card legend, so the bezel hint is
+     only shown on the bare mascot face. */
+  if (sim.screen !== 'face') return;
+  drawText('UP/DN', 6, 151, '#5E6F66');
+  drawTextR('SEL MENU', 122, 151, '#5E6F66');
+}
+
+function plateMeter(k) {
+  if (k === 'boot') return clamp((T - sim.boot.t0) / sim.boot.dur, 0, 1);
+  if (k === 'recovery') return sim.recovery ? clamp((T - sim.recovery.t0) / 2.3, 0, 1) : 0.34;
+  if (k === 'active' || k === 'focused') return clamp(sim.activity.submissions / (sim.activity.roster || 12), 0, 1);
+  if (k === 'submitted' || k === 'completed') return 1;
+  return null;
+}
+
+function plateSubtitle(k) {
+  const st = EXPR[k] || EXPR.standby;
+  if (k === 'ready') return sim.teacher.connected ? 'TEACHER LINKED' : 'AWAITING TEACHER';
+  if (k === 'active') return sim.activity.submissions + '/' + (sim.activity.roster || 12) + ' SUBMITTED';
+  if (k === 'completed') return 'SESSION ARCHIVED';
+  return st.sub || '';
+}
+
+/*
+   The face plate replaces the old floating pill: it reads like a status bar
+   on an embedded screen, keeps the mascot unobstructed, and carries the
+   per-state progress that firmware would actually render.
+*/
+function drawPill(m) {
+  if (sim.screen !== 'face' || sim.modal) { sim.pillAlpha = 0; return; }
+
+  const holding = (sim.hold.phase === 'HELD' || sim.hold.phase === 'LONG_TRIGGERED') && holdActionFor(sim.hold.btn);
+  const badge = activeBadge();
+  const st = EXPR[sim.expr] || EXPR.standby;
+
+  const wantA = holding ? 0 : 1;
+  sim.pillAlpha = lerp(sim.pillAlpha, wantA, 0.24);
+  if (sim.pillAlpha < 0.02) return;
+
+  const y = PILL_Y;
+  const color = badge ? badge.color : (st.lc || '#DCE7F2');
+  const title = badge ? badge.text : (st.plate || st.label || st.n.toUpperCase());
+  const sub = plateSubtitle(sim.expr);
+  const meter = badge ? null : plateMeter(sim.expr);
+
+  x.globalAlpha = sim.pillAlpha;
+  roundCard(4, y, 120, PILL_H, '#0B1218', '#0A1018');
+  fillRectPx(5, y + 3, 2, PILL_H - 6, color);
+
+  drawText(truncate(title, 100), 12, y + 3, color);
+  if (st.icon && !badge) drawIcon(st.icon, 116, y + 3, color);
+
+  if (sub) drawText(truncate(sub, 106), 12, y + 11, '#9FB6AC');
+
+  if (meter != null) {
+    const done = Math.round(106 * clamp(meter, 0, 1));
+    fillRectPx(12, y + 19, 106, 3, '#22302D');
+    if (done > 0) fillRectPx(12, y + 19, done, 3, color);
+  }
+
+  x.globalAlpha = 1;
+}
+
+function drawIcon(name, X, Y, col) {
+  const bm = ICON[name];
+  if (!bm) return;
+  x.fillStyle = col;
+  for (let j = 0; j < bm.length; j++) {
+    for (let i = 0; i < bm[j].length; i++) if (bm[j][i] === '#') x.fillRect(X + i, Y + j, 1, 1);
+  }
+}
+
+function drawHoldBar() {
+  const btn = sim.hold.btn;
+  if (!btn || sim.modal) return;
+  if (sim.hold.phase !== 'HELD' && sim.hold.phase !== 'LONG_TRIGGERED') return;
+  const action = holdActionFor(btn);
+  if (!action) return;
+
+  const pr = clamp((nowMs() - sim.hold.t0 - DEBOUNCE_MS) / INPUT_CONFIG.longPressMs, 0, 1);
+  const label = action === 'power'
+    ? (sim.power ? 'HOLD FOR POWER' : 'HOLD TO POWER ON')
+    : 'HOLD FOR QR';
+
+  roundCard(4, PILL_Y, 120, PILL_H, '#0B1218', '#0A1018');
+  drawTextC(label, W / 2, PILL_Y + 4, action === 'power' ? '#FFC9A8' : '#A8E6C4');
+  fillRectPx(12, PILL_Y + 17, 106, 3, '#22302D');
+  const done = Math.round(106 * pr);
+  fillRectPx(12, PILL_Y + 17, done, 3, action === 'power' ? '#F2B02C' : '#5FD38D');
+}
+
+function drawToast() {
+  const tst = sim.toast;
+  if (!tst) return;
+  const age = T - tst.t0;
+  if (age > tst.ttl) { sim.toast = null; return; }
+
+  const a = Math.min(1, age / 0.16, (tst.ttl - age) / 0.35);
+  const col = tst.level === 'err' ? '#FF8B8D' : tst.level === 'warn' ? '#F2C25B' : '#7CE3AC';
+  const lines = wrap(tst.body || '', 106).slice(0, 2);
+  const h = 13 + lines.length * 9 + 3;
+  const y = 13;
+
+  x.globalAlpha = clamp(a, 0, 1);
+  roundCard(4, y, 120, h, 'rgba(9,14,22,0.96)', '#0A1018');
+  strokeRectPx(4, y, 120, h, col);
+  drawText(truncate(tst.title, 108), 9, y + 4, col);
+  lines.forEach((ln, i) => drawText(truncate(ln, 108), 9, y + 13 + i * 9, '#C9DBD2'));
+  x.globalAlpha = 1;
+}
+
+/* ================================================================== */
+/* Card helpers                                                       */
+/* ================================================================== */
+function screenAmt() {
+  if (sim.screen === 'face' && !sim.modal) return 0;
+  const dur = Math.max(0.06, sim.transMs / 1000);
+  return easeSmooth(clamp((T - sim.screenT0) / dur, 0, 1));
+}
+
+function growRect(full, amt) {
+  const cx = (full.x0 + full.x1) / 2;
+  const cy = (full.y0 + full.y1) / 2;
+  const w = lerp(22, full.x1 - full.x0, amt);
+  const h = lerp(14, full.y1 - full.y0, amt);
+  return { x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), w: Math.round(w), h: Math.round(h) };
+}
+
+function cardHeader(title, right) {
+  fillRectPx(CARD.x0 + 1, CARD.y0 + 1, CARD.x1 - CARD.x0 - 2, 13, '#0A1018');
+  drawText(truncate(title, 74), CARD.x0 + 6, CARD.y0 + 4, '#7CE3AC');
+  if (right) drawTextR(truncate(right, 40), CARD.x1 - 6, CARD.y0 + 4, '#9FB8AA');
+}
+function cardFooter(left, mid, right) {
+  fillRectPx(CARD.x0 + 1, FOOT_Y, CARD.x1 - CARD.x0 - 2, CARD.y1 - FOOT_Y - 1, '#0A1018');
+  drawText(left, CARD.x0 + 5, FOOT_Y + 4, '#6C8377');
+  if (mid) drawTextC(mid, W / 2 + 1, FOOT_Y + 4, '#6C8377');
+  if (right) drawTextR(right, CARD.x1 - 5, FOOT_Y + 4, '#6C8377');
+}
+
+function drawRow(y, label, value, selected, rowH) {
+  const h = rowH || ROW_H;
+  const x0 = CARD.x0 + 2;
+  const w = CARD.x1 - CARD.x0 - 4;
+  if (selected) {
+    fillRectPx(x0, y, w, h - 1, '#14532D');
+    drawText('>', x0 + 2, y + Math.round((h - 1 - 7) / 2), '#7CE3AC');
+  } else {
+    fillRectPx(x0, y, w, h - 1, y % 2 ? '#FFFFFF' : '#EDF4F0');
+  }
+  const padL = selected ? 10 : 5;
+  const valueW = value ? Math.min(textW(value), 58) : 0;
+  const room = w - padL - (value ? valueW + 6 : 0);
+  const labelTx = truncate(label, Math.max(24, room));
+  const textY = y + Math.round((h - 1 - 7) / 2);
+  drawText(labelTx, x0 + padL, textY, selected ? '#FFFFFF' : '#14291E');
+  if (value) drawTextR(truncate(value, 58), x0 + w - 4, textY, selected ? '#BFE9D2' : '#3E5F4E');
+}
+
+/* ================================================================== */
+/* Root menu (8 sections)                                             */
+/* ================================================================== */
+function drawMenuCard(amt) {
+  const rect = growRect(CARD, amt);
+  x.save();
+  x.beginPath();
+  x.rect(rect.x, rect.y, rect.w, rect.h);
+  x.clip();
+
+  roundCard(CARD.x0, CARD.y0, CARD.x1 - CARD.x0, CARD.y1 - CARD.y0, '#F4F8F6', '#0A1018');
+  cardHeader('SNTCH MENU', (sim.menuIdx + 1) + '/' + SECTIONS.length);
+
+  SECTIONS.forEach((sec, i) => {
+    drawRow(ROW_Y + i * ROW_H, sec.name, i === sim.menuIdx ? 'OPEN' : '', i === sim.menuIdx, ROW_H);
+  });
+
+  cardFooter('UP/DN', 'SEL OPEN', 'BACK');
+  x.restore();
+}
+
+/* ================================================================== */
+/* Section detail                                                     */
+/* ================================================================== */
+function drawSectionCard(amt) {
+  const sec = SECTIONS[sim.sectionIdx] || SECTIONS[0];
+  const rows = sec.rows();
+  sim.rowIdx = clamp(sim.rowIdx, 0, Math.max(0, rows.length - 1));
+
+  const rect = growRect(CARD, amt);
+  x.save();
+  x.beginPath();
+  x.rect(rect.x, rect.y, rect.w, rect.h);
+  x.clip();
+
+  roundCard(CARD.x0, CARD.y0, CARD.x1 - CARD.x0, CARD.y1 - CARD.y0, '#F4F8F6', '#0A1018');
+  cardHeader(sec.name, (sim.sectionIdx + 1) + '/' + SECTIONS.length);
+
+  rows.forEach((row, i) => {
+    drawRow(ROW_Y + i * ROW_H, row.label, row.value, i === sim.rowIdx, ROW_H);
+  });
+
+  const dy = ROW_Y + rows.length * ROW_H + 2;
+  const dh = FOOT_Y - dy - 2;
+  if (dh > 11) {
+    fillRectPx(CARD.x0 + 3, dy, CARD.x1 - CARD.x0 - 6, dh, '#E7F0EA');
+    strokeRectPx(CARD.x0 + 3, dy, CARD.x1 - CARD.x0 - 6, dh, '#CFE1D6');
+    const cur = rows[sim.rowIdx];
+    const txt = cur && cur.detail ? cur.detail : '';
+    const maxW = CARD.x1 - CARD.x0 - 16;
+    const maxLines = Math.max(1, Math.floor((dh - 4) / 9));
+    const lines = wrap(txt, maxW);
+    const shown = lines.slice(0, maxLines);
+    if (lines.length > maxLines && shown.length) {
+      let last = shown[shown.length - 1];
+      while (last.length > 2 && textW(last + '..') > maxW) last = last.slice(0, -1);
+      shown[shown.length - 1] = last.trimEnd() + '..';
+    }
+    shown.forEach((ln, i) => drawText(ln, CARD.x0 + 8, dy + 4 + i * 9, '#33523F'));
+  }
+
+  cardFooter('UP/DN', 'SEL RUN', 'BACK');
+  x.restore();
+}
+
+/* ================================================================== */
+/* QR card                                                            */
+/* ================================================================== */
+function qrGenProgress() {
+  if (!sim.qr) return 0;
+  return clamp((T - sim.qr.t0) / 0.95, 0, 1);
+}
+
+function drawQrCard(amt) {
+  const QR_CARD = { x0: 6, y0: 14, x1: 122, y1: 146 };
+  const rect = growRect(QR_CARD, amt);
+  x.save();
+  x.beginPath();
+  x.rect(rect.x, rect.y, rect.w, rect.h);
+  x.clip();
+
+  roundCard(QR_CARD.x0, QR_CARD.y0, QR_CARD.x1 - QR_CARD.x0, QR_CARD.y1 - QR_CARD.y0, '#F4F8F6', '#0A1018');
+
+  const q = sim.qr;
+  const isConn = !q || q.type === 'CONN';
+  const expired = Boolean(q && (q.expiredFlag || T > q.expiresAt));
+  const gen = qrGenProgress();
+
+  const title = isConn ? 'CONN QR' : 'ACT QR';
+  const left = Math.max(0, q ? Math.ceil(q.expiresAt - T) : 0);
+  const timeStr = expired ? 'EXPIRED' : Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+
+  fillRectPx(QR_CARD.x0 + 1, QR_CARD.y0 + 1, QR_CARD.x1 - QR_CARD.x0 - 2, 13, '#0A1018');
+  drawText(title, QR_CARD.x0 + 6, QR_CARD.y0 + 4, '#7CE3AC');
+  drawTextR(timeStr, QR_CARD.x1 - 6, QR_CARD.y0 + 4, expired ? '#FF8B8D' : '#9FB8AA');
+
+  const badge = gen < 1 ? 'GENERATING...' : expired ? 'QR TOKEN EXPIRED' : isConn ? 'SCAN CONN QR' : 'SCAN ACT QR';
+  drawTextC(badge, W / 2, 29, expired ? '#B4530A' : gen < 1 ? '#2F7C5B' : '#1E4A36');
+
+  /* QR plate */
+  fillRectPx(18, 37, 92, 88, '#FFFFFF');
+  strokeRectPx(18, 37, 92, 88, '#0A1018');
+
+  if (!q) {
+    drawTextC('NO SESSION', W / 2, 74, '#60766A');
+    drawTextC('HOLD QR BUTTON', W / 2, 84, '#8AA396');
+  } else {
+    const modPx = 4;
+    const gridW = QR_SIZE * modPx;
+    const gx = Math.round(W / 2 - gridW / 2);
+    const gy = 39;
+
+    const visible = Math.floor(gen * (q.maxStep + 1));
+    for (let r = 0; r < QR_SIZE; r++) {
+      for (let c = 0; c < QR_SIZE; c++) {
+        if (q.matrix[r][c] === 1 && q.order[r][c] <= visible) {
+          fillRectPx(gx + c * modPx, gy + r * modPx, modPx, modPx, '#05091A');
+        }
+      }
+    }
+
+    if (gen < 1) {
+      const sy = gy + Math.round(gen * (gridW - 2));
+      fillRectPx(gx - 1, sy, gridW + 2, 2, '#10B981');
+    } else if (!expired) {
+      strokeRectPx(18, 37, 92, 88, '#10B981');
+    }
+
+    if (expired) {
+      fillRectPx(18, 69, 92, 24, 'rgba(5,9,26,0.88)');
+      drawTextC('QR EXPIRED', W / 2, 73, '#FF8B8D');
+      drawTextC('HOLD QR KEY', W / 2, 83, '#F2C25B');
+    }
+  }
+
+  drawText(truncate(q ? 'TOK ' + q.token : 'TOK ------', 108), 10, 127, '#14291E');
+  drawText(truncate(q ? (isConn ? 'SSID ' + sim.wifi.ssid : 'ACT ' + sim.activity.id) : 'WAITING', 108), 10, 136, '#3E5F4E');
+
+  x.restore();
+
+  const hint = gen < 1 ? 'GENERATING...' : (expired ? 'RESET REQUIRED' : 'BACK CLOSES');
+  drawTextC(hint, W / 2, 151, gen < 1 ? '#7CE3AC' : expired ? '#C8787A' : '#7E9186');
+}
+
+/* ================================================================== */
+/* Confirmation modal                                                 */
+/* ================================================================== */
+function modalAmt() {
+  if (!sim.modal) return 0;
+  const dur = Math.max(0.06, sim.transMs / 1000);
+  return easeSmooth(clamp((T - sim.modal.t0) / dur, 0, 1));
+}
+
+function drawModal() {
+  if (!sim.modal) return;
+  const amt = modalAmt();
+  const m = sim.modal;
+
+  fillRectPx(0, 0, W, H, `rgba(5,9,20,${0.55 * amt})`);
+
+  const lines = m.lines || [];
+  const h = 27 + lines.length * 9 + m.options.length * 12 + 6;
+  const w = 116;
+  const x0 = Math.round((W - w) / 2);
+  const y0 = Math.round((H - h) / 2 - 6);
+  const rect = growRect({ x0, y0, x1: x0 + w, y1: y0 + h }, amt);
+
+  x.save();
+  x.beginPath();
+  x.rect(rect.x, rect.y, rect.w, rect.h);
+  x.clip();
+
+  roundCard(x0, y0, w, h, '#F4F8F6', '#0A1018');
+  fillRectPx(x0 + 1, y0 + 1, w - 2, 13, m.tone === 'err' ? '#4A1013' : '#0A1018');
+  drawTextC(truncate(m.title, w - 10), W / 2, y0 + 4, m.tone === 'err' ? '#FF8B8D' : '#7CE3AC');
+
+  lines.forEach((ln, i) => {
+    drawTextC(truncate(ln, w - 8), W / 2, y0 + 19 + i * 9, '#33523F');
+  });
+
+  const optY = y0 + 19 + lines.length * 9 + 6;
+  m.options.forEach((opt, i) => {
+    const sel = i === m.idx;
+    const oy = optY + i * 12;
+    fillRectPx(x0 + 4, oy, w - 8, 11, sel ? (opt === 'CANCEL' ? '#5C6B62' : '#14532D') : '#EDF4F0');
+    if (sel) drawText('>', x0 + 7, oy + 2, '#7CE3AC');
+    drawTextC(opt, W / 2 + 2, oy + 2, sel ? '#FFFFFF' : '#3E5F4E');
+  });
+
+  x.restore();
+}
+
+/* ================================================================== */
+/* Shutdown sequence                                                  */
+/* ================================================================== */
+const SHUTDOWN_STEPS = [
+  { at: 0.00, text: 'SAVING STATE...', detail: 'FLUSHING LITTLEFS' },
+  { at: 0.90, text: 'UNMOUNT SD...', detail: 'SD SYNC + EJECT' },
+  { at: 1.70, text: 'POWERING OFF', detail: 'TFT + LED OFF' }
+];
+
+function drawShutdown() {
+  const el = T - sim.shutdown.t0;
+  fillRectPx(0, 0, W, H, '#050B14');
+
+  let step = 0;
+  for (let i = 0; i < SHUTDOWN_STEPS.length; i++) if (el >= SHUTDOWN_STEPS[i].at) step = i;
+  const s = SHUTDOWN_STEPS[step];
+  const next = SHUTDOWN_STEPS[step + 1] ? SHUTDOWN_STEPS[step + 1].at : 2.6;
+  const p = clamp((el - s.at) / Math.max(0.2, next - s.at), 0, 1);
+
+  drawTextC('SNTCH', W / 2, 52, '#2C4A3C');
+  drawTextC(s.text, W / 2, 74, '#C9E3D5');
+  drawTextC(s.detail, W / 2, 88, '#5E7F6D');
+
+  fillRectPx(24, 104, 80, 4, '#132119');
+  fillRectPx(24, 104, Math.round(80 * ((step + p) / SHUTDOWN_STEPS.length)), 4, '#5FD38D');
+}
+
+/* ================================================================== */
+/* Frame render                                                       */
+/* ================================================================== */
+function draw() {
+  x.globalAlpha = 1;
+
+  if (sim.shutdown) {
+    drawShutdown();
+    syncUI();
+    return;
+  }
+
+  if (!sim.power) {
+    fillRectPx(0, 0, W, H, '#050B14');
+    syncUI();
+    return;
+  }
+
+  const m = getMetrics();
+  const bg = rgbCss(m.curBg);
+
+  /* ----- art buffer (64 × 80) ----- */
+  a.fillStyle = bg;
+  a.fillRect(0, 0, AW, AH);
+  a.drawImage(spr, OX, OY);
+
+  const blushCol = rgbCss(m.curBlush);
+  for (const [bx, by] of BLUSH_PIXELS) PX(bx, by, blushCol);
+
+  drawHands(m.hands);
+  composeFace(m.st, m.pr, m.rawP, m.e, m.prog, m.curDy, m.curGaze);
+
+  /* ----- 2× upscale onto the TFT ----- */
+  const bob = (sim.idleMotion && sim.screen === 'face' && Math.sin(T * 2.1) > 0.25) ? 1 : 0;
+  x.imageSmoothingEnabled = false;
+  fillRectPx(0, 0, W, H, bg);
+  x.drawImage(art, 0, bob * 2, W, H);
+
+  drawTopBar();
+  drawFaceFooter();
+  drawPill(m);
+
+  /* ----- overlay screens ----- */
+  if (sim.screen !== 'face') {
+    const amt = screenAmt();
+    fillRectPx(0, 0, W, H, `rgba(5,9,20,${0.55 * amt})`);
+    if (sim.screen === 'menu') drawMenuCard(amt);
+    else if (sim.screen === 'section') drawSectionCard(amt);
+    else if (sim.screen === 'qr') drawQrCard(amt);
+  }
+
+  drawModal();
+  drawHoldBar();
+  drawToast();
+
+  syncUI();
+}
+
+/* ================================================================== */
+/* Small utilities                                                    */
+/* ================================================================== */
+const nowMs = () => performance.now();
+const timers = [];
+function after(sec, fn) { timers.push({ at: T + sec, fn }); }
+
+function randHex(n) {
+  let s = '';
+  const hex = '0123456789ABCDEF';
+  for (let i = 0; i < n; i++) s += hex[Math.floor(Math.random() * 16)];
+  return s;
+}
+function fmtClock(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function fmtUptime() {
+  const s = Math.floor(sim.uptime);
+  const m = Math.floor(s / 60);
+  return m + ':' + String(s % 60).padStart(2, '0');
+}
+
+function setExpr(k, opts) {
+  if (!EXPR[k]) return;
+  if (k === sim.expr && !(opts && opts.force)) return;
+  const cur = getMetrics();
+  sim.snap = {
+    dy: cur.curDy,
+    blush: cur.curBlush,
+    bg: cur.curBg,
+    hands: cur.hands,
+    eyeKind: sim.lastEye ? sim.lastEye.kind : (sim.expr === 'boot' ? 'half' : 'small'),
+    eyeOpen: sim.lastEye ? sim.lastEye.openAmt : 1
+  };
+  sim.prevExpr = sim.expr;
+  sim.expr = k;
+  sim.exprT0 = T;
+}
+
+function toast(title, body, level, ttl) {
+  sim.toast = { title, body: body || '', level: level || 'ok', t0: T, ttl: ttl || 3.4 };
+}
+function setBadge(text, color, ttl) {
+  sim.badge = text ? { text, color: color || '#FFFFFF', t0: T, ttl: ttl || 4 } : null;
+}
+
+function log(tag, text, level) {
+  sim.logLines.push({ t: T, tag, text, level: level || '' });
+  if (sim.logLines.length > 160) sim.logLines.shift();
+  renderLog();
+}
+function uart(event, btn, extra) {
+  sim.uno.ok++;
+  sim.uno.lastSeen = T;
+  log('UNO>ESP32', event + ' ' + btn + (extra ? '  ' + extra : ''), event === 'BTN_LONG' ? 'warn' : '');
+}
+function renderLog() {
+  const el = $('uartLog');
+  if (!el) return;
+  const frag = document.createDocumentFragment();
+  for (const line of sim.logLines.slice(-40)) {
+    const div = document.createElement('div');
+    const ts = document.createElement('span');
+    ts.className = 'ts';
+    ts.textContent = '[' + fmtClock(line.t) + '] ';
+    const tag = document.createElement('span');
+    tag.className = 'dim';
+    tag.textContent = line.tag + '  ';
+    const tx = document.createElement('span');
+    if (line.level) tx.className = line.level;
+    tx.textContent = line.text;
+    div.appendChild(ts);
+    div.appendChild(tag);
+    div.appendChild(tx);
+    frag.appendChild(div);
+  }
+  el.textContent = '';
+  el.appendChild(frag);
+  el.scrollTop = el.scrollHeight;
+}
+
+/* ================================================================== */
+/* Section model — 8 sections, no student PII anywhere                */
+/* ================================================================== */
+const rrow = (label, value, detail) => ({ label, value: value == null ? '' : String(value), detail: detail || '', run: null });
+const ract = (label, detail, run, value) => ({ label, value: value || 'RUN', detail: detail || '', run });
+
+function exprShort() {
+  const i = EXPR_ORDER.indexOf(sim.expr);
+  return i < 0 ? '-' : SHORT_NAME[i].toUpperCase();
+}
+function activityLabel() {
+  return sim.activity.state === 'idle' ? 'NONE' : sim.activity.id;
+}
+function activityStateLabel() {
+  return sim.activity.state === 'idle' ? 'IDLE' : sim.activity.state === 'active' ? 'ACTIVE' : 'DONE';
+}
+function qrSummary() {
+  if (!sim.qr) return 'NONE';
+  const left = Math.ceil(sim.qr.expiresAt - T);
+  if (sim.qr.expiredFlag || left <= 0) return 'EXPIRED';
+  return (sim.qr.type === 'CONN' ? 'CONN ' : 'ACT ') + fmtClock(left);
+}
+function fsUsedLabel() {
+  const pct = sim.flags.storageFull ? 1 : sim.fsFill / 100;
+  const usedK = Math.round(sim.fsSize * pct / 1024);
+  const totalK = Math.round(sim.fsSize / 1024);
+  const total = totalK >= 1024 ? (totalK / 1024).toFixed(1) + 'M' : totalK + 'K';
+  return usedK + 'K/' + total;
+}
+function sdLabel() {
+  return (!sim.sd.present || sim.flags.sdMissing) ? 'MISSING' : 'MOUNTED';
+}
+function lastBackupLabel() {
+  if (sim.sd.lastBackup < 0) return 'NEVER';
+  return fmtClock(T - sim.sd.lastBackup) + ' AGO';
+}
+
+const SECTIONS = [
+  {
+    name: 'OVERVIEW',
+    rows: () => [
+      rrow('MODE', sim.screen === 'face' ? exprShort() : sim.screen.toUpperCase(), 'View + mascot state.'),
+      rrow('CTRL ID', sim.ctrl.id, 'ESP32 owns classroom logic.'),
+      rrow('TEACHER', sim.teacher.connected ? 'LINKED' : 'NONE', 'Teacher app on the local AP.'),
+      rrow('ACTIVITY', activityLabel(), 'Crash-safe in LittleFS.'),
+      rrow('QR', qrSummary(), 'Temp token, not a password.'),
+      ract('BACK TO FACE', 'Back to face, state kept.', closeToFace)
+    ]
+  },
+  {
+    name: 'CONNECTIVITY',
+    rows: () => [
+      rrow('AP SSID', sim.wifi.ssid, 'Local 2.4 GHz AP on ESP32.'),
+      rrow('CHANNEL', sim.wifi.channel, 'Fixed channel, offline only.'),
+      rrow('TEACHER', sim.teacher.connected ? 'LINKED' : 'WAITING', 'Controller link on local LAN.'),
+      rrow('UNO UART', sim.flags.unoDown ? 'LOST' : 'OK', 'Uno sends button events only.'),
+      rrow('PACKETS', sim.uno.ok + '/' + sim.uno.drops, 'UART events in / dropped.'),
+      ract(sim.teacher.connected ? 'DROP TEACHER' : 'LINK TEACHER', 'Simulate teacher joining AP.', toggleTeacher)
+    ]
+  },
+  {
+    name: 'QR / PAIRING',
+    rows: () => [
+      rrow('SESSION', sim.qr ? (sim.qr.type === 'CONN' ? 'CONNECTION' : 'ACTIVITY') : 'NONE', 'Two QR types stay separate.'),
+      rrow('TOKEN', sim.qr ? sim.qr.token : '------', 'Temp token; records kept.'),
+      rrow('EXPIRES', sim.qr ? (sim.qr.expiredFlag ? 'EXPIRED' : fmtClock(sim.qr.expiresAt - T)) : '--', 'Stale sessions must reset.'),
+      ract('CONN QR', 'Pair teacher app to the AP.', showConnQr),
+      ract('ACT QR', 'Join activity in LittleFS.', showActQr),
+      ract('RESET QR', 'New token only; records kept.', requestQrReset)
+    ]
+  },
+  {
+    name: 'CLASSROOM',
+    rows: () => [
+      rrow('ACTIVITY', activityLabel(), 'Activity id only, no answers.'),
+      rrow('STATE', activityStateLabel(), 'Idle, active, or completed.'),
+      rrow('SUBMITS', String(sim.activity.submissions), 'Count only; no names shown.'),
+      ract('PUBLISH', 'Validate and save to LittleFS.', publishActivity),
+      ract('SUBMISSION', 'Simulate a student submission.', newSubmission),
+      ract('END ACTIVITY', 'Close session and archive it.', endActivity)
+    ]
+  },
+  {
+    name: 'STORAGE',
+    rows: () => [
+      rrow('FS USED', fsUsedLabel(), 'Primary store for sessions.'),
+      rrow('FS HEALTH', (sim.flags.storageFull || sim.fsFill >= 100) ? 'FULL' : 'HEALTHY', 'Stays authoritative without SD.'),
+      rrow('MICROSD', sdLabel(), 'Backup media; fully optional.'),
+      rrow('BACKUPS', String(sim.sd.snapshots), 'Snapshots stored on MicroSD.'),
+      rrow('LAST', lastBackupLabel(), 'Age of newest snapshot.'),
+      ract('BACKUP NOW', 'Write a versioned snapshot.', backupNow)
+    ]
+  },
+  {
+    name: 'DIAGNOSTICS',
+    rows: () => [
+      rrow('UPTIME', fmtUptime(), 'Seconds since ESP32 boot.'),
+      rrow('FS HEALTH', (sim.flags.storageFull || sim.fsFill >= 100) ? 'FULL' : 'HEALTHY', 'Mount + write-probe status.'),
+      rrow('UART', sim.flags.unoDown ? 'LOST' : 'OK ' + sim.uno.ok, 'Uno packet health.'),
+      rrow('SELF TEST', sim.flags.recoveryFailed ? 'FAIL' : 'PASS', 'Boot-time self test result.'),
+      rrow('QR', qrSummary(), 'QR state and time left.'),
+      ract('RUN TEST', 'Re-run subsystem self test.', runSelfTest)
+    ]
+  },
+  {
+    name: 'DISPLAY',
+    rows: () => [
+      rrow('FACE', exprShort(), '12 faces on a 128x160 TFT.'),
+      rrow('MOTION', sim.idleMotion ? 'ON' : 'OFF', 'Breathing, gaze, and blinks.'),
+      rrow('TRANS', sim.transMs + 'MS', 'Row-by-row eyelid transition.'),
+      ract('CYCLE FACE', 'Next mascot expression.', () => cycleFace(1)),
+      ract('BLINK NOW', 'Force one natural blink.', forceBlink),
+      ract(sim.idleMotion ? 'MOTION OFF' : 'MOTION ON', 'Toggle idle motion only.', toggleIdleMotion)
+    ]
+  },
+  {
+    name: 'SETTINGS',
+    rows: () => [
+      rrow('PWR HOLD', INPUT_CONFIG.powerButton, 'Opens shutdown confirmation.'),
+      rrow('QR HOLD', INPUT_CONFIG.qrButton, 'Start or reset the QR session.'),
+      rrow('HOLD MS', INPUT_CONFIG.longPressMs, 'Short press fires on release.'),
+      rrow('QR SCOPE', INPUT_CONFIG.qrResetScope === 'CONTEXT' ? 'CONTEXT' : (INPUT_CONFIG.qrResetScope === 'CONNECTION_QR' ? 'CONN QR' : 'ACT QR'), 'Which QR a long-press resets.'),
+      ract('NEXT MAP', 'Rotate the power long-press.', nextMapping),
+      ract('RECOVERY', 'Restore state and reboot.', confirmRecovery, 'REBOOT')
+    ]
+  }
+];
+
+/* ================================================================== */
+/* Navigation                                                         */
+/* ================================================================== */
+function closeToFace() {
+  sim.screen = 'face';
+  sim.screenT0 = T;
+  sim.modal = null;
+  sim.demo = false;
+}
+function openMenu() {
+  if (!sim.power || sim.shutdown) return;
+  sim.demo = false;
+  sim.screen = 'menu';
+  sim.menuIdx = 0;
+  sim.screenT0 = T;
+  sim.modal = null;
+}
+function openSection(i) {
+  sim.sectionIdx = clamp(i, 0, SECTIONS.length - 1);
+  sim.rowIdx = 0;
+  sim.screen = 'section';
+  sim.screenT0 = T;
+}
+function backScreen() {
+  if (sim.modal) { sim.modal = null; sim.screenT0 = T; return true; }
+  if (sim.screen === 'section') { sim.screen = 'menu'; sim.screenT0 = T; return true; }
+  if (sim.screen !== 'face') { sim.screen = 'face'; sim.screenT0 = T; return true; }
+  return false;
+}
+
+/* ================================================================== */
+/* Modals                                                             */
+/* ================================================================== */
+function openModal(cfg) {
+  sim.modal = Object.assign({ t0: T, idx: 1, options: ['CONFIRM', 'CANCEL'], tone: 'ok' }, cfg);
+  sim.screenT0 = T;
+}
+function pickModal(i) {
+  const m = sim.modal;
+  if (!m) return;
+  const idx = i == null ? m.idx : i;
+  sim.modal = null;
+  sim.screenT0 = T;
+  if (m.onPick) m.onPick(idx, m.options[idx]);
+}
+
+/* ================================================================== */
+/* Power                                                              */
+/* ================================================================== */
+function startBoot() {
+  sim.power = true;
+  sim.shutdown = null;
+  sim.screen = 'face';
+  sim.screenT0 = T;
+  sim.demo = false;
+  sim.boot = { active: true, t0: T, dur: 2.9, stage: -1 };
+  sim.expr = 'boot';
+  sim.prevExpr = null;
+  sim.snap = null;
+  sim.lastEye = null;
+  sim.exprT0 = T;
+  sim.qr = null;
+  sim.badge = null;
+  sim.toast = null;
+  sim.uptime = 0;
+  sim.uno.ok = 0;
+  sim.uno.drops = 0;
+  log('ESP32', 'RST: booting ESP32-WROOM-32D firmware');
+}
+
+const BOOT_STAGES = [
+  { at: 0.02, text: 'LittleFS mounted - primary store healthy' },
+  { at: 0.28, text: 'Wi-Fi AP up: SNTCH-A7F2 (2.4 GHz, ch 6)' },
+  { at: 0.52, text: 'TFT init: 1.8in 128x160 SPI panel' },
+  { at: 0.74, text: 'Classroom API listening on the local AP' }
+];
+
+function requestPowerOff() {
+  openModal({
+    title: 'POWER OFF SNTCH?',
+    lines: ['SAVES FS STATE', 'UNMOUNTS SD CARD', 'CLASS IS KEPT'],
+    options: ['CONFIRM', 'CANCEL'],
+    idx: 1,
+    onPick: i => { if (i === 0) beginShutdown(); else toast('CANCELLED', 'Power stays on', 'ok', 2); }
+  });
+}
+
+function beginShutdown() {
+  sim.shutdown = { t0: T };
+  sim.screen = 'face';
+  sim.screenT0 = T;
+  sim.modal = null;
+  sim.demo = false;
+  log('ESP32', 'Power key long-press confirmed - graceful shutdown');
+  log('ESP32', 'LittleFS journal flushed', 'dim');
+}
+
+function holdActionFor(btn) {
+  if (!btn) return null;
+  if (btn === INPUT_CONFIG.powerButton) return 'power';
+  if (btn === INPUT_CONFIG.qrButton) return 'qr';
+  return null;
+}
+
+function runLongAction(action) {
+  if (action === 'power') {
+    if (sim.power) {
+      requestPowerOff();
+    } else {
+      log('HW', 'Power-latch wake asserted (external circuitry)', 'warn');
+      startBoot();
+    }
+    return;
+  }
+  if (action === 'qr') {
+    if (!sim.qr) launchQr(contextQrType());
+    else requestQrReset();
+  }
+}
+
+/* ================================================================== */
+/* QR sessions                                                        */
+/* ================================================================== */
+function contextQrType() {
+  return sim.activity.state === 'active' ? 'ACT' : 'CONN';
+}
+function qrScopeType() {
+  if (INPUT_CONFIG.qrResetScope === 'CONNECTION_QR') return 'CONN';
+  if (INPUT_CONFIG.qrResetScope === 'ACTIVITY_QR') return 'ACT';
+  return contextQrType();
+}
+
+function makeQr(type) {
+  const token = randHex(6);
+  const built = buildQrMatrix(token + type);
+  return {
+    type,
+    token,
+    matrix: built.matrix,
+    order: built.order,
+    maxStep: built.maxStep,
+    t0: T,
+    expiresAt: T + 300,
+    expiredFlag: false
+  };
+}
+
+function launchQr(type) {
+  if (!sim.power) return;
+  if (type === 'ACT' && sim.activity.state !== 'active') {
+    if (!sim.teacher.connected) {
+      toast('NO TEACHER LINK', 'Publish an activity first', 'warn');
+      log('ESP32', 'Activity QR refused: no active activity', 'err');
+      return;
+    }
+    publishActivity(true);
+  }
+  sim.qr = makeQr(type);
+  sim.qr.expiredFlag = false;
+  sim.screen = 'qr';
+  sim.screenT0 = T;
+  sim.demo = false;
+  log('ESP32', (type === 'CONN' ? 'CONN' : 'ACT') + ' QR session generated (temp token ' + sim.qr.token + ')');
+  syncControls();
+}
+
+function showConnQr() { launchQr('CONN'); }
+function showActQr() { launchQr('ACT'); }
+
+function requestQrReset() {
+  if (!sim.qr) {
+    launchQr(qrScopeType());
+    return;
+  }
+  const scope = INPUT_CONFIG.qrResetScope;
+  const scopeLabel = scope === 'CONNECTION_QR' ? 'CONN QR' : scope === 'ACTIVITY_QR' ? 'ACT QR' : 'CONTEXT';
+  openModal({
+    title: 'RESET QR SESSION?',
+    lines: ['TARGET ' + scopeLabel, 'LITTLEFS KEPT', 'ACTIVITY KEPT'],
+    options: ['CONFIRM', 'CANCEL'],
+    idx: 1,
+    onPick: i => { if (i === 0) performQrReset(); else toast('CANCELLED', 'QR session unchanged', 'ok', 2); }
+  });
+}
+
+function performQrReset() {
+  if (!sim.qr) return;
+  const scope = INPUT_CONFIG.qrResetScope;
+  const want = scope === 'CONNECTION_QR' ? 'CONN' : scope === 'ACTIVITY_QR' ? 'ACT' : null;
+  if (want && sim.qr.type !== want) {
+    toast('SCOPE MISMATCH', 'Session kept untouched', 'warn');
+    log('ESP32', 'QR reset skipped: scope excludes the active session', 'warn');
+    return;
+  }
+  const type = sim.qr.type;
+  sim.qr = makeQr(type);
+  sim.screen = 'qr';
+  sim.screenT0 = T;
+  toast('QR RESET', 'Temp token only - records intact', 'ok');
+  log('ESP32', 'QR token regenerated; LittleFS records and activity untouched', 'warn');
+}
+
+/* ================================================================== */
+/* Classroom lifecycle                                                */
+/* ================================================================== */
+function toggleTeacher() {
+  sim.demo = false;
+  if (sim.teacher.connected) {
+    sim.teacher.connected = false;
+    sim.teacher.paired = false;
+    sim.wifi.clients = 0;
+    setExpr('standby');
+    toast('TEACHER GONE', 'Classroom state retained in LittleFS', 'warn', 4);
+    log('ESP32', 'Controller link dropped; session + submissions retained', 'warn');
+  } else {
+    sim.teacher.connected = true;
+    sim.teacher.paired = true;
+    sim.wifi.clients = 1;
+    if (sim.qr && sim.qr.type === 'CONN') sim.qr = null;
+    setExpr('ready');
+    toast('TEACHER CONNECTED', 'Local AP pairing verified', 'ok');
+    log('ESP32', 'Pairing token verified; teacher controller paired');
+  }
+  syncControls();
+}
+
+function publishActivity(quiet) {
+  sim.demo = false;
+  if (!sim.teacher.connected) {
+    toast('NO TEACHER LINK', 'Connect the controller first', 'warn');
+    log('ESP32', 'Publish rejected: no controller link', 'err');
+    return;
+  }
+  sim.activity.id = 'QZ-' + (1000 + Math.floor(Math.random() * 8999));
+  sim.activity.state = 'active';
+  sim.activity.submissions = 0;
+  sim.activity.openedAt = T;
+  sim.fsFill = clamp(sim.fsFill + 2, 0, 100);
+  sim.screen = 'face';
+  sim.screenT0 = T;
+  setExpr('active');
+  if (!quiet) toast('ACTIVITY PUBLISHED', sim.activity.id + ' saved to LittleFS', 'ok');
+  log('ESP32', 'Activity ' + sim.activity.id + ' validated and saved to LittleFS');
+  syncControls();
+}
+
+function newSubmission() {
+  sim.demo = false;
+  if (sim.activity.state !== 'active') {
+    toast('NO ACTIVE ACTIVITY', 'Publish an activity first', 'warn');
+    return;
+  }
+  if (sim.flags.storageFull || sim.fsFill >= 100) {
+    setBadge('STORAGE FULL', '#FF8B8D', 4);
+    toast('STORAGE FULL', 'LittleFS write rejected', 'err');
+    log('ESP32', 'Submission rejected: LittleFS full', 'err');
+    return;
+  }
+  sim.activity.submissions++;
+  sim.fsFill = clamp(sim.fsFill + 0.7, 0, 100);
+  sim.screen = 'face';
+  sim.screenT0 = T;
+  setExpr('submitted');
+  toast('SUBMISSION SAVED', '#' + sim.activity.submissions + ' in LittleFS', 'ok', 2.4);
+  log('ESP32', 'Submission #' + sim.activity.submissions + ' validated -> LittleFS' +
+    ((!sim.sd.present || sim.flags.sdMissing) ? ' (SD mirror skipped)' : ''));
+  after(1.6, () => { if (sim.expr === 'submitted' && sim.activity.state === 'active') setExpr('active'); });
+  syncControls();
+}
+
+function endActivity() {
+  sim.demo = false;
+  if (sim.activity.state !== 'active') {
+    toast('NOTHING TO END', 'No active activity', 'warn');
+    return;
+  }
+  sim.activity.state = 'completed';
+  sim.screen = 'face';
+  sim.screenT0 = T;
+  setExpr('completed');
+  toast('ACTIVITY COMPLETED', 'Submissions archived in LittleFS', 'ok');
+  log('ESP32', 'Activity ' + sim.activity.id + ' completed; submissions archived');
+  syncControls();
+}
+
+/* ================================================================== */
+/* Storage / diagnostics                                              */
+/* ================================================================== */
+function backupNow() {
+  sim.demo = false;
+  if (!sim.sd.present || sim.flags.sdMissing) {
+    toast('MICROSD MISSING', 'Classroom continues on LittleFS', 'warn', 4);
+    log('ESP32', 'Backup skipped: no MicroSD; LittleFS healthy, class unaffected', 'warn');
+    return;
+  }
+  if (sim.flags.backupFailed) {
+    toast('BACKING UP...', 'Writing snapshot', 'ok', 1.2);
+    after(1.0, () => {
+      setBadge('BACKUP FAILED', '#FF8B8D', 4);
+      toast('BACKUP FAILED', 'SD write verify error', 'err');
+      log('ESP32', 'Backup FAILED: SD checksum mismatch; LittleFS untouched', 'err');
+    });
+    return;
+  }
+  toast('BACKING UP...', 'Versioned snapshot', 'ok', 1.2);
+  after(1.2, () => {
+    sim.sd.snapshots++;
+    sim.sd.lastBackup = T;
+    toast('BACKUP COMPLETE', 'Snapshot #' + sim.sd.snapshots, 'ok');
+    log('ESP32', 'MicroSD snapshot #' + sim.sd.snapshots + ' written');
+  });
+}
+
+function runSelfTest() {
+  const fail = sim.flags.recoveryFailed || sim.flags.storageFull;
+  if (fail) {
+    setBadge('SELF TEST FAIL', '#FF8B8D', 4);
+    toast('SELF TEST FAIL', 'LittleFS probe or snapshot failed', 'err');
+    log('ESP32', 'Self test FAIL: storage probe failure', 'err');
+  } else {
+    toast('SELF TEST PASS', 'All subsystems nominal', 'ok');
+    log('ESP32', 'Self test PASS: TFT, LittleFS, AP, UART');
+  }
+}
+
+function confirmRecovery() {
+  openModal({
+    title: 'RECOVERY / REBOOT',
+    lines: ['RESTORE SNAPSHOT', 'REBOOT ESP32', 'RECORDS KEPT'],
+    options: ['CONFIRM', 'CANCEL'],
+    idx: 1,
+    onPick: i => { if (i === 0) runRecovery(); }
+  });
+}
+
+function runRecovery() {
+  sim.screen = 'face';
+  sim.screenT0 = T;
+  sim.modal = null;
+  sim.recovery = { t0: T };
+  sim.demo = false;
+  setExpr('recovery');
+  log('ESP32', 'Recovery started: restoring crash-safe LittleFS state', 'warn');
+  after(2.3, () => {
+    sim.recovery = null;
+    if (sim.flags.recoveryFailed) {
+      setExpr('lost');
+      setBadge('RECOVERY FAILED', '#FF8B8D', 5);
+      toast('RECOVERY FAILED', 'Snapshot failed verification', 'err');
+      log('ESP32', 'Recovery FAILED: snapshot integrity error; safe mode held', 'err');
+    } else {
+      toast('RECOVERY OK', 'State restored - rebooting', 'ok');
+      log('ESP32', 'Recovery OK: state restored, rebooting');
+      startBoot();
+    }
+  });
+}
+
+/* ================================================================== */
+/* Display helpers used by sections + bench                           */
+/* ================================================================== */
+function cycleFace(dir) {
+  const i = EXPR_ORDER.indexOf(sim.expr);
+  let n = (i + (dir || 1) + EXPR_ORDER.length) % EXPR_ORDER.length;
+  if (EXPR_ORDER[n] === 'boot') n = (n + (dir || 1) + EXPR_ORDER.length) % EXPR_ORDER.length;
+  sim.demo = false;
+  setExpr(EXPR_ORDER[n]);
+  syncControls();
+}
+function forceBlink() {
+  if (sim.power) sim.blinkStart = T;
+}
+function toggleIdleMotion() {
+  sim.idleMotion = !sim.idleMotion;
+  syncControls();
+}
+function nextMapping() {
+  const i = BUTTONS.indexOf(INPUT_CONFIG.powerButton);
+  let j = (i + 1) % BUTTONS.length;
+  if (BUTTONS[j] === INPUT_CONFIG.qrButton) j = (j + 1) % BUTTONS.length;
+  INPUT_CONFIG.powerButton = BUTTONS[j];
+  syncConfigUI();
+  toast('MAPPING UPDATED', 'Power hold -> ' + BUTTONS[j], 'ok', 2.2);
+  log('CFG', 'Power long-press remapped to ' + BUTTONS[j]);
+}
+
+/* ================================================================== */
+/* 16 status / error conditions                                       */
+/* ================================================================== */
+const CONDITIONS = [
+  { n: 'Controller Ready', t: 'CONTROLLER READY', expr: 'ready', badge: 'READY', color: '#7CE3AC', level: 'ok', d: 'Controller idle and ready.' },
+  { n: 'Teacher Connected', t: 'TEACHER LINKED', expr: 'teacher', badge: 'TEACHER LINKED', color: '#7CE3AC', level: 'ok', d: 'Teacher app paired on local AP.' },
+  { n: 'Teacher Disconnected', t: 'TEACHER GONE', expr: 'standby', badge: 'TEACHER GONE', color: '#F2C25B', level: 'warn', d: 'Link dropped; class state retained.' },
+  { n: 'Pairing Active', t: 'PAIRING ACTIVE', expr: 'search', badge: 'PAIRING ACTIVE', color: '#BFD8F0', level: 'ok', d: 'Advertising pairing token.' },
+  { n: 'Activity Active', t: 'ACTIVITY ACTIVE', expr: 'active', badge: 'ACTIVITY ACTIVE', color: '#7CE3AC', level: 'ok', d: 'Accepting submissions.' },
+  { n: 'Activity Completed', t: 'ACTIVITY DONE', expr: 'completed', badge: 'ACTIVITY DONE', color: '#9ED2F7', level: 'ok', d: 'Archive written by controller.' },
+  { n: 'QR Session Active', t: 'QR ACTIVE', expr: 'ready', badge: 'QR SESSION ACTIVE', color: '#7CE3AC', level: 'ok', d: 'Temporary QR token on screen.', qr: 'CONN' },
+  { n: 'QR Session Expired', t: 'QR EXPIRED', expr: 'ready', badge: 'QR EXPIRED', color: '#F2C25B', level: 'warn', d: 'Reset the token to continue.', qr: 'EXPIRED' },
+  { n: 'Storage Full', t: 'STORAGE FULL', expr: 'attention', badge: 'STORAGE FULL', color: '#F2C25B', level: 'warn', d: 'LittleFS write rejected.' },
+  { n: 'MicroSD Missing', t: 'MICROSD MISSING', expr: 'focused', badge: 'MICROSD MISSING', color: '#F2C25B', level: 'warn', d: 'Backups paused; class continues.' },
+  { n: 'Backup Failed', t: 'BACKUP FAILED', expr: 'standby', badge: 'BACKUP FAILED', color: '#F2C25B', level: 'warn', d: 'SD verify failed; primary safe.' },
+  { n: 'Peripheral Disconnected', t: 'PERIPHERAL LOST', expr: 'active', badge: 'UNO UART LOST', color: '#FF8B8D', level: 'err', d: 'Buttons offline; class logic runs.', uno: true },
+  { n: 'Connection Lost', t: 'CONNECTION LOST', expr: 'lost', badge: 'CONNECTION LOST', color: '#FF8B8D', level: 'err', d: 'Controller link failure.' },
+  { n: 'Recovery In Progress', t: 'RECOVERY RUNNING', expr: 'recovery', badge: 'RECOVERY RUNNING', color: '#F2C25B', level: 'warn', d: 'Restoring LittleFS state.' },
+  { n: 'Recovery Successful', t: 'RECOVERY OK', expr: 'ready', badge: 'RECOVERY OK', color: '#7CE3AC', level: 'ok', d: 'State restored after recovery.' },
+  { n: 'Recovery Failed', t: 'RECOVERY FAILED', expr: 'lost', badge: 'RECOVERY FAILED', color: '#FF8B8D', level: 'err', d: 'Safe mode held; manual action needed.' }
+];
+
+function applyCondition(c) {
+  if (c.uno) { sim.flags.unoDown = true; syncFaultButtons(); }
+  sim.demo = false;
+  sim.screen = 'face';
+  sim.screenT0 = T;
+  setExpr(c.expr, { force: true });
+  setBadge(c.badge, c.color, 5);
+  toast(c.t || c.n.toUpperCase(), c.d, c.level, 4);
+
+  if (c.qr === 'CONN') {
+    launchQr('CONN');
+  } else if (c.qr === 'EXPIRED') {
+    if (!sim.qr) launchQr('CONN');
+    if (sim.qr) {
+      sim.qr.expiredFlag = true;
+      sim.screen = 'qr';
+      sim.screenT0 = T;
+    }
+  }
+  log('SIM', 'Condition injected: ' + c.n, c.level === 'err' ? 'err' : c.level === 'warn' ? 'warn' : '');
+  syncControls();
+}
+
+/* ================================================================== */
+/* Arduino Uno peripheral emulation + press state machine             */
+/*                                                                    */
+/* IDLE -> DEBOUNCING -> PRESSED -> HELD -> LONG_TRIGGERED -> RELEASED */
+/* Short press fires only on release, and only if the long action did  */
+/* not already fire. Exactly one button is tracked at a time.          */
+/* ================================================================== */
+const press = { btn: null, down: false, t0: 0, phase: 'IDLE', triggered: false };
+
+function capEl(btn) { return document.querySelector('.cap[data-btn="' + btn + '"]'); }
+function keyEl(btn) { return document.querySelector('.key[data-key="' + btn + '"]'); }
+function ringEl(btn) { return document.querySelector('.key[data-key="' + btn + '"] .ring'); }
+
+function setCap(btn, down) {
+  const c = capEl(btn);
+  if (c) c.classList.toggle('down', down);
+}
+function setHolding(btn, on) {
+  const k = keyEl(btn);
+  if (k) k.classList.toggle('holding', on);
+  const r = ringEl(btn);
+  if (r && !on) r.style.setProperty('--p', '0');
+}
+
+function pressKey(btn) {
+  if (sim.shutdown) return;
+
+  const live = sim.power;
+
+  if (sim.flags.unoDown && live) {
+    log('UNO', btn + ' press dropped: Uno UART link down', 'warn');
+    toast('BUTTONS OFFLINE', 'Uno UART disconnected', 'warn', 2.2);
+    return;
+  }
+
+  if (press.down) {
+    if (press.btn !== btn) log('UNO', 'BTN_DOWN ' + btn + ' ignored (multi-press lockout)', 'dim');
+    return;
+  }
+
+  if (!sim.power && btn !== INPUT_CONFIG.powerButton) return;
+
+  press.btn = btn;
+  press.down = true;
+  press.t0 = nowMs();
+  press.phase = 'DEBOUNCING';
+  press.triggered = false;
+
+  sim.hold = { btn, phase: 'DEBOUNCING', t0: press.t0, triggered: false };
+  setCap(btn, true);
+}
+
+function releaseKey(btn, cancel) {
+  if (!press.down || press.btn !== btn) return;
+
+  const wasLong = press.triggered;
+  const wasShort = !wasLong;
+  const heldSec = Math.max(0, (nowMs() - press.t0) / 1000);
+
+  const linkUp = !sim.flags.unoDown && sim.power;
+  if (linkUp) {
+    if (press.phase === 'DEBOUNCING') uart('BTN_DOWN', btn);
+    uart('BTN_UP', btn, (wasLong ? 'LONG' : 'SHORT') + ' ' + heldSec.toFixed(2) + 's');
+  }
+
+  press.down = false;
+  press.phase = 'RELEASED';
+  press.btn = null;
+  press.triggered = false;
+
+  /* RELEASED is a real, observable state: the Uno has sent BTN_UP and the
+     ESP32 resolves the press before the machine returns to IDLE. */
+  sim.hold = { btn, phase: 'RELEASED', t0: T, triggered: wasLong, kind: wasLong ? 'LONG' : 'SHORT', heldSec };
+  setCap(btn, false);
+  setHolding(btn, false);
+
+  after(0.18, () => {
+    if (sim.hold.phase === 'RELEASED') sim.hold = { btn: null, phase: 'IDLE', t0: 0, triggered: false };
+  });
+
+  if (wasShort && !cancel && sim.power && !sim.shutdown) shortAction(btn);
+  press.phase = 'IDLE';
+}
+
+function releaseAll(cancel) {
+  if (press.down && press.btn) releaseKey(press.btn, cancel);
+}
+
+function tickPress(now) {
+  if (!press.down) return;
+  const el = now - press.t0;
+  const btn = press.btn;
+
+  const ring = ringEl(btn);
+  if (ring) ring.style.setProperty('--p', clamp(el / INPUT_CONFIG.longPressMs, 0, 1).toFixed(3));
+
+  /* While the controller is dark the ESP32 is not polling the Uno UART;
+     only the external power latch reacts, so no BTN_* frames are logged. */
+  const live = sim.power;
+
+  if (press.phase === 'DEBOUNCING' && el >= DEBOUNCE_MS) {
+    press.phase = 'PRESSED';
+    sim.hold.phase = 'PRESSED';
+    if (live) uart('BTN_DOWN', btn);
+  }
+
+  if (press.phase === 'PRESSED' && el >= HOLD_INDICATOR_MS) {
+    press.phase = 'HELD';
+    sim.hold.phase = 'HELD';
+    if (live) uart('BTN_HOLD', btn);
+    setHolding(btn, true);
+  }
+
+  if (press.phase === 'HELD' && el >= INPUT_CONFIG.longPressMs) {
+    const action = holdActionFor(btn);
+    if (action) {
+      press.phase = 'LONG_TRIGGERED';
+      press.triggered = true;
+      sim.hold.phase = 'LONG_TRIGGERED';
+      if (live) uart('BTN_LONG', btn, action === 'power' ? 'power' : 'qr');
+      runLongAction(action);
+    }
+  }
+}
+
+/* ================================================================== */
+/* Short-press routing                                                */
+/* ================================================================== */
+function shortAction(btn) {
+  if (sim.modal) {
+    if (btn === 'UP' || btn === 'DOWN') {
+      const n = sim.modal.options.length;
+      sim.modal.idx = (sim.modal.idx + (btn === 'UP' ? -1 : 1) + n) % n;
+    } else if (btn === 'SELECT') {
+      pickModal();
+    } else if (btn === 'BACK') {
+      sim.modal = null;
+      sim.screenT0 = T;
+    }
+    return;
+  }
+
+  if (!sim.power) return;
+
+  if (sim.screen === 'menu') {
+    if (btn === 'UP') sim.menuIdx = (sim.menuIdx - 1 + SECTIONS.length) % SECTIONS.length;
+    else if (btn === 'DOWN') sim.menuIdx = (sim.menuIdx + 1) % SECTIONS.length;
+    else if (btn === 'SELECT') openSection(sim.menuIdx);
+    else if (btn === 'BACK') backScreen();
+    return;
+  }
+
+  if (sim.screen === 'section') {
+    const rows = (SECTIONS[sim.sectionIdx] || SECTIONS[0]).rows();
+    if (btn === 'UP') sim.rowIdx = (sim.rowIdx - 1 + rows.length) % rows.length;
+    else if (btn === 'DOWN') sim.rowIdx = (sim.rowIdx + 1) % rows.length;
+    else if (btn === 'SELECT') {
+      const row = rows[sim.rowIdx];
+      if (row && row.run) row.run();
+    } else if (btn === 'BACK') backScreen();
+    return;
+  }
+
+  if (sim.screen === 'qr') {
+    if (btn === 'BACK') backScreen();
+    else if (btn === 'SELECT') toast('QR SESSION', 'Hold the QR button to reset', 'ok', 2);
+    return;
+  }
+
+  /* face */
+  if (btn === 'UP') cycleFace(-1);
+  else if (btn === 'DOWN') cycleFace(1);
+  else if (btn === 'SELECT') openMenu();
+  else if (btn === 'BACK') {
+    sim.demo = false;
+    sim.screen = 'face';
+    sim.screenT0 = T;
+    setExpr('standby');
+  }
+}
+
+/* ================================================================== */
+/* Keyboard shortcuts                                                 */
+/* ================================================================== */
+const KEYMAP = {
+  ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'BACK', ArrowRight: 'SELECT',
+  Escape: 'BACK', Enter: 'SELECT', ' ': 'SELECT'
+};
+
+window.addEventListener('keydown', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+  if (t && t.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+  const btn = KEYMAP[e.key];
+  if (!btn) return;
+  e.preventDefault();
+  if (!e.repeat) pressKey(btn);
+});
+window.addEventListener('keyup', e => {
+  const btn = KEYMAP[e.key];
+  if (!btn) return;
+  e.preventDefault();
+  releaseKey(btn);
+});
+window.addEventListener('pointerup', () => releaseAll(false));
+window.addEventListener('pointercancel', () => releaseAll(true));
+window.addEventListener('blur', () => releaseAll(true));
+
+/* ================================================================== */
+/* Workbench sync                                                     */
+/* ================================================================== */
+let lastLed = null;
+let lastExprShown = null;
+
+function syncConfigUI() {
+  const p = INPUT_CONFIG.powerButton;
+  const q = INPUT_CONFIG.qrButton;
+
+  BUTTONS.forEach(b => {
+    const el = $('role' + b);
+    if (!el) return;
+    const isP = b === p, isQ = b === q;
+    el.textContent = isP && isQ ? 'PWR+QR' : isP ? 'HOLD PWR' : isQ ? 'HOLD QR' : '';
+    el.classList.toggle('on', isP || isQ);
+  });
+
+  const silk = $('silkBtn');
+  if (silk) silk.textContent = p;
+
+  const sp = $('selPower'), sq = $('selQr'), ss = $('selScope');
+  if (sp) sp.value = p;
+  if (sq) sq.value = q;
+  if (ss) ss.value = INPUT_CONFIG.qrResetScope;
+
+  const hv = $('holdMsv');
+  if (hv) hv.textContent = INPUT_CONFIG.longPressMs + ' ms';
+  const hs = $('holdMs');
+  if (hs && +hs.value !== INPUT_CONFIG.longPressMs) hs.value = INPUT_CONFIG.longPressMs;
+}
+
+function syncFaultButtons() {
+  document.querySelectorAll('[data-fault]').forEach(b => {
+    b.classList.toggle('on', Boolean(sim.flags[b.dataset.fault]));
+  });
+}
+
+function syncControls() {
+  const play = $('bPlay');
+  if (play) play.textContent = sim.demo ? 'Pause demo' : 'Play demo';
+  const heroPlay = $('heroDemo');
+  if (heroPlay) heroPlay.textContent = sim.demo ? 'Pause demo' : 'Play demo';
+
+  const idle = $('bIdle');
+  if (idle) {
+    idle.textContent = 'Idle motion: ' + (sim.idleMotion ? 'on' : 'off');
+    idle.classList.toggle('on', sim.idleMotion);
+  }
+
+  const grid = $('bGrid');
+  if (grid) {
+    grid.textContent = 'Pixel grid: ' + (sim.grid ? 'on' : 'off');
+    grid.classList.toggle('on', sim.grid);
+  }
+
+  const menuBtn = $('bMenu');
+  if (menuBtn) {
+    menuBtn.textContent = sim.screen === 'menu' ? 'Back to face' : 'Open menu';
+    menuBtn.classList.toggle('on', sim.screen === 'menu');
+  }
+
+  syncFaultButtons();
+
+  const fs = $('fsFill');
+  if (fs && Math.abs(+fs.value - sim.fsFill) > 0.6) fs.value = Math.round(sim.fsFill);
+  const fsv = $('fsFillv');
+  if (fsv) fsv.textContent = Math.round(sim.fsFill) + '%';
+}
+
+function syncUI() {
+  const poweredOn = sim.power && !sim.shutdown;
+
+  let led = 'off';
+  if (sim.power && !sim.shutdown) {
+    if (sim.expr === 'lost' || sim.expr === 'recovery' || sim.flags.storageFull) led = 'bad';
+    else if (sim.expr === 'attention' || sim.flags.unoDown || sim.flags.sdMissing || sim.flags.backupFailed) led = 'warn';
+    else led = '';
+  }
+  if (led !== lastLed) {
+    lastLed = led;
+    const el = $('led');
+    if (el) el.className = 'led' + (led ? ' ' + led : '');
+  }
+
+  const dot = $('roDot');
+  if (dot) dot.className = 'dot' + (led === 'bad' ? ' bad' : led === 'warn' ? ' warn' : led === 'off' ? ' off' : '');
+
+  const idx = EXPR_ORDER.indexOf(sim.expr);
+  let now = '';
+  if (!sim.power) now = 'Powered off';
+  else if (sim.shutdown) now = 'Shutting down';
+  else now = (idx + 1) + '. ' + EXPR[sim.expr].n;
+  const nowEl = $('roNow');
+  if (nowEl && nowEl.textContent !== now) nowEl.textContent = now;
+
+  let ev = '';
+  if (!sim.power) {
+    ev = W_str_off();
+  } else if (sim.shutdown) {
+    ev = 'Graceful shutdown: flushing LittleFS, unmounting MicroSD, then cutting the backlight.';
+  } else if (sim.screen === 'menu') {
+    ev = 'Embedded 8-section menu. UP/DOWN to move, SELECT to open, BACK to close.';
+  } else if (sim.screen === 'section') {
+    ev = 'Section ' + SECTIONS[sim.sectionIdx].name + ': SELECT runs the highlighted row.';
+  } else if (sim.screen === 'qr') {
+    ev = sim.qr && (sim.qr.type === 'CONN')
+      ? 'Controller connection QR: teacher app joins the local AP. Hold QR to reset.'
+      : 'Activity QR: students join the active LittleFS activity. Hold QR to reset.';
+  } else if (sim.hold.phase === 'HELD' || sim.hold.phase === 'LONG_TRIGGERED') {
+    ev = 'Long press in progress on ' + sim.hold.btn + ' (threshold ' + INPUT_CONFIG.longPressMs + ' ms).';
+  } else if (sim.hold.phase === 'RELEASED') {
+    ev = sim.hold.btn + ' released after ' + sim.hold.heldSec.toFixed(2) + ' s: BTN_UP logged, ' +
+      (sim.hold.kind === 'LONG' ? 'long action already ran once.' : 'short press resolved on release.');
+  } else {
+    ev = EXPR[sim.expr].ev;
+  }
+  const tail = ' Demo ' + (sim.demo ? 'playing' : 'paused') + '.';
+  const evEl = $('roEv');
+  if (evEl && evEl.textContent !== ev + tail) evEl.textContent = ev + tail;
+
+  if (sim.expr !== lastExprShown) {
+    lastExprShown = sim.expr;
+    document.querySelectorAll('[data-e]').forEach(b => b.classList.toggle('on', b.dataset.e === sim.expr));
+  }
+
+  const wifi = $('lfWifi');
+  if (wifi) {
+    wifi.textContent = sim.teacher.connected ? 'AP+' : 'AP';
+    wifi.className = 'lf' + (sim.power ? ' ok' : '');
+  }
+  const uno = $('lfUno');
+  if (uno) uno.className = 'lf' + (sim.flags.unoDown ? ' bad' : sim.power ? ' ok' : '');
+  const sd = $('lfSd');
+  if (sd) sd.className = 'lf' + ((!sim.sd.present || sim.flags.sdMissing) ? ' bad' : sim.power ? ' ok' : '');
+}
+
+function W_str_off() {
+  return 'Display dark, LED off, Uno UART polling suspended. Long-press ' +
+    INPUT_CONFIG.powerButton + ' to wake the latch and boot.';
+}
+
+/* ================================================================== */
+/* Zoom / grid                                                        */
+/* ================================================================== */
+function applyGrid() {
+  const cw = $('cw');
+  if (cw) cw.classList.toggle('grid', sim.grid && sim.zoom >= 2);
+}
+function setZoom(z) {
+  sim.zoom = z;
+  CV.style.width = (W * z) + 'px';
+  CV.style.height = (H * z) + 'px';
+  const cw = $('cw');
+  if (cw) cw.style.setProperty('--z', z + 'px');
+  document.querySelectorAll('[data-z]').forEach(b => b.classList.toggle('on', +b.dataset.z === z));
+  applyGrid();
+}
+
+/* ================================================================== */
+/* Fault injection                                                    */
+/* ================================================================== */
+function toggleFault(key) {
+  sim.flags[key] = !sim.flags[key];
+
+  if (key === 'sdMissing') {
+    sim.sd.present = !sim.flags.sdMissing;
+    if (!sim.sd.present) {
+      toast('MICROSD REMOVED', 'LittleFS keeps running', 'warn', 3.2);
+      log('ESP32', 'MicroSD removed: backups paused, classroom unaffected', 'warn');
+    } else {
+      toast('MICROSD MOUNTED', 'Backup target available', 'ok', 2.4);
+      log('ESP32', 'MicroSD mounted for snapshots');
+    }
+  } else if (key === 'unoDown') {
+    if (sim.flags.unoDown) {
+      releaseAll(true);
+      toast('UNO DISCONNECTED', 'Buttons offline; class logic alive', 'err', 4);
+      log('UNO', 'UART link down: button navigation locked out', 'err');
+    } else {
+      toast('UNO RECONNECTED', 'Button events resume', 'ok', 2.4);
+      log('UNO', 'UART link restored; button events resume');
+    }
+  } else if (key === 'storageFull') {
+    if (sim.flags.storageFull) {
+      sim.fsRestore = sim.fsFill;
+      sim.fsFill = 100;
+      toast('STORAGE FULL', 'LittleFS writes rejected', 'warn', 3.2);
+      log('ESP32', 'LittleFS full: writes rejected, reads intact', 'warn');
+    } else {
+      sim.fsFill = sim.fsRestore != null ? sim.fsRestore : 42;
+      toast('STORAGE FREED', 'Writes accepted again', 'ok', 2.4);
+      log('ESP32', 'LittleFS write probe OK');
+    }
+  } else if (key === 'backupFailed') {
+    log('ESP32', sim.flags.backupFailed ? 'Fault armed: SD verify failure' : 'Fault cleared: SD verify OK', sim.flags.backupFailed ? 'warn' : '');
+  } else if (key === 'qrExpired') {
+    if (sim.qr) sim.qr.expiredFlag = sim.flags.qrExpired;
+    log('ESP32', sim.flags.qrExpired ? 'QR token marked expired' : 'QR token marked valid', sim.flags.qrExpired ? 'warn' : '');
+  } else if (key === 'recoveryFailed') {
+    log('ESP32', sim.flags.recoveryFailed ? 'Fault armed: recovery snapshot corruption' : 'Fault cleared: snapshot healthy', sim.flags.recoveryFailed ? 'err' : '');
+  }
+
+  syncFaultButtons();
+  syncControls();
+
+  const unoSel = $('selUno');
+  if (unoSel) unoSel.value = sim.flags.unoDown ? 'off' : 'on';
+}
+
+/* ================================================================== */
+/* Boot, timers, animation loop                                       */
+/* ================================================================== */
+function tick(dt, now) {
+  T += dt;
+
+  if (sim.power && !sim.shutdown) sim.uptime += dt;
+
+  /* scheduled work */
+  for (let i = timers.length - 1; i >= 0; i--) {
+    if (T >= timers[i].at) {
+      const fn = timers[i].fn;
+      timers.splice(i, 1);
+      fn();
+    }
+  }
+
+  /* hardware peripheral */
+  tickPress(now);
+
+  /* graceful shutdown stages */
+  if (sim.shutdown) {
+    const el = T - sim.shutdown.t0;
+    if (el >= 2.6) {
+      sim.shutdown = null;
+      sim.power = false;
+      sim.demo = false;
+      sim.qr = null;
+      sim.badge = null;
+      sim.toast = null;
+      releaseAll();
+      log('ESP32', 'POWER OFF: TFT dark, status LED off, UART polling suspended', 'dim');
+    }
+  }
+
+  if (!sim.power || sim.shutdown) {
+    draw();
+    return;
+  }
+
+  /* boot sequence */
+  if (sim.boot.active) {
+    const p = (T - sim.boot.t0) / sim.boot.dur;
+    for (let i = 0; i < BOOT_STAGES.length; i++) {
+      if (p >= BOOT_STAGES[i].at && sim.boot.stage < i) {
+        sim.boot.stage = i;
+        log('ESP32', BOOT_STAGES[i].text);
+      }
+    }
+    if (p >= 1) {
+      sim.boot.active = false;
+      if (sim.flags.unoDown) {
+        log('ESP32', 'Uno UART handshake failed: button navigation offline', 'warn');
+        setBadge('UNO UART LOST', '#FF8B8D', 4);
+      }
+      setExpr('standby');
+      log('ESP32', 'Boot complete: awaiting teacher connection');
+    }
+  }
+
+  /* idle life */
+  if (sim.blinkStart < 0 && T >= sim.blinkNext) sim.blinkStart = T;
+  if (sim.blinkStart >= 0 && (T - sim.blinkStart) >= 0.18) {
+    sim.blinkStart = -1;
+    sim.blinkNext = T + 3 + Math.random() * 3;
+  }
+  if (T >= sim.gazeNext) {
+    sim.gaze = [-1, 0, 0, 1][Math.floor(Math.random() * 4)];
+    sim.gazeNext = T + 2.5 + Math.random() * 2.5;
+  }
+
+  /* demo cycle */
+  if (sim.demo && sim.screen === 'face' && !sim.modal && !sim.boot.active) {
+    sim.demoHold += dt;
+    if (sim.demoHold >= 2.8) {
+      sim.demoHold = 0;
+      let n = (EXPR_ORDER.indexOf(sim.expr) + 1) % EXPR_ORDER.length;
+      if (EXPR_ORDER[n] === 'boot') n = (n + 1) % EXPR_ORDER.length;
+      setExpr(EXPR_ORDER[n]);
+    }
+  }
+
+  draw();
+}
+
+let lastFrame = 0;
+function frame(now) {
+  const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 0.016;
+  lastFrame = now;
+  tick(dt, now);
+  requestAnimationFrame(frame);
+}
+
+/* ================================================================== */
+/* Workbench wiring                                                   */
+/* ================================================================== */
+(function buildBench() {
+  const grid = $('exprGrid');
+  EXPR_ORDER.forEach((key, i) => {
+    const b = document.createElement('button');
+    b.className = 'b mini';
+    b.dataset.e = key;
+    b.textContent = SHORT_NAME[i];
+    b.onclick = () => {
+      sim.demo = false;
+      sim.screen = 'face';
+      sim.screenT0 = T;
+      setExpr(key, { force: true });
+      syncControls();
+    };
+    grid.appendChild(b);
+  });
+
+  const condGrid = $('condGrid');
+  CONDITIONS.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'b mini wrap';
+    b.textContent = (i + 1) + '. ' + c.n;
+    b.onclick = () => applyCondition(c);
+    condGrid.appendChild(b);
+  });
+
+  document.querySelectorAll('[data-btn]').forEach(cap => {
+    const btn = cap.dataset.btn;
+    cap.addEventListener('pointerdown', ev => {
+      ev.preventDefault();
+      if (cap.setPointerCapture) {
+        try { cap.setPointerCapture(ev.pointerId); } catch (err) { /* ignore */ }
+      }
+      pressKey(btn);
+    });
+    cap.addEventListener('pointerleave', () => releaseKey(btn));
+    cap.addEventListener('contextmenu', ev => ev.preventDefault());
+  });
+
+  document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => setZoom(+b.dataset.z));
+  document.querySelectorAll('[data-fault]').forEach(b => b.onclick = () => toggleFault(b.dataset.fault));
+
+  $('bPlay').onclick = () => {
+    sim.demo = !sim.demo;
+    sim.demoHold = 0;
+    if (sim.demo) { sim.screen = 'face'; sim.screenT0 = T; sim.modal = null; }
+    syncControls();
+    log('SIM', 'Demo ' + (sim.demo ? 'playing' : 'paused'), 'dim');
+  };
+  $('bBoot').onclick = () => {
+    startBoot();
+    syncControls();
+  };
+  $('bBlink').onclick = () => forceBlink();
+  $('bMenu').onclick = () => {
+    if (sim.screen === 'face') openMenu();
+    else closeToFace();
+  };
+  $('bConnQr').onclick = () => showConnQr();
+  $('bActQr').onclick = () => showActQr();
+  $('bIdle').onclick = () => toggleIdleMotion();
+  $('bGrid').onclick = () => {
+    sim.grid = !sim.grid;
+    applyGrid();
+    syncControls();
+  };
+
+  $('tr').oninput = e => {
+    sim.transMs = +e.target.value;
+    $('trv').textContent = e.target.value + ' ms';
+    log('CFG', 'Transition speed set to ' + e.target.value + ' ms', 'dim');
+  };
+
+  $('holdMs').oninput = e => {
+    INPUT_CONFIG.longPressMs = +e.target.value;
+    $('holdMsv').textContent = e.target.value + ' ms';
+  };
+
+  $('selPower').onchange = e => {
+    const v = e.target.value;
+    if (v === INPUT_CONFIG.qrButton) {
+      INPUT_CONFIG.qrButton = INPUT_CONFIG.powerButton;
+      log('CFG', 'Roles swapped so power and QR long-press stay distinct', 'warn');
+    }
+    INPUT_CONFIG.powerButton = v;
+    syncConfigUI();
+    toast('POWER MAPPING', 'Long-press ' + v, 'ok', 2.2);
+  };
+
+  $('selQr').onchange = e => {
+    const v = e.target.value;
+    if (v === INPUT_CONFIG.powerButton) {
+      INPUT_CONFIG.powerButton = INPUT_CONFIG.qrButton;
+      log('CFG', 'Roles swapped so power and QR long-press stay distinct', 'warn');
+    }
+    INPUT_CONFIG.qrButton = v;
+    syncConfigUI();
+    toast('QR MAPPING', 'Long-press ' + v, 'ok', 2.2);
+  };
+
+  $('selScope').onchange = e => {
+    INPUT_CONFIG.qrResetScope = e.target.value;
+    log('CFG', 'QR reset scope = ' + e.target.value, 'dim');
+  };
+
+  $('selUno').onchange = e => {
+    const down = e.target.value === 'off';
+    if (down !== sim.flags.unoDown) toggleFault('unoDown');
+  };
+
+  $('fsFill').oninput = e => {
+    sim.fsFill = +e.target.value;
+    sim.flags.storageFull = sim.fsFill >= 100;
+    syncFaultButtons();
+    $('fsFillv').textContent = Math.round(sim.fsFill) + '%';
+  };
+})();
+
+
+/* ================================================================== */
+/* Presentation: real TFT captures for the state sheet and screens    */
+/* ================================================================== */
+const STATE_NOTE = {
+  boot:      'Mounts LittleFS, starts the AP, initialises the TFT.',
+  standby:   'Idle face waiting for a teacher to connect.',
+  search:    'Advertising the local AP and a pairing token.',
+  ready:     'Link verified; classroom authority idle.',
+  active:    'Activity open; submissions count on the plate.',
+  focused:   'Students in flow; the controller stays quiet.',
+  attention: 'A validated help request needs a teacher.',
+  teacher:   'Acknowledgement shown while the teacher responds.',
+  submitted: 'Submission validated and written to LittleFS.',
+  completed: 'Session archived with a quiet celebration.',
+  lost:      'Local link dropped; state retained while retrying.',
+  recovery:  'Restoring the last crash-safe LittleFS snapshot.'
+};
+
+/*
+   Capture the real 128 x 160 frame instead of redrawing a second mascot.
+   The live sim is cloned, staged, painted to #tft, copied, then restored.
+   This keeps every thumbnail byte-identical to the device face.
+*/
+function captureFrame(setup) {
+  const savedT = T;
+  let saved;
+  try { saved = JSON.parse(JSON.stringify(sim)); } catch (e) { saved = null; }
+  try {
+    sim.toast = null;
+    sim.badge = null;
+    sim.hold = { btn: null, phase: 'IDLE', t0: 0, triggered: false };
+    sim.power = true;
+    sim.shutdown = null;
+    sim.modal = null;
+    sim.demo = false;
+    sim.screen = 'face';
+    sim.screenT0 = T - 1;
+    sim.prevExpr = null;
+    sim.snap = null;
+    sim.pillAlpha = 1;
+    sim.pillW = 0;
+    sim.boot = { active: false, t0: 0, dur: 2.9, stage: -1 };
+    setup();
+    // Advance time locally to settle transitions, then draw
+    const t0 = T;
+    for (let i = 0; i < 60; i++) { T = t0 + (i + 1) / 60; tick(1/60, T * 1000); }
+    draw();
+  } catch (e) {
+    /* A capture must never take down the live face. */
+  } finally {
+    if (saved) {
+      Object.keys(sim).forEach(k => { delete sim[k]; });
+      Object.assign(sim, saved);
+    }
+    T = savedT;
+    try { draw(); } catch (e) { /* ignore */ }
+  }
+}function copyFrame(target) {
+  if (!target || !target.getContext) return;
+  const g = target.getContext('2d');
+  if (!g) return;
+  g.imageSmoothingEnabled = false;
+  g.clearRect(0, 0, 128, 160);
+  g.drawImage(CV, 0, 0);
+}
+
+function showStateOnDevice(key) {
+  if (!EXPR[key]) return;
+  sim.demo = false;
+  sim.modal = null;
+  sim.badge = null;
+  sim.toast = null;
+  sim.screen = 'face';
+  sim.screenT0 = T;
+  setExpr(key, { force: true });
+  syncControls();
+  const u = $('unit');
+  if (u && u.getBoundingClientRect && typeof innerHeight === 'number') {
+    const r = u.getBoundingClientRect();
+    if (r.top < 8 || r.bottom > innerHeight - 8) {
+      if (u.scrollIntoView) u.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+}
+
+function buildStateSheet() {
+  const grid = $('stateGrid');
+  if (!grid) return;
+
+  EXPR_ORDER.forEach((key, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'state';
+    b.dataset.e = key;
+    b.setAttribute('aria-label', 'Show ' + EXPR[key].n + ' on the TFT');
+
+    const mini = document.createElement('span');
+    mini.className = 'mini';
+    const cv = document.createElement('canvas');
+    cv.width = 128;
+    cv.height = 160;
+    cv.setAttribute('aria-hidden', 'true');
+    mini.appendChild(cv);
+
+    const numrow = document.createElement('span');
+    numrow.className = 'numrow';
+    const num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = String(i + 1).padStart(2, '0');
+    numrow.appendChild(num);
+
+    const name = document.createElement('span');
+    name.className = 'sname';
+    name.textContent = EXPR[key].n;
+
+    const desc = document.createElement('span');
+    desc.className = 'sdesc';
+    desc.textContent = STATE_NOTE[key] || EXPR[key].ev;
+
+    b.appendChild(mini);
+    b.appendChild(numrow);
+    b.appendChild(name);
+    b.appendChild(desc);
+    b.onclick = () => showStateOnDevice(key);
+    grid.appendChild(b);
+
+    captureFrame(() => {
+      sim.expr = key;
+      sim.exprT0 = T - 1.1;
+      sim.prevExpr = null;
+      if (key === 'boot') {
+        sim.boot = { active: true, t0: T - 2.15, dur: 2.9, stage: 2 };
+        sim.exprT0 = T - 1.4;
+      }
+      sim.screen = 'face';
+      sim.screenT0 = T - 1;
+      sim.pillAlpha = 1;
+    });
+    copyFrame(cv);
+  });
+}
+
+function buildScreenShelf() {
+  const grid = $('screenGrid');
+  if (!grid) return;
+
+  const items = [
+    {
+      title: 'Embedded menu',
+      desc: 'Eight sections, one selected row, and a four-button legend. No touch layer.',
+      stage() {
+        sim.expr = 'standby';
+        sim.exprT0 = T - 1.1;
+        sim.screen = 'menu';
+        sim.screenT0 = T - 1;
+        sim.menuIdx = 2;
+        sim.pillAlpha = 0;
+      }
+    },
+    {
+      title: 'Controller pairing',
+      desc: 'A temporary controller token on the local AP, drawn as a progressive 21 × 21 matrix.',
+      stage() {
+        sim.expr = 'ready';
+        sim.exprT0 = T - 1.1;
+        sim.screen = 'qr';
+        sim.screenT0 = T - 1;
+        sim.qr = makeQr('CONN');
+        sim.qr.t0 = T - 2;
+        sim.qr.expiresAt = T + 298;
+        sim.pillAlpha = 0;
+      }
+    },
+    {
+      title: 'Activity join',
+      desc: 'Students scan into the live LittleFS activity; the token can be reset without losing records.',
+      stage() {
+        sim.expr = 'active';
+        sim.exprT0 = T - 1.1;
+        sim.activity.state = 'active';
+        sim.activity.id = 'QZ-2041';
+        sim.screen = 'qr';
+        sim.screenT0 = T - 1;
+        sim.qr = makeQr('ACT');
+        sim.qr.t0 = T - 2;
+        sim.qr.expiresAt = T + 298;
+        sim.pillAlpha = 0;
+      }
+    },
+    {
+      title: 'Safe power-down',
+      desc: 'Flush LittleFS, unmount the MicroSD, then cut the backlight. Confirmed by a long press.',
+      stage() {
+        sim.expr = 'ready';
+        sim.exprT0 = T - 1.1;
+        sim.screen = 'face';
+        sim.shutdown = { t0: T - 1.86 };
+        sim.pillAlpha = 0;
+      }
+    }
+  ];
+
+  items.forEach(item => {
+    const fig = document.createElement('figure');
+    fig.className = 'screen';
+
+    const mini = document.createElement('span');
+    mini.className = 'mini';
+    const cv = document.createElement('canvas');
+    cv.width = 128;
+    cv.height = 160;
+    cv.setAttribute('aria-hidden', 'true');
+    mini.appendChild(cv);
+
+    const cap = document.createElement('figcaption');
+    const b = document.createElement('b');
+    b.textContent = item.title;
+    const sp = document.createElement('span');
+    sp.textContent = item.desc;
+    cap.appendChild(b);
+    cap.appendChild(sp);
+
+    fig.appendChild(mini);
+    fig.appendChild(cap);
+    grid.appendChild(fig);
+
+    captureFrame(item.stage);
+    copyFrame(cv);
+  });
+}
+
+function openDevTools() {
+  const d = $('devtools');
+  if (!d) return;
+  d.open = true;
+  if (d.scrollIntoView) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+(function presentationWiring() {
+  const hero = $('heroDemo');
+  if (hero) {
+    hero.onclick = () => {
+      sim.demo = !sim.demo;
+      sim.demoHold = 0;
+      if (sim.demo) { sim.screen = 'face'; sim.screenT0 = T; sim.modal = null; }
+      syncControls();
+    };
+  }
+  const dev = $('openDev');
+  if (dev) dev.onclick = openDevTools;
+
+  try { buildStateSheet(); } catch (e) { /* presentation only */ }
+  try { buildScreenShelf(); } catch (e) { /* presentation only */ }
+  syncControls();
+})();
+
+/* ================================================================== */
+/* Boot the page                                                      */
+/* ================================================================== */
+syncConfigUI();
+syncControls();
+syncFaultButtons();
+setZoom((typeof innerWidth === 'number' && innerWidth < 900) ? 2 : 3);
+
+sim.boot = { active: true, t0: 0, dur: 2.9, stage: -1 };
+sim.expr = 'boot';
+sim.exprT0 = 0;
+sim.uptime = 0;
+
+log('SYS', 'SNTCH simulator online (browser sandbox)', 'dim');
+log('SYS', 'ESP32-WROOM-32D = classroom authority; Uno = buttons only', 'dim');
+log('ESP32', 'RST: booting ESP32-WROOM-32D firmware');
+
+draw();
+requestAnimationFrame(frame);
+
+
+
+
+</script>
+</body>
+</html>
